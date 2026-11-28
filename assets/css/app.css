@@ -1671,6 +1671,23 @@ html[data-festival="1"] .festival-deco { display: block; position: fixed; inset:
 /* 人机验证（Cloudflare Turnstile）：先在容器里占住高度，脚本到位后原地渲染，
    避免内容跳动；尺寸用 flexible，窄屏自适应。 */
 .cf-box{display:flex;flex-direction:column;gap:6px;min-height:66px}
+/* 五子棋降级验证：10×10，补上最后一格就连成五子 */
+.chess-wrap { display:flex; flex-direction:column; gap:8px; align-items:center; }
+.chess-board { display:grid; grid-template-columns:repeat(10, 1fr); gap:2px;
+  width:min(300px, 76vw); padding:4px; border-radius:10px; background:var(--border-soft); }
+.chess-cell { position:relative; aspect-ratio:1/1; border:0; padding:0; border-radius:3px;
+  background:color-mix(in srgb, var(--surface-solid) 90%, transparent); cursor:pointer;
+  transition:background .12s ease; }
+.chess-cell:active:not(:disabled) { background:color-mix(in srgb, var(--accent) 22%, transparent); }
+.chess-cell.picked { background:color-mix(in srgb, var(--accent) 34%, transparent); }
+.chess-cell.bw::after, .chess-cell.bb::after { content:''; position:absolute; inset:11%; border-radius:50%; }
+.chess-cell.bw::after { background:radial-gradient(circle at 34% 30%, #6c6c74, #17171c 62%); }
+.chess-cell.bb::after { background:radial-gradient(circle at 34% 30%, #ffffff, #d6d6dc 68%);
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.18); }
+.chess-tip, .chess-hint { text-align:center; }
+.chess-hint.bad { color:#c0392b; }
+.chess-hint.ok { color:#2f9e52; }
+@media (prefers-reduced-motion: reduce) { .chess-cell { transition:none; } }
 .cf-box #cfSlot{min-height:65px}
 
 /* 扫码登录：二维码区（白底，保证任何皮肤下都可扫） */

@@ -3299,7 +3299,10 @@ function clearHero() {
  *      reset 时 remove 掉的是别人的组件 —— 表现为「验证反复弹、一直过不去」。
  *   2) 超时兜底。组件被网络或浏览器拦下时 callback 永不触发，弹窗就无限转圈；
  *      现在 20 秒没结果就给一个明确的重试入口，而不是让用户干等。
- * 校验一律由服务端向 Turnstile 复核，前端说了不算。
+ * 3) 降级：主通道 20 秒没有响应时，换成 10×10 五子棋补位题。
+ *    题目与答案都由服务端生成，前端只拿棋盘；答对后服务端签一张通行凭证，
+ *    登录/注册与准入闸门认这张凭证，Turnstile 仍然是默认通道。
+ * 校验一律由服务端复核，前端说了不算。
  */
 
 
@@ -3408,14 +3411,29 @@ function mountCaptcha(host, onChange) {
 
   /* 超时兜底：网络或浏览器把组件拦下时 callback 永不触发，别让用户干等 */
   host.__capTimer = setTimeout(function () {
-    if (!CH.token) {
-      showRetry(host, t('验证组件没有响应，可能是网络或浏览器拦截'));
-    }
+    if (CH.token) { return; }
+    /* 主通道没动静：换五子棋补位题。Turnstile 自己可能还在后台转，
+       所以先把它的组件销毁，避免两套验证同时挂在页面上。 */
+    killWidget(host);
+    mountChess(host, function (pass) {
+      CH.token = pass;
+      CH.channel = 'chess';
+      if (host.__onCfToken) { host.__onCfToken(pass, 'chess'); }
+    });
   }, GATE_TIMEOUT);
+
+  const fallbackChess = function () {
+    killWidget(host);
+    mountChess(host, function (pass) {
+      CH.token = pass;
+      CH.channel = 'chess';
+      if (host.__onCfToken) { host.__onCfToken(pass, 'chess'); }
+    });
+  };
 
   loadTurnstile(cfg.script).then(() => {
     if (!window.turnstile) {
-      showRetry(host, t('验证组件加载失败，请检查网络'));
+      fallbackChess();          /* 脚本没起来，等同于无响应 */
       return;
     }
     const dark = document.documentElement.dataset.theme === 'dark';
@@ -3442,8 +3460,132 @@ function mountCaptcha(host, onChange) {
       showRetry(host, t('验证组件没能启动'));
     }
   }).catch(() => {
-    showRetry(host, t('验证组件加载失败，请检查网络'));
+    fallbackChess();
   });
+}
+
+/* ---------- 降级通道：10×10 五子棋补位 ---------- */
+
+let CSRF = '';
+
+async function chessCsrf() {
+  if (CSRF) { return CSRF; }
+  try {
+    const base = (window.__BASE || '') + '/api/auth?action=csrf';
+    const r = await fetch(base, { credentials: 'same-origin' });
+    const j = await r.json();
+    CSRF = (j && j.data && j.data.csrf) || '';
+  } catch (e) { CSRF = ''; }
+  return CSRF;
+}
+
+async function chessApi(action, body) {
+  const csrf = await chessCsrf();
+  const url = (window.__BASE || '') + '/api/chess.php?action=' + encodeURIComponent(action);
+  const r = await fetch(url, {
+    method: 'POST',
+    credentials: 'same-origin',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-CSRF-Token': csrf
+    },
+    body: JSON.stringify(body || {})
+  });
+  const j = await r.json().catch(() => null);
+  if (!j) { throw new Error('网络异常'); }
+  if (j.code !== 0 && j.code !== 200) {
+    const err = new Error(j.error || j.msg || '验证失败');
+    err.code = j.code || 0;
+    throw err;
+  }
+  return j.data || {};
+}
+
+/** 在 host 里渲染五子棋；答对后回调 (pass, 'chess') */
+function mountChess(host, onPass) {
+  if (!host) { return; }
+  killWidget(host);
+  host.dataset.cfMounted = 'chess';
+  host.innerHTML = '<div class="chess-wrap">'
+    + '<div class="tiny muted chess-tip">' + t('四子已连，补上最后一格') + '</div>'
+    + '<div class="chess-board" role="grid"></div>'
+    + '<div class="tiny muted chess-hint" id="chessHint"></div>'
+    + '</div>';
+  const boardEl = host.querySelector('.chess-board');
+  const hint = host.querySelector('#chessHint');
+  let data = null;
+  let busy = false;
+
+  const setHint = (msg, cls) => {
+    hint.textContent = msg || '';
+    hint.className = 'tiny chess-hint' + (cls ? ' ' + cls : '');
+  };
+
+  const paint = () => {
+    boardEl.innerHTML = '';
+    if (!data || !Array.isArray(data.board)) { return; }
+    data.board.forEach((row, r) => {
+      row.forEach((v, c) => {
+        const cell = document.createElement('button');
+        cell.type = 'button';
+        cell.className = 'chess-cell' + (v === 1 ? ' bw' : (v === 2 ? ' bb' : ''));
+        cell.setAttribute('role', 'gridcell');
+        if (v === 0) {
+          cell.addEventListener('click', () => submit(r, c, cell));
+        } else {
+          cell.disabled = true;
+        }
+        boardEl.appendChild(cell);
+      });
+    });
+  };
+
+  let retried = 0;
+  const load = async () => {
+    setHint('');
+    try {
+      data = await chessApi('new', {});
+      paint();
+    } catch (e) {
+      /* 服务端探活说通道正常 / 还在确认：不发题，给提示与重试入口。
+         这不是"棋盘加载失败"，别把两件事混成一句。 */
+      if (e.code === 409) {
+        setHint(e.message + ' · ', 'bad');
+        const a = document.createElement('a');
+        a.href = 'javascript:void(0)';
+        a.textContent = t('点这里重试');
+        a.style.textDecoration = 'underline';
+        a.addEventListener('click', function (ev) { ev.preventDefault(); retried = 0; load(); });
+        hint.appendChild(a);
+        if (retried < 1) { retried++; setTimeout(load, 3000); }
+        return;
+      }
+      setHint(t('棋盘加载失败，请重试'), 'bad');
+    }
+  };
+
+  const submit = async (r, c, cell) => {
+    if (busy || !data || !data.challenge) { return; }
+    busy = true;
+    cell.classList.add('picked');
+    setHint(t('验证中…'));
+    try {
+      const res = await chessApi('answer', { challenge: data.challenge, r: r, c: c });
+      if (res && res.pass) {
+        setHint(t('验证通过'), 'ok');
+        if (typeof onPass === 'function') { onPass(res.pass, 'chess'); }
+        return;
+      }
+      throw new Error('no pass');
+    } catch (e) {
+      cell.classList.remove('picked');
+      setHint(t('这一格连不成五子，换一局再试'), 'bad');
+      busy = false;
+      setTimeout(load, 700);
+    }
+  };
+
+  load();
 }
 
 /* ========== guard.js ========== */

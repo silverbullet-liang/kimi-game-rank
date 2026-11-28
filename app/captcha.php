@@ -122,6 +122,14 @@ function captcha_verify(string $token, string $channel = '', string $ip = ''): a
 {
     $token = trim($token);
     if ($token === '') { return array('ok' => false, 'via' => '', 'codes' => 'empty-token'); }
+
+    /* 五子棋通道：主通道 20 秒没响应时的降级验证，凭证由服务端在答题正确后签发 */
+    if ($channel === 'chess') {
+        if (function_exists('chess_pass_check') && chess_pass_check($token)) {
+            return array('ok' => true, 'via' => 'chess', 'codes' => '');
+        }
+        return array('ok' => false, 'via' => 'chess', 'codes' => 'chess-pass-invalid');
+    }
     if (!captcha_turnstile_ready()) { return array('ok' => false, 'via' => '', 'codes' => 'not-configured'); }
 
     $r = captcha_verify_turnstile($token, $ip);
@@ -142,7 +150,7 @@ function captcha_guard()
     if (trim($token) === '') { $token = param_str('cf_token', ''); }
     if (trim($token) === '') { fail(400, '请先完成人机验证'); }
 
-    $r = captcha_verify($token, '', client_ip());
+    $r = captcha_verify($token, param_str('cap_channel', ''), client_ip());
     if (empty($r['ok'])) {
         app_log('captcha rejected via=' . $r['via'] . ' reason=' . $r['codes']);
         fail(400, '人机验证未通过，请重新验证后再试');

@@ -180,6 +180,7 @@ function gate_guard()
     if (PHP_SAPI === 'cli') { return; }
     $uri = isset($_SERVER['REQUEST_URI']) ? (string)$_SERVER['REQUEST_URI'] : '';
     if (strpos($uri, '/api/gate.php') !== false) { return; }
+    if (strpos($uri, '/api/chess.php') !== false) { return; }   /* 五子棋降级验证要能拿到题 */
     if (!gate_required()) { return; }
 
     app_log('gate: verify required uri=' . substr($uri, 0, 120));

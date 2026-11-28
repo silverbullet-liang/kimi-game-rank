@@ -7,6 +7,20 @@ This site keeps evolving. Every version is recorded here — **what was added, w
 
 ---
 
+## v3.81.0 · 2026-11-28 (A Rotten Axe Handle)
+
+### A second path through verification
+
+When the main channel gives no answer for 20 seconds — a slow network, an extension blocking the widget, or the widget simply failing to load — the dialog switches in place to a 10×10 Gomoku puzzle: four stones are already in a row on the board, and filling the single correct cell completes five.
+
+Each board is generated fresh: the other stones are placed at random, yet only one cell on the whole board is correct. A wrong pick brings up a new board. Only a correct answer lets you continue signing in, registering or submitting.
+
+Whether the board appears is not up to your browser: the site reaches the verification channel from its own server and only serves a puzzle when that channel is genuinely unreachable. Otherwise blocking it locally with a proxy or an extension would be a way to skip verification altogether.
+
+Turnstile remains the default channel; the board only appears when the widget genuinely cannot be used, and nothing is relaxed because of it.
+
+---
+
 ## v3.80.0 · 2026-11-28 (A Fine Saddle for a Good Horse)
 
 ### Festival themes reworked

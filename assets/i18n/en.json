@@ -1151,5 +1151,9 @@
   "按历史最高分排序": "Sorted by all-time peak score",
   "按点赞数排序": "Sorted by likes",
   "按热度从低到高排序": "Sorted by heat, lowest first",
-  "评分规则已更新，部分作品仍在按新规则重算，排名可能暂时不一致": "Scoring rules were updated; some works are still being recalculated, so the order may shift"
+  "评分规则已更新，部分作品仍在按新规则重算，排名可能暂时不一致": "Scoring rules were updated; some works are still being recalculated, so the order may shift",
+  "四子已连，补上最后一格": "Four in a row — fill the last cell",
+  "棋盘加载失败，请重试": "Could not load the board. Please try again.",
+  "验证中…": "Verifying…",
+  "这一格连不成五子，换一局再试": "That cell does not make five. A new board is coming."
 }
