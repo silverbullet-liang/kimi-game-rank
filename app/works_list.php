@@ -28,6 +28,16 @@ function works_cats(): array
  * @param int    $uid   当前用户（0 = 游客）
  * @param bool   $lite  精简整形：列表只回传卡片真正用到的字段
  */
+
+/** 每个榜单的排序依据（用户可见的一句话） */
+function works_board_order_note(string $board): string
+{
+    if ($board === 'peak') { return '按历史最高分排序'; }
+    if ($board === 'vote') { return '按点赞数排序'; }
+    if ($board === 'cold') { return '按热度从低到高排序'; }
+    return '按六维综合总分排序';
+}
+
 function works_list_page(string $cat, string $board, string $q, int $page, int $size, int $uid, bool $lite = true): array
 {
     $CATS = works_cats();
@@ -123,6 +133,18 @@ function works_list_page(string $cat, string $board, string $q, int $page, int $
         'total_pages' => (int)ceil($total / $size),
         'has_more'    => ($off + count($rows)) < $total,
     );
+    /* 排序口径提示：各子榜按不同字段排序（总分 / 票数 / 峰值 / 冷门），跨榜比分数没有意义；
+       评分体系升级后若还没重算完，新旧分数会同时出现在总榜里 —— 这两件事都要说清楚，
+       否则「分高的排在后面」看起来就是 bug。 */
+    $out['order_note'] = works_board_order_note($board);
+    if ($board === 'total') {
+        try {
+            $st = score_recalc_status();
+            if (!empty($st['needed']) && (int)$st['left'] > 0) {
+                $out['recalc_note'] = '评分规则已更新，部分作品仍在按新规则重算，排名可能暂时不一致';
+            }
+        } catch (Throwable $e) { /* 提示失败不影响榜单 */ }
+    }
     if ($uid === 0) { cache_set($cacheKey, $out, 45); }
     return $out;
 }

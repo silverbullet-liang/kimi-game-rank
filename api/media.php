@@ -40,20 +40,32 @@ if ($method === 'POST') {
     if (!isset($mimeToExt[$mime])) { fail(415, '仅支持 JPG / PNG / GIF / WebP'); }
     $ext = $mimeToExt[$mime];
 
+    /* 原始文件名仅作展示：先净化（去路径与控制字符、限制扩展名），绝不原样落盘或回显 */
+    $origin = safe_filename((string)(isset($f['name']) ? $f['name'] : ''), MEDIA_EXTS);
+
     /* 解压炸弹：字节很小、解码后几百 MB —— 先卡尺寸再落盘 */
     if (!upload_guard_dims_ok($info)) {
         fail(413, '图片尺寸过大（单边不能超过 ' . UPLOAD_MAX_SIDE . ' 像素）');
     }
 
-    /* 图片马：GIF89a + `<?php` 这类多语言文件，getimagesize 是能通过的 */
-    $badMark = upload_guard_scan($tmp);
-    if ($badMark !== '') {
-        app_log('upload rejected: script marker "' . $badMark . '" in ' . $origin);
-        fail(415, '文件内容不是纯图片');
+    /* 先净化、再扫描：GD 重编码剥掉 EXIF / XMP / 尾部附加数据。
+       顺序很重要 —— 反过来的话，手机厂商写在元数据里的 XML 会被当成脚本标记，
+       正常相机照片与截屏会被误判成图片马（小米 HyperOS 实机复现）。
+       GIF 不重编码（保动画帧），仍走原始字节扫描。 */
+    if ($ext !== 'gif' && upload_guard_reencode($tmp, $ext)) {
+        $re = @getimagesize($tmp);
+        if ($re === false || empty($re['mime'])) { fail(415, '不是有效的图片'); }
+        $info = $re;
     }
 
-    /* 原始文件名仅作展示：先净化（去路径与控制字符、限制扩展名），绝不原样落盘或回显 */
-    $origin = safe_filename((string)(isset($f['name']) ? $f['name'] : ''), MEDIA_EXTS);
+    /* 图片马：GIF89a + `<?php` 这类多语言文件，getimagesize 是能通过的。
+       扫描只看图像数据与尾部署加，元数据段已经剥掉。 */
+    $scan = upload_guard_scan_detail($tmp);
+    if ($scan['mark'] !== '') {
+        app_log('upload rejected: marker "' . $scan['mark'] . '" @' . $scan['offset']
+            . ' in ' . $scan['where'] . ' of ' . $origin);
+        fail(415, '这张图片里带了额外的数据，我们没法确认它是纯图片；可以用系统相册「另存为」一次再上传，或换一张');
+    }
 
     cooldown_guard('upload');
 
@@ -64,16 +76,15 @@ if ($method === 'POST') {
     $name = bin2hex(random_bytes(8)) . '.' . $ext;
     if (!@move_uploaded_file($tmp, $dir . '/' . $name)) { fail(500, '保存失败'); }
 
-    /* 落盘后再扫一次（tmp 与目标可能被主机改写过），并重编码剥离 EXIF / 尾部附加数据。
-       重编码失败不阻断（GD 未必可用），此时前面两道扫描与目录禁执行仍然成立。 */
+    /* 落盘后再扫一次：tmp 与目标可能被主机改写过；此时内容已是净化后的字节。 */
     $postPath = $dir . '/' . $name;
-    $badMark2 = upload_guard_scan($postPath);
-    if ($badMark2 !== '') {
+    $scan2 = upload_guard_scan_detail($postPath);
+    if ($scan2['mark'] !== '') {
         @unlink($postPath);
-        app_log('upload rejected after save: "' . $badMark2 . '"');
-        fail(415, '文件内容不是纯图片');
+        app_log('upload rejected after save: marker "' . $scan2['mark'] . '" @' . $scan2['offset']
+            . ' in ' . $scan2['where']);
+        fail(415, '这张图片里带了额外的数据，我们没法确认它是纯图片；可以用系统相册「另存为」一次再上传，或换一张');
     }
-    upload_guard_reencode($postPath, $ext);
 
     /* 图片审核：先感知（OVHcloud 视觉 OCR + 违规标签）、再判断（Jev），
        任一环不可用自动切智谱视觉作备选。审核不通过就删掉文件再拒绝，

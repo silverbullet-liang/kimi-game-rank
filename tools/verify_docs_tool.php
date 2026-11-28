@@ -19,7 +19,7 @@ function ck(string $name, $got, $want): void
 
 /* ---------- 1. 清单 ---------- */
 $files = docs_tool_files();
-ck('文档数量 = 8', count($files), 8);
+ck('文档数量 = 9', count($files), 9);
 foreach (array('用户协议', '隐私政策', '社区公约', '功能说明', '评分标准', '入榜规则', '更新日志', 'AI 使用说明') as $d) {
     ck('清单含《' . $d . '》', isset($files[$d]), true);
 }
@@ -65,7 +65,7 @@ ck('失败提示列出可用文档', strpos((string)$r3['hint'], '用户协议')
 /* ---------- 5. execute 三种用法 ---------- */
 $e1 = docs_tool_execute(array());
 ck('无参数 → 清单模式', $e1['mode'], 'list');
-ck('清单条数 = 8', $e1['count'], 8);
+ck('清单条数 = 9', $e1['count'], 9);
 
 $e2 = docs_tool_execute(array('query' => '评分'));
 ck('query → 检索模式', $e2['mode'], 'search');

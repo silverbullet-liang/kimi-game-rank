@@ -1,5 +1,5 @@
 import { API_BASE } from './base.js';
-import { mountCaptcha, captchaConfig, captchaChannel } from './captcha.js';
+import { mountCaptcha, unmountCaptcha, captchaConfig, captchaChannel } from './captcha.js';
 import { festName } from './i18n.js';
 /**
  * 核心：令牌管理、API 封装、UI 工具、启动引导
@@ -706,6 +706,7 @@ export function captchaGate(title, tip) {
     function finish(tok) {
       if (done) { return; }
       done = true;
+      try { unmountCaptcha(box.querySelector('#capGateHost')); } catch (e) {}
       scrim.hidden = true;
       box.innerHTML = '';
       scrim.onclick = null;

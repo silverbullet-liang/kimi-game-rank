@@ -65,19 +65,15 @@ function lobby_ai_cards(array $tools): array
     return $out;
 }
 
-/** 世界对话的工具协议（精简版：公共频道只开放公共信息类工具） */
+/** 世界对话的工具协议：清单由注册表按公共工具集生成，格式规范与个人对话同一份 */
 function lobby_ai_tools_prompt(): string
 {
-    return "\n【可用工具】需要站内数据或实时信息时，输出一行 JSON —— 工具名与参数写在同一个 JSON 里、"
-        . '最多 2 个，形如 <Works check>{"action":"search","query":"关键词"}</Works check>：'
-        . 'search 站内检索(query)｜get 作品详情(id)｜rank 排名区间(from,to)｜comments 评论(id)｜'
-        . 'stats 站点概览｜categories 分类统计｜announce 最新公告｜calc 精确计算(expr)｜random 随机推荐(category,n)｜'
-        . 'lunar 农历与节日(date 或 lunar)｜weather 天气(city)｜time 当前时间｜web_open 读网页(url)｜docs 查站内文档(query 或 name)。'
-        . "\n拿到结果后直接用中文回一句话（不超过 150 字），不要再输出任何标签，也不必向用户说明你用了什么工具；"
+    return "\n【可用工具】需要站内数据或实时信息时，输出 <Works check>{\"action\":...}</Works check>：\n"
+        . works_tool_prompt_lines(works_tool_public_names(), false)
+        . "\n" . works_tool_format_rules('2')
+        . "拿到结果后直接用中文回一句话（不超过 150 字），不要再输出任何标签，也不必向用户说明你用了什么工具；"
         . '先查后答，绝不凭印象编数据。';
 }
-
-
 
 /**
  * 组装消息数组：system 放最前（权重最高），其后是最近 8 条历史（AI 的当 assistant、

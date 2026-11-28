@@ -7,7 +7,11 @@ import { api, state, toast, esc, btnLoading, dialog } from '../core.js';
 import { t } from '../i18n.js';
 import { navigate } from '../router.js';
 
-const QR_LIB = 'https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js';
+/* 二维码库：主备双源。jsDelivr 在部分地区不可用，单源即单点故障 */
+const QR_LIBS = [
+  'https://gcore.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js',
+  'https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js'
+];
 const KIMI_AUTH = 'https://auth.kimi.com/api/account.gateway.v1.AuthService/';
 
 /* 设备标识：官方扫码链接带 device_id，缺它时手机端可能认不出会话 */
@@ -39,11 +43,16 @@ function qrContent(code) {
 
 function sbLoadQR(cb) {
   if (window.QRCode) { cb(true); return; }
-  const s = document.createElement('script');
-  s.src = QR_LIB;
-  s.onload = () => cb(!!window.QRCode);
-  s.onerror = () => cb(false);
-  document.head.appendChild(s);
+  let i = 0;
+  const next = () => {
+    if (i >= QR_LIBS.length) { cb(false); return; }
+    const s = document.createElement('script');
+    s.src = QR_LIBS[i++];
+    s.onload = () => cb(!!window.QRCode);
+    s.onerror = next;          /* 主源失败自动换下一个 */
+    document.head.appendChild(s);
+  };
+  next();
 }
 
 export async function renderSubmit(container) {

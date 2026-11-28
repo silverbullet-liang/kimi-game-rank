@@ -901,6 +901,7 @@ function captchaGate(title, tip) {
     function finish(tok) {
       if (done) { return; }
       done = true;
+      try { unmountCaptcha(box.querySelector('#capGateHost')); } catch (e) {}
       scrim.hidden = true;
       box.innerHTML = '';
       scrim.onclick = null;
@@ -3292,15 +3293,20 @@ function clearHero() {
  * 一旦存在「主通道不通就自动退到弱通道」的路径，攻击者只要想办法让主通道
  * 加载失败，就等于关掉了整道门。宁可登不进去，也不退到弱验证。
  *
- * 因此这里没有任何自动切换、没有超时探测：加载不出来就提示刷新，
+ * v3.80.0 修的两处循环/卡死：
+ *   1) widget 与 host 绑定。以前只有一个全局 cfWidget，登录页同时存在
+ *      密码框与验证码框两个挂载点时，B 的 render 会覆盖 A 的 id，
+ *      reset 时 remove 掉的是别人的组件 —— 表现为「验证反复弹、一直过不去」。
+ *   2) 超时兜底。组件被网络或浏览器拦下时 callback 永不触发，弹窗就无限转圈；
+ *      现在 20 秒没结果就给一个明确的重试入口，而不是让用户干等。
  * 校验一律由服务端向 Turnstile 复核，前端说了不算。
  */
 
 
 const CH = { token: '', channel: '' };
-let cfWidget = null;
 let cfLoading = null;
 const LANG_MAP = { zh: 'zh-cn', en: 'en', ja: 'ja' };
+const GATE_TIMEOUT = 20000;
 
 function captchaConfig() {
   return (typeof window !== 'undefined' && window.__CAPTCHA) || { on: false, sitekey: '', script: '' };
@@ -3323,16 +3329,46 @@ function loadTurnstile(src) {
   return cfLoading;
 }
 
+/** 销毁挂在某个 host 上的 widget（只动它自己的，不碰别人的） */
+function killWidget(host) {
+  if (!host) { return; }
+  if (host.__capTimer) { clearTimeout(host.__capTimer); host.__capTimer = null; }
+  if (window.turnstile && host.__cfWidget !== undefined && host.__cfWidget !== null) {
+    try { window.turnstile.remove(host.__cfWidget); } catch (e) { /* 已销毁则忽略 */ }
+  }
+  host.__cfWidget = null;
+  if (host.dataset) { delete host.dataset.cfMounted; }
+}
+
+/** 给 host 挂一条可点重试的提示 —— 加载失败与验证失败用不同措辞 */
+function showRetry(host, msg) {
+  if (!host) { return; }
+  const hint = host.querySelector('#capHint');
+  if (!hint) { return; }
+  hint.innerHTML = '<span>' + msg + '</span> '
+    + '<a href="javascript:void(0)" id="capRetry" style="text-decoration:underline">' + t('点这里重试') + '</a>';
+  const a = hint.querySelector('#capRetry');
+  if (a) {
+    a.addEventListener('click', function (e) {
+      e.preventDefault();
+      resetCaptcha(host);
+    });
+  }
+}
+
+/** 只销毁不重建：弹窗关闭时用，避免在已销毁的容器里留下组件 */
+function unmountCaptcha(host) {
+  killWidget(host);
+  CH.token = '';
+  CH.channel = '';
+}
+
 /** 重置：提交失败后 token 已失效，必须重新取一个 */
 function resetCaptcha(host) {
-  if (window.turnstile && cfWidget !== null) {
-    try { window.turnstile.remove(cfWidget); } catch (e) { /* 已销毁则忽略 */ }
-  }
-  cfWidget = null;
+  killWidget(host);
   CH.token = '';
   CH.channel = '';
   if (host) {
-    host.dataset.cfMounted = '';
     host.innerHTML = '';
     mountCaptcha(host, host.__onCfToken);
   }
@@ -3345,48 +3381,68 @@ function resetCaptcha(host) {
 function mountCaptcha(host, onChange) {
   if (!host) { return; }
   host.__onCfToken = onChange || host.__onCfToken;
-  const cb = (t, c) => { CH.token = t; CH.channel = c; if (host.__onCfToken) { host.__onCfToken(t, c); } };
+  const cb = (tok, ch) => { CH.token = tok; CH.channel = ch; if (host.__onCfToken) { host.__onCfToken(tok, ch); } };
 
   const cfg = captchaConfig();
   if (!cfg.on) { host.innerHTML = ''; return; }
-  if (host.dataset.cfMounted === '1') { return; }
+
+  /* 同一个 host 正在用当前 widget 且已有 token：保持不动（避免每次重绘都重新验证） */
+  if (host.dataset.cfMounted === '1' && CH.token) { return; }
+  killWidget(host);
   host.dataset.cfMounted = '1';
   CH.token = '';
   CH.channel = '';
   cb('', '');
 
   if (!cfg.sitekey || !cfg.script) {
-    host.innerHTML = '<div class="tiny muted">' + t('人机验证未配置，请联系管理员') + '</div>';
+    host.innerHTML = '<div class="tiny muted">' + t('人机验证暂时不可用，请稍后再试') + '</div>';
     return;
   }
 
   host.innerHTML = '<div class="cap-box">'
-    + '<div id="cfSlot"></div>'
+    + '<div class="cap-slot"></div>'
     + '<div class="tiny muted" id="capHint" style="margin-top:6px">' + t('正在加载人机验证…') + '</div>'
     + '</div>';
   const hint = host.querySelector('#capHint');
-  const slot = host.querySelector('#cfSlot');
+  const slot = host.querySelector('.cap-slot');
+
+  /* 超时兜底：网络或浏览器把组件拦下时 callback 永不触发，别让用户干等 */
+  host.__capTimer = setTimeout(function () {
+    if (!CH.token) {
+      showRetry(host, t('验证组件没有响应，可能是网络或浏览器拦截'));
+    }
+  }, GATE_TIMEOUT);
 
   loadTurnstile(cfg.script).then(() => {
-    if (!window.turnstile) { hint.textContent = t('人机验证加载失败，请刷新重试'); return; }
+    if (!window.turnstile) {
+      showRetry(host, t('验证组件加载失败，请检查网络'));
+      return;
+    }
     const dark = document.documentElement.dataset.theme === 'dark';
     try {
-      cfWidget = window.turnstile.render(slot, {
+      host.__cfWidget = window.turnstile.render(slot, {
         sitekey: cfg.sitekey,
         theme: dark ? 'dark' : 'light',
         language: LANG_MAP[I18N.lang] || 'zh-cn',
         size: 'flexible',
-        callback: (token) => { hint.textContent = t('验证通过'); cb(token, 'turnstile'); },
-        'expired-callback': () => { hint.textContent = t('验证已过期，请重新验证'); cb('', ''); },
-        'timeout-callback': () => { hint.textContent = t('验证超时，请重新验证'); cb('', ''); },
-        'error-callback': () => { hint.textContent = t('验证出错，请刷新重试'); cb('', ''); }
+        callback: (token) => {
+          if (host.__capTimer) { clearTimeout(host.__capTimer); host.__capTimer = null; }
+          if (hint) { hint.textContent = t('验证通过'); }
+          cb(token, 'turnstile');
+        },
+        'expired-callback': () => { if (hint) { hint.textContent = t('验证已过期，请重新验证'); } cb('', ''); },
+        'timeout-callback': () => { if (hint) { hint.textContent = t('验证超时，请重新验证'); } cb('', ''); },
+        'error-callback': () => { showRetry(host, t('验证没能完成')); cb('', ''); }
       });
-      hint.textContent = '';
+      if (hint) { hint.textContent = ''; }
     } catch (e) {
-      hint.textContent = t('人机验证加载失败，请刷新重试');
+      /* 同一 slot 重复 render 会抛错：清掉重来一次 */
+      killWidget(host);
+      host.dataset.cfMounted = '1';
+      showRetry(host, t('验证组件没能启动'));
     }
   }).catch(() => {
-    hint.textContent = t('人机验证加载失败，请刷新重试');
+    showRetry(host, t('验证组件加载失败，请检查网络'));
   });
 }
 
@@ -4032,6 +4088,13 @@ async function renderRank(container, ctx) {
         d = await api('works', 'list', { category: cat, board: board, q: q, page: page, size: PAGE_SIZE });
       }
       if (reset) { list.innerHTML = ''; shownCount = 0; }
+      /* 排序口径 + 重算状态：让「分高却排在后面」有解释，而不是看着像 bug */
+      if (reset && (d.order_note || d.recalc_note)) {
+        let note = '';
+        if (d.order_note) { note += '<div class="list-note">' + esc(t(d.order_note)) + '</div>'; }
+        if (d.recalc_note) { note += '<div class="list-note warn">' + esc(t(d.recalc_note)) + '</div>'; }
+        list.insertAdjacentHTML('beforeend', note);
+      }
       const items = d.items || [];
       totalCount = Number(d.total || 0);
       if (!items.length && page === 1) {
@@ -6457,7 +6520,12 @@ function devRowHtml(it) {
   return '<div class="dev-row">'
     + '<span class="dev-ic" title="' + esc(t(meta[1])) + '">' + devIcon(meta[0]) + '</span>'
     + '<div class="dev-main">'
-    +   '<div class="dev-name">' + esc(name) + (it.is_current ? '<span class="dev-cur">' + t('本机') + '</span>' : '') + risk + '</div>'
+    +   '<div class="dev-name">' + esc(name)
+    +     (it.is_current ? '<span class="dev-cur">' + t('本机') + '</span>' : '')
+    +     (it.state === 'recent'
+            ? '<span class="dev-cur dev-idle">' + t('最近活跃') + '</span>'
+            : '<span class="dev-cur dev-on">' + t('在线') + '</span>')
+    +     risk + '</div>'
     +   '<div class="dev-sub">' + esc(sub || t(meta[1])) + (fp ? ' · ' + fp : '') + '</div>'
     +   why
     + '</div>'
@@ -11667,7 +11735,11 @@ function promptText() {
 
 
 
-const QR_LIB = 'https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js';
+/* 二维码库：主备双源。jsDelivr 在部分地区不可用，单源即单点故障 */
+const QR_LIBS = [
+  'https://gcore.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js',
+  'https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js'
+];
 const KIMI_AUTH = 'https://auth.kimi.com/api/account.gateway.v1.AuthService/';
 
 /* 设备标识：官方扫码链接带 device_id，缺它时手机端可能认不出会话 */
@@ -11699,11 +11771,16 @@ function qrContent(code) {
 
 function sbLoadQR(cb) {
   if (window.QRCode) { cb(true); return; }
-  const s = document.createElement('script');
-  s.src = QR_LIB;
-  s.onload = () => cb(!!window.QRCode);
-  s.onerror = () => cb(false);
-  document.head.appendChild(s);
+  let i = 0;
+  const next = () => {
+    if (i >= QR_LIBS.length) { cb(false); return; }
+    const s = document.createElement('script');
+    s.src = QR_LIBS[i++];
+    s.onload = () => cb(!!window.QRCode);
+    s.onerror = next;          /* 主源失败自动换下一个 */
+    document.head.appendChild(s);
+  };
+  next();
 }
 
 async function renderSubmit(container) {

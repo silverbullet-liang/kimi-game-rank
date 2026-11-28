@@ -16,6 +16,82 @@ declare(strict_types=1);
 
 define('WORKS_TOOL_NAMES', 'search, get, rank, comments, web_open, weather, time, docs, stats, categories, announce, calc, random, lunar, user');
 
+
+/**
+ * 工具说明注册表：提示词的唯一来源。
+ * ------------------------------------------------------------
+ * 以前个人对话与世界对话各手写一份清单，结果 8 vs 14 长期不一致：
+ * 有权限的没告知模型（用不上），告知模型的没权限（一用就失败）。
+ * 现在提示词文本一律由本表生成，两份对话只决定「给哪些名字」。
+ */
+function works_tool_specs(): array
+{
+    return array(
+        'search'     => array('label' => '站内检索', 'args' => array('action' => 'search', 'query' => '标题/作者/关键词', 'limit' => 6)),
+        'get'        => array('label' => '单作品完整信息（六维、总分、作者、社区ID、链接）', 'args' => array('action' => 'get', 'id' => '作品ID或社区ID')),
+        'rank'       => array('label' => '总榜排名区间', 'args' => array('action' => 'rank', 'from' => 1, 'to' => 10)),
+        'comments'   => array('label' => '某作品评论区', 'args' => array('action' => 'comments', 'id' => '作品ID', 'limit' => 15)),
+        'web_open'   => array('label' => '读取任意网页正文', 'args' => array('action' => 'web_open', 'url' => 'https://...')),
+        'weather'    => array('label' => '查询任意城市实时天气', 'args' => array('action' => 'weather', 'city' => '北京')),
+        'time'       => array('label' => '获取当前日期与时间（可指定时区）', 'args' => array('action' => 'time')),
+        'docs'       => array('label' => '查站内文档（列出清单 / 关键词检索 / 读某篇）', 'args' => array('action' => 'docs', 'query' => '关键词')),
+        'stats'      => array('label' => '站点概览（作品 / 用户 / 评论 / 消息数）', 'args' => array('action' => 'stats')),
+        'categories' => array('label' => '分类统计（游戏 / 工具 / 文学 / 二创 各多少）', 'args' => array('action' => 'categories')),
+        'announce'   => array('label' => '最新公告', 'args' => array('action' => 'announce')),
+        'calc'       => array('label' => '精确计算（四则与括号）', 'args' => array('action' => 'calc', 'expr' => '1+2*3')),
+        'random'     => array('label' => '随机推荐作品（可按分类与数量）', 'args' => array('action' => 'random', 'category' => 'game', 'n' => 3)),
+        'lunar'      => array('label' => '农历与节日（公历转农历 / 当天节日）', 'args' => array('action' => 'lunar', 'date' => '2026-01-01')),
+        'user'       => array('label' => '用户公开信息（昵称 / 身份 / 注册月份 / 收录作品数）', 'args' => array('action' => 'user', 'name' => '用户名')),
+    );
+}
+
+/** 按名单生成工具清单文本；名单外的忽略，名单缺的不会凭空出现 */
+function works_tool_prompt_lines(array $names, bool $numbered = true): string
+{
+    $specs = works_tool_specs();
+    $out = array();
+    $i = 0;
+    foreach ($names as $n) {
+        if (!isset($specs[$n])) { continue; }
+        $i++;
+        $json = json_encode($specs[$n]['args'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        $out[] = ($numbered ? $i . '. ' : '') . $n . ' ' . $specs[$n]['label'] . '：'
+            . '<Works check>' . $json . '</Works check>';
+    }
+    return implode("\n", $out);
+}
+
+
+/** 共享的调用格式规范：个人对话与世界对话引用同一份，避免两边写法漂移 */
+function works_tool_format_rules(string $maxCalls = '3'): string
+{
+    $p  = "【格式铁律】（违反会导致调用失败、参数丢失，用户会看到一串乱码 JSON）\n";
+    $p .= "1. 工具名 action 与它需要的参数必须写在同一个 JSON 对象里，一次写完。\n";
+    $p .= "2. 严禁先单独写一行工具名、再另起一行写参数。这样参数会丢，调用必定失败。\n";
+    $p .= "3. 严禁把工具名写在 JSON 外面，例如写成 weather 换行 {\"city\":\"北京\"}。\n";
+    $p .= "4. 参数必须齐全：weather 必须带 city，search 必须带 query，get/comments 必须带 id，web_open 必须带 url。\n";
+    $p .= "以下写法全部是错误的（系统无法识别，你将拿不到任何数据）：\n";
+    $p .= '<web_open url="https://x"></web_open>' . "\n";
+    $p .= '<search query="x"></search>' . "\n";
+    $p .= '[web_open: https://x]' . "\n";
+    $p .= "weather" . "\n" . '{"city":"北京"}' . "\n";
+    $p .= '{"city":"北京"}' . "\n";
+    $p .= '{"action":"weather"}' . "（缺 city，同样会失败）\n";
+    $p .= "正确写法示例：<Works check>{\"action\":\"weather\",\"city\":\"北京\"}</Works check>\n";
+    $p .= "【多工具】同一条回复里可以一次调用多个工具（最多 " . $maxCalls . " 个），系统会把它们全部执行，结果一起回传给你。\n";
+    $p .= "【失败重试】工具执行失败时，<tool_result> 里会写明 error 与修正建议。请据此修正参数后重新调用同一个工具，最多重试两次；\n";
+    $p .= "两次仍失败就如实向用户说明失败原因，绝不能编造或假装拿到了数据。\n";
+    $p .= "系统执行后会把结果放在 <tool_result> 中回传给你；收到结果后必须给出最终中文回答，且不要再输出任何标签。\n";
+    $p .= "不需要数据时直接回答，不要输出标签；不要编造或假装工具结果。\n";
+    return $p;
+}
+
+/** 全量工具名（与 WORKS_TOOL_NAMES 一致，顺序即展示顺序） */
+function works_tool_all_names(): array
+{
+    return array_keys(works_tool_specs());
+}
+
 /** 工具名正则片段（供解析器复用） */
 function works_tool_names_re(): string
 {

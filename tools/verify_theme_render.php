@@ -11,7 +11,7 @@ require __DIR__ . '/../app/theme.php';
 $pass = 0;
 $fail = 0;
 
-function ck(string $label, bool $ok, string $detail = ''): void
+function ck(string $label, bool $ok, string $detail = '')
 {
     global $pass, $fail;
     if ($ok) { $pass++; echo "  ok   $label\n"; }

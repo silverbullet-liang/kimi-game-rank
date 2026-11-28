@@ -17,10 +17,22 @@ Icons follow the season too: the trophy, star, paper plane, leaderboard, calenda
 
 Decoration stays at the edges of the viewport (top, bottom or sides), never covers content and never blocks a tap; when the system asks for reduced motion, the decoration animation stops.
 
+### Fixed
+
+- **Photos wrongly rejected on upload**: photos and screenshots from Xiaomi (HyperOS) were rejected as "carrying extra data" because markers written into their metadata were mistaken for scripts. Metadata is now stripped before the check, while files that really contain code are still refused. The message is also actionable now.
+- **CAPTCHA looping or hanging**: when a page had more than one verification mount point they overwrote each other, and a failed attempt reused the old credential — so the widget kept reappearing. If the network or browser blocked the widget there was no way out. Each mount now has its own widget, a failure always fetches a fresh credential, and after 20 seconds you get a "tap to retry" link.
+- **Signed-out devices still shown as online**: online status is now judged by the latest heartbeat; devices idle for long are taken offline and no longer listed, with "online" and "recently active" shown separately.
+- **Personal AI chat knew fewer tools than the lobby AI**: it was told about 8 tools while 6 more (site overview, category stats, announcement, exact calculation, random picks, lunar calendar) were allowed but unmentioned. Both entries now build their list from one registry, so what they say matches what they can do.
+- **Email hints during sign-up could reveal whether an address is registered**: all branches now return "code is wrong or expired", with the same status code and response time.
+- **"Higher score but lower in the list"**: every board now states what it is sorted by, and while a scoring update is still being recalculated the board says the order may temporarily shift.
+- **Long fields squeezed to one character per line in the panel, long titles breaking cards**: panel tables scroll horizontally on narrow screens and board titles clamp to two lines.
+
 ### Other
 
 - Festival themes are in place earlier on first paint, with no extra stylesheet to wait for.
 - Removed a batch of old appearance resources that are no longer used.
+
+---
 
 ---
 

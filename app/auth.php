@@ -318,11 +318,14 @@ function user_register(string $username, string $password, string $email = '', s
     if (trim($email) !== '') {
         if (!mail_valid($email)) { fail(400, '邮箱格式不正确'); }
         $normMail = mail_norm($email);
+        /* 邮箱是否已被占用，对外不给区分信号：与「验证码不正确」同一响应体、
+           同一状态码、同一延迟。否则注册接口就是一台邮箱枚举器。 */
         if (db_val('SELECT id FROM users WHERE email_norm = ? LIMIT 1', array($normMail))) {
-            fail(409, '这个邮箱已被其他账号绑定');
+            timing_delay();
+            fail(400, '邮箱验证码不正确或已过期');
         }
         $chk = email_code_check($email, 'bind', $code);
-        if (empty($chk['ok'])) { fail(400, '邮箱验证码不正确或已过期'); }
+        if (empty($chk['ok'])) { timing_delay(); fail(400, '邮箱验证码不正确或已过期'); }
         $bindEmail = trim($email);
     }
 

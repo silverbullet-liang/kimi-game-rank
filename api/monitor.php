@@ -38,7 +38,13 @@ if ($action === 'collect') {
         $os      = mb_substr(mon_clean((string)($p['os'] ?? '')), 0, 32, 'UTF-8');
         $screen  = mb_substr(mon_clean((string)($p['screen'] ?? '')), 0, 16, 'UTF-8');
         $net     = mb_substr(mon_clean((string)($p['net'] ?? '')), 0, 16, 'UTF-8');
-        $uid     = max(0, (int)($p['uid'] ?? 0));
+        /* 账户一律由服务端从令牌推导：前端上报的 uid 不可信（token 过期、
+           多标签串号时前端报不准），而且服务端本来就知道真实身份。 */
+        $uid = 0;
+        try {
+            $ident = function_exists('current_identity') ? current_identity() : null;
+            if (is_array($ident)) { $uid = max(0, (int)($ident['uid'] ?? 0)); }
+        } catch (Throwable $e) { $uid = 0; }
         $ipHash  = ip_hash(client_ip());
         $now     = now_utc();
         $allowed = array('js' => 1, 'api' => 1, 'resource' => 1, 'perf' => 1, 'pv' => 1, 'custom' => 1, 'error' => 1);

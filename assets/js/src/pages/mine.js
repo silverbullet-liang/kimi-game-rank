@@ -305,7 +305,12 @@ function devRowHtml(it) {
   return '<div class="dev-row">'
     + '<span class="dev-ic" title="' + esc(t(meta[1])) + '">' + devIcon(meta[0]) + '</span>'
     + '<div class="dev-main">'
-    +   '<div class="dev-name">' + esc(name) + (it.is_current ? '<span class="dev-cur">' + t('本机') + '</span>' : '') + risk + '</div>'
+    +   '<div class="dev-name">' + esc(name)
+    +     (it.is_current ? '<span class="dev-cur">' + t('本机') + '</span>' : '')
+    +     (it.state === 'recent'
+            ? '<span class="dev-cur dev-idle">' + t('最近活跃') + '</span>'
+            : '<span class="dev-cur dev-on">' + t('在线') + '</span>')
+    +     risk + '</div>'
     +   '<div class="dev-sub">' + esc(sub || t(meta[1])) + (fp ? ' · ' + fp : '') + '</div>'
     +   why
     + '</div>'

@@ -123,6 +123,18 @@ function mon_srv_note_err(string $msg)
 }
 
 /** 请求结束落库 + 阈值告警（shutdown 时执行） */
+/** 当前请求的登录用户（服务端从令牌推导，不采信前端上报） */
+function mon_srv_uid()
+{
+    try {
+        if (!function_exists('current_identity')) { return 0; }
+        $ident = current_identity();
+        return is_array($ident) ? max(0, (int)($ident['uid'] ?? 0)) : 0;
+    } catch (Throwable $e) {
+        return 0;
+    }
+}
+
 function mon_srv_flush()
 {
     if (empty($GLOBALS['__MON_SRV']['on'])) { return; }
@@ -151,7 +163,7 @@ function mon_srv_flush()
             $code, $dur,
             (int)round((float)$s['db_ms']), (int)$s['db_n'],
             (int)$s['slow_n'], (string)$s['slow_sql'],
-            $mem, $err, 0, '', ip_hash(client_ip()), now_utc(),
+            $mem, $err, mon_srv_uid(), '', ip_hash(client_ip()), now_utc(),
         ));
         mon_srv_alert($dur, $code);
     } catch (Throwable $ex) { /* 采集失败绝不外泄 */ }

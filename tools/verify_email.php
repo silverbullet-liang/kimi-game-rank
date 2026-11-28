@@ -344,6 +344,17 @@ $acctSrc = (string)file_get_contents(APP_ROOT . '/app/email_code.php');
 ck('票据校验按摘要等值查询（不扫表）',
     strpos($acctSrc, "WHERE purpose = '2fa' AND ticket_hash = ?") !== false);
 
+/* 枚举闸门：注册流程里「邮箱已被占用」必须与「验证码不正确」同一口径。
+   曾经明文 409「这个邮箱已被其他账号绑定」，注册接口等于一台邮箱枚举器。 */
+$authSrc = (string)file_get_contents(APP_ROOT . '/app/auth.php');
+ck('注册分支不再明文报「邮箱已被占用」', strpos($authSrc, '这个邮箱已被其他账号绑定') === false);
+ck('邮箱占用走通用验证码错误口径',
+    strpos($authSrc, 'timing_delay();') !== false
+    && substr_count($authSrc, '邮箱验证码不正确或已过期') >= 2);
+$codeSrc = (string)file_get_contents(APP_ROOT . '/app/email_code.php');
+ck('未登录发信与登录发信同口径（不暴露注册状态）',
+    strpos($codeSrc, "'sent' => false") !== false);
+
 echo "----------------------------------------------------\n";
 echo '通过 ' . $pass . ' / 失败 ' . $fail . "\n";
 exit($fail > 0 ? 1 : 0);

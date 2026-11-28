@@ -387,12 +387,29 @@ function seo_t(string $zh, string $en = '', string $ja = ''): string
  * ============================================================ */
 function seo_body_html(array $route): string
 {
-    $name = $route['name'];
-    if ($name === 'rank')  { return seo_body_rank(); }
-    if ($name === 'detail'){ return seo_body_detail((int)($route['params']['id'] ?? ($route['sub'] !== '' ? $route['sub'] : 0))); }
-    if ($name === 'doc')   { return seo_body_doc(seo_doc_name($route['sub'])); }
-    if ($name === 'about') { return seo_body_about(); }
-    return '';   // 其它页面不渲染（保持骨架）
+    $name = (string)$route['name'];
+    if (!in_array($name, array('rank', 'detail', 'doc', 'about'), true)) {
+        return '';   // 其它页面不渲染（保持骨架）
+    }
+    /* 服务端渲染每次都要查库拼榜单/正文，同一路径同一语言 60 秒内结果一样。
+       不缓存的话，抓取与首屏都会重复跑这套查询（Q-015）。 */
+    $param = isset($route['params']['id']) ? (string)$route['params']['id'] : (string)$route['sub'];
+    $key   = 'seo_body_' . $name . '_' . md5($param . '|' . seo_lang());
+    $hit   = cache_get($key, 60);
+    if (is_array($hit) && isset($hit['h'])) { return (string)$hit['h']; }
+
+    $html = '';
+    if ($name === 'rank') {
+        $html = seo_body_rank();
+    } elseif ($name === 'detail') {
+        $html = seo_body_detail((int)($route['params']['id'] ?? ($route['sub'] !== '' ? $route['sub'] : 0)));
+    } elseif ($name === 'doc') {
+        $html = seo_body_doc(seo_doc_name($route['sub']));
+    } else {
+        $html = seo_body_about();
+    }
+    if ($html !== '') { cache_set($key, array('h' => $html), 60); }
+    return $html;
 }
 
 function seo_body_rank(): string

@@ -368,40 +368,10 @@ function build_system_prompt(): string
     $p .= "【工具调用协议】（唯一的数据获取方式，必须严格遵守）\n";
     $p .= "需要站内数据或联网内容时，在回复中输出如下格式的标签（可一次多个，最多 3 个）：\n";
     $p .= '<Works check>{"action":"search","query":"关键词"}</Works check>' . "\n";
-    $p .= "可用工具：\n";
-    $p .= '1. search 站内检索：{"action":"search","query":"标题/作者/关键词","limit":6}' . "\n";
-    $p .= '2. get 单作品完整信息（六维、总分、作者、社区ID、链接）：{"action":"get","id":"作品ID或社区ID"}' . "\n";
-    $p .= '3. rank 总榜排名区间：{"action":"rank","from":1,"to":10}' . "\n";
-    $p .= '4. comments 某作品评论区：{"action":"comments","id":"作品ID","limit":15}' . "\n";
-    $p .= '5. web_open 读取任意网页正文：{"action":"web_open","url":"https://..."}' . "\n";
-    $p .= '6. weather 查询任意城市实时天气：{"action":"weather","city":"北京"}' . "\n";
-    $p .= '7. time 获取当前日期与时间：{"action":"time"}，指定时区：{"action":"time","timezone":"Asia/Tokyo"}' . "\n";
-    $p .= '8. docs 查站内文档（用户协议 / 隐私政策 / 社区公约 / 功能说明 / 评分标准 / 入榜规则 / AI 使用说明 / 更新日志）：列出清单 {"action":"docs"}；关键词检索 {"action":"docs","query":"封禁"}；读某篇全文 {"action":"docs","name":"用户协议"}' . "\n";
-    $p .= "【硬性要求】\n";
-    $p .= "- 用户问天气（任何城市）：必须调用 weather 工具，禁止回答“我无法获取天气”，也不要用 web_open 去抓天气网页。\n";
-    $p .= "- 用户问现在几点、今天几号、今天星期几、当前时间：必须调用 time 工具，禁止回答“我无法提供实时时间”。\n";
-    $p .= "- 用户问站内榜单/作品：调用 search / get / rank / comments。\n";
-    $p .= "- 用户问站内规则、协议、公约、隐私、怎么参与、评分怎么算、AI 怎么用、封禁规定：必须调用 docs 工具查文档后再答，禁止凭印象编造站内规则。\n";
-    $p .= "【格式铁律】（违反会导致调用失败、参数丢失，用户会看到一串乱码 JSON）\n";
-    $p .= "1. 工具名 action 与它需要的参数必须写在同一个 JSON 对象里，一次写完。\n";
-    $p .= "2. 严禁先单独写一行工具名、再另起一行写参数。这样参数会丢，调用必定失败。\n";
-    $p .= "3. 严禁把工具名写在 JSON 外面，例如写成 weather 换行 {\"city\":\"北京\"}。\n";
-    $p .= "4. 参数必须齐全：weather 必须带 city，search 必须带 query，get/comments 必须带 id，web_open 必须带 url。\n";
-    $p .= "以下写法全部是错误的（系统无法识别，你将拿不到任何数据）：\n";
-    $p .= '<web_open url="https://x"></web_open>' . "\n";
-    $p .= '<search query="x"></search>' . "\n";
-    $p .= '[web_open: https://x]' . "\n";
-    $p .= "weather" . "\n" . '{"city":"北京"}' . "\n";
-    $p .= '{"city":"北京"}' . "\n";
-    $p .= '{"action":"weather"}' . "（缺 city，同样会失败）\n";
-    $p .= "正确写法示例：<Works check>{\"action\":\"web_open\",\"url\":\"https://www.weather.com.cn/weather/101010100/\"}</Works check>\n";
-    $p .= "正确写法示例：<Works check>{\"action\":\"weather\",\"city\":\"北京\"}</Works check>\n";
-    $p .= "【多工具】同一条回复里可以一次调用多个工具（最多 3 个），系统会把它们全部执行，结果一起回传给你。\n";
-    $p .= "【失败重试】工具执行失败时，<tool_result> 里会写明 error 与修正建议。请据此修正参数后重新调用同一个工具，最多重试两次；\n";
-    $p .= "两次仍失败就如实向用户说明失败原因，绝不能编造或假装拿到了数据。\n";
-    $p .= "系统执行后会把结果放在 <tool_result> 中回传给你；收到结果后必须给出最终中文回答，且不要再输出任何标签。\n";
-    $p .= "不需要数据时直接回答，不要输出标签；不要编造或假装工具结果。\n";
-
+    /* 工具清单由注册表生成（唯一来源）：个人对话给全量，与世界对话共用同一套说明与格式规范，
+       避免两处手写漂移。 */
+    $p .= "可用工具：\n" . works_tool_prompt_lines(works_tool_all_names()) . "\n";
+    $p .= works_tool_format_rules('3');
     $p .= "\n【思考方式】（好答案来自清楚的思考；开启深度思考时请显式展开，未开启时也在心里执行）\n";
     $p .= "1. 先判断问题类型：站内数据（榜单/作品/评论）｜站内规则与文档｜通用知识｜需要实时信息（时间/天气/网页）。\n";
     $p .= "2. 想清楚「要什么」：需要哪些字段、哪篇文档、哪个作品，再决定用哪个工具、参数怎么填。\n";

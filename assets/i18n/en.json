@@ -1134,5 +1134,22 @@
   "头像色阶": "Avatar colour levels",
   "阶": "levels",
   "头像是 5×5 图案，按你的名字与 UID 生成；色阶决定用几种颜色。别人看到的也是你设定的阶数。": "Your avatar is a 5×5 pattern generated from your name and UID; levels decide how many colours it uses. Others see the levels you set.",
-  "已保存，刷新后头像更新": "Saved — refresh to see the new avatar"
+  "已保存，刷新后头像更新": "Saved — refresh to see the new avatar",
+  "在线": "Online",
+  "最近活跃": "Recently active",
+  "人机验证暂时不可用，请稍后再试": "Verification is temporarily unavailable. Please try again later.",
+  "点这里重试": "Tap here to retry",
+  "验证没能完成": "Verification did not complete",
+  "验证组件加载失败，请检查网络": "Could not load the verification component. Please check your connection.",
+  "验证组件没有响应，可能是网络或浏览器拦截": "Verification is not responding — your network or browser may be blocking it",
+  "验证组件没能启动": "The verification component could not start",
+  "主机繁忙（HTTP ": "Server busy (HTTP ",
+  "云端保存失败，已在本机生效": "Cloud save failed; applied on this device",
+  "请先完成上方的人机验证": "Please complete the verification above first",
+  "），请稍后再试": ") — please try again later",
+  "按六维综合总分排序": "Sorted by overall six-dimension score",
+  "按历史最高分排序": "Sorted by all-time peak score",
+  "按点赞数排序": "Sorted by likes",
+  "按热度从低到高排序": "Sorted by heat, lowest first",
+  "评分规则已更新，部分作品仍在按新规则重算，排名可能暂时不一致": "Scoring rules were updated; some works are still being recalculated, so the order may shift"
 }

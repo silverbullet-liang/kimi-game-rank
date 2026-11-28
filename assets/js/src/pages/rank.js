@@ -117,6 +117,13 @@ export async function renderRank(container, ctx) {
         d = await api('works', 'list', { category: cat, board: board, q: q, page: page, size: PAGE_SIZE });
       }
       if (reset) { list.innerHTML = ''; shownCount = 0; }
+      /* 排序口径 + 重算状态：让「分高却排在后面」有解释，而不是看着像 bug */
+      if (reset && (d.order_note || d.recalc_note)) {
+        let note = '';
+        if (d.order_note) { note += '<div class="list-note">' + esc(t(d.order_note)) + '</div>'; }
+        if (d.recalc_note) { note += '<div class="list-note warn">' + esc(t(d.recalc_note)) + '</div>'; }
+        list.insertAdjacentHTML('beforeend', note);
+      }
       const items = d.items || [];
       totalCount = Number(d.total || 0);
       if (!items.length && page === 1) {

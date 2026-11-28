@@ -316,10 +316,40 @@ function dev_risk(array $r): array
     return array('score' => $n, 'level' => $lv, 'why' => $why);
 }
 
-/** 设备列表（含风险），当前设备打 is_current */
+/** 在线判定窗口（分钟）：last_at 超过这个窗口就不再算「在线」 */
+function dev_online_minutes(): int
+{
+    $m = (int)cfg('security.dev_online_min', 15);
+    return $m >= 5 && $m <= 240 ? $m : 15;
+}
+
+/** 最近活跃窗口（小时）：更早的设备记录自动下线，不再出现在列表里 */
+function dev_recent_hours(): int
+{
+    $h = (int)cfg('security.dev_recent_hours', 24);
+    return $h >= 1 && $h <= 720 ? $h : 24;
+}
+
+/**
+ * 惰性下线：把长时间没有心跳的行置为 active=0。
+ * active 的语义是「这把令牌还活着」，不是「这台机器正在看着页面」——
+ * 关浏览器、删 cookie、换机之后不会有人来调 dev_logout，必须靠这里兜底。
+ */
+function dev_reap(int $uid)
+{
+    if ($uid <= 0 || !table_exists('login_devices')) { return; }
+    try {
+        db_exec('UPDATE login_devices SET active = 0, kicked_at = UTC_TIMESTAMP(), kick_reason = ?
+                 WHERE user_id = ? AND active = 1 AND last_at < (UTC_TIMESTAMP() - INTERVAL ? HOUR)',
+            array('timeout', $uid, dev_recent_hours()));
+    } catch (Throwable $e) { /* 清理失败不影响列表读取 */ }
+}
+
+/** 设备列表（含风险），当前设备打 is_current；state = online / recent */
 function dev_list(int $uid): array
 {
     if ($uid <= 0 || !table_exists('login_devices')) { return array(); }
+    dev_reap($uid);
     $cur = dev_hash_of_request();
     $rows = db_all('SELECT id, dev_hash, ua, type, browser, kernel, brand, fp, ip_nets, country,
                            first_at, last_at, last_op_at, pages, ops, active, kick_reason
@@ -339,6 +369,9 @@ function dev_list(int $uid): array
             'first_at' => (string)$r['first_at'],
             'last_at' => (string)$r['last_at'],
             'is_current' => ($cur !== '' && $r['dev_hash'] === $cur),
+            /* 在线 / 最近活跃：last_at 是心跳时间，超过窗口就不是「在线」 */
+            'state' => (strtotime((string)$r['last_at'] . ' UTC') >= time() - dev_online_minutes() * 60)
+                ? 'online' : 'recent',
             'risk' => $risk['level'],
             'risk_why' => $risk['why'],
         );
