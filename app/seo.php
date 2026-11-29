@@ -86,6 +86,7 @@ function seo_route_segments(): array
         'history'    => 'history',
         'incident'   => 'incident',
         'theme'      => 'themes',
+        'thanks'     => 'thanks',
     );
 }
 

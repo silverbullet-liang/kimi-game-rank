@@ -1163,5 +1163,15 @@
   "证据链接（可选）：出问题的页面地址或截图链接": "Evidence link (optional): the page URL or a screenshot link",
   "按 Enter 直接提交，Shift + Enter 换行": "Press Enter to submit, Shift + Enter for a new line",
   "查看证据": "View evidence",
-  "联网搜索": "Web search"
+  "联网搜索": "Web search",
+  "鸣谢榜": "Contributors",
+  "这一榜只记一件事：谁先把这个站点的问题说出来。分数按条目数量与严重程度算，最高的那位固定 100 分，其余按比例折算。": "This board records one thing only: who spoke up about a problem first. Scores come from the number of reports and their severity; the highest is fixed at 100 and everyone else is scaled to it.",
+  "位反馈者": "contributors",
+  "条反馈": "reports",
+  "分": "pts",
+  "条": "reports",
+  "分数怎么来的": "How the score works",
+  "质询与待定": "Questions & pending",
+  "每人把条目权重相加；最高的那位固定 100 分，其余 = 自己的权重 ÷ 最高权重 × 100，保留一位小数。站长本人自提的条目不进榜。": "Each person sums the weights of their reports; the highest sums to 100, and everyone else = own weight ÷ top weight × 100, rounded to one decimal. Items raised by the maintainer are not listed.",
+  "数据加载中…": "Loading…"
 }

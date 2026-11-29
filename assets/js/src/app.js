@@ -13,6 +13,7 @@ import { cacheGet, cacheSet, cacheTouch, cachePrev, runTransition, enablePredict
 
 import { renderRank, PAGE_SIZE } from './pages/rank.js';
 import { renderToday } from './pages/today.js';
+import { renderThanks } from './pages/thanks.js';
 import { renderDetail } from './pages/detail.js';
 import { renderLobby } from './pages/lobby.js';
 import { renderMine } from './pages/mine.js';
@@ -62,6 +63,7 @@ const routes = {
   history: renderHistory,
   incident: renderIncident,
   today: renderToday,
+  thanks: renderThanks,
   theme: renderTheme,
 };
 
@@ -105,7 +107,7 @@ const SENSITIVE_PAGES = ['panel'];
 
 function readRoute() {
   if (location.hash && location.hash.length > 1) { return location.hash; }   // 旧式 #/ 链接优先
-  const KNOWN = ['rank', 'detail', 'chat', 'mine', 'login', 'submit', 'doc', 'panel', 'monitor', 'feedback', 'about', 'violation', 'discipline', 'history', 'incident', 'today', 'theme'];
+  const KNOWN = ['rank', 'detail', 'chat', 'mine', 'login', 'submit', 'doc', 'panel', 'monitor', 'feedback', 'about', 'violation', 'discipline', 'history', 'incident', 'today', 'theme', 'thanks'];
 
   /* 主路径：/rank 、/detail/12 、/doc/入榜规则 */
   let path = location.pathname;
@@ -332,6 +334,7 @@ function drawerItems() {
     { k: 'changelog', label: t('更新日志'), ic: T('doc.changelog', I.doc), go: '#/doc/更新日志' },
     { k: 'pentest', label: t('渗透测试'), ic: I.shield, url: REPO_URL },
     { k: 'admins', label: t('管理者名单'), ic: I.users, go: '#/about' },
+    { k: 'thanks', label: t('鸣谢榜'), ic: I.crown, go: '#/thanks' },
     { k: 'about', label: t('关于'), ic: I.info, go: '#/about' },
   ];
   base.forEach(function (x) { items.push(x); });

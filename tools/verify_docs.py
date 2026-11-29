@@ -54,7 +54,8 @@ def ver_key(v):
 
 
 def heads(text):
-    return [m.group(1) for m in re.finditer(r'^## (v[\d.]+)', text, re.M)]
+    # 两种写法都要认：旧的 v3.82.0 与新的日期式 26.11.29
+    return [m.group(1) for m in re.finditer(r'^## (?:v)?(\d+(?:\.\d+)+)', text, re.M)]
 
 
 # 1. 更新日志逐版对齐

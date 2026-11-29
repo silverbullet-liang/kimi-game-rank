@@ -2127,3 +2127,79 @@ i.ic[class*='ti-'] { background-repeat: no-repeat; background-position: center; 
   .scan-mask { animation: none; }
   .scan-frame i { animation: none; }
 }
+
+/* ============================================================
+ * 鸣谢榜：颁奖台 + 分数列表
+ * 前三名用金/银/铜三档语义色，不用渐变拼贴；台阶高度差就是名次差。
+ * ============================================================ */
+.thanks-head { padding-bottom: 14px; }
+.thanks-lede { margin: 0 0 8px; font-size: 13.5px; line-height: 1.7; }
+
+.podium {
+  display: flex; align-items: flex-end; justify-content: center;
+  gap: 10px; margin: 18px 0 22px; padding: 0 4px;
+}
+.pod {
+  flex: 1 1 0; max-width: 190px; display: flex; flex-direction: column;
+  align-items: center; cursor: pointer; user-select: none; -webkit-user-select: none;
+}
+.pod-medal { line-height: 0; margin-bottom: 6px; }
+.medal { width: 40px; height: 40px; display: block; filter: drop-shadow(0 2px 4px rgba(20, 20, 40, .16)); }
+.pod-2 .medal { width: 36px; height: 36px; }
+.pod-3 .medal { width: 32px; height: 32px; }
+.pod-name {
+  font-size: 13px; font-weight: 600; max-width: 100%;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.pod-score {
+  font-size: 19px; font-weight: 700; line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+}
+.pod-unit { font-size: 11px; font-weight: 500; margin-left: 2px; opacity: .6; }
+.pod-base {
+  width: 100%; margin-top: 8px; border-radius: 10px 10px 4px 4px;
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+  padding-top: 8px; border: 1px solid transparent;
+}
+.pod-1 .pod-base { height: 108px; background: color-mix(in srgb, #d9a300 16%, var(--surface-solid, #fff)); border-color: color-mix(in srgb, #d9a300 34%, transparent); }
+.pod-2 .pod-base { height: 82px; background: color-mix(in srgb, #a9b2bd 18%, var(--surface-solid, #fff)); border-color: color-mix(in srgb, #a9b2bd 36%, transparent); }
+.pod-3 .pod-base { height: 56px; background: color-mix(in srgb, #b26a2f 15%, var(--surface-solid, #fff)); border-color: color-mix(in srgb, #b26a2f 32%, transparent); }
+.pod-rank { font-size: 26px; font-weight: 800; line-height: 1; opacity: .28; font-variant-numeric: tabular-nums; }
+.pod-count { font-size: 11px; opacity: .65; margin-top: 3px; }
+.pod-detail { width: 100%; margin-top: 8px; }
+
+.thanks-list { padding: 6px; }
+.thanks-item { border-radius: 10px; }
+.thanks-item:hover { background: color-mix(in srgb, var(--accent) 5%, transparent); }
+.thanks-line {
+  display: grid; grid-template-columns: 28px minmax(84px, 1.4fr) minmax(60px, 2.6fr) 46px 52px 14px;
+  align-items: center; gap: 10px; padding: 10px 8px; cursor: pointer;
+}
+.tr-rank { font-size: 13px; opacity: .55; font-variant-numeric: tabular-nums; text-align: right; }
+.tr-name { font-size: 13.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tr-bar { height: 7px; border-radius: 4px; background: color-mix(in srgb, var(--accent) 12%, transparent); overflow: hidden; }
+.tr-bar i { display: block; height: 100%; border-radius: 4px; background: var(--accent); }
+.tr-score { font-size: 13px; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+.tr-count { font-size: 11.5px; opacity: .6; text-align: right; white-space: nowrap; }
+.tr-caret { font-size: 15px; opacity: .35; transition: transform .18s ease; }
+.thanks-item.open .tr-caret { transform: rotate(90deg); }
+.thanks-detail { padding: 0 8px 10px 46px; }
+.thanks-sub { display: flex; gap: 8px; align-items: baseline; padding: 4px 0; font-size: 12.5px; }
+.sub-id { flex: none; font-family: ui-monospace, Menlo, monospace; font-size: 11.5px; opacity: .6; }
+.sub-title { flex: 1 1 auto; min-width: 0; }
+.sub-sev { flex: none; font-size: 11px; opacity: .55; }
+.thanks-rule { margin-top: 14px; }
+.thanks-weights { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12.5px; }
+.thanks-weights b { font-weight: 700; color: var(--accent); }
+
+@media (max-width: 520px) {
+  .podium { gap: 6px; }
+  .pod-1 .pod-base { height: 88px; }
+  .pod-2 .pod-base { height: 68px; }
+  .pod-3 .pod-base { height: 54px; }
+  .pod-score { font-size: 16px; }
+  .pod-name { font-size: 12px; }
+  .thanks-line { grid-template-columns: 22px minmax(72px, 1.2fr) minmax(40px, 1.8fr) 40px 14px; gap: 8px; }
+  .tr-count { display: none; }
+  .thanks-detail { padding-left: 30px; }
+}

@@ -7,6 +7,28 @@ This site keeps evolving. Every version is recorded here — **what was added, w
 
 ---
 
+## 26.11.29 · 2026-11-29 (A Peach for a Quince)
+
+### A new way to write the version number
+
+From this release, the version is the date: **26.11.29** means 29 November 2026. The leading 26 is the year, so a glance tells you when the release shipped instead of making you work out what "3.82.0" corresponds to on a calendar.
+
+The old 3.x.x numbering showed order but not time: a version from months ago and two releases a day apart looked the same. Dates do not have that problem.
+
+**Old numbers stay as they are**: v3.0.0 through v3.82.0 keep their original form in this changelog; historical entries are not rewritten. If two releases happen on one day, the second one takes a suffix such as `26.11.29.2`.
+
+### New: a contributors board
+
+The drawer menu has a new item, "Contributors", listing everyone who has reported a problem.
+
+The top three stand on a podium — gold in the middle, silver on the left, bronze on the right, with step height matching rank. From fourth place down it is a plain list ordered by score, with the bar length equal to the score itself. Tap any row to see which items that person reported (number, title, severity).
+
+Scores come from the number of reports and their severity: P1 counts 5, P2 counts 3, P3 counts 1.5, P4 counts 0.5, questions and pending items count 1. After summing, **the highest is fixed at 100** and everyone else is scaled, to one decimal. The rule is printed at the bottom of the page so anyone can recompute it.
+
+Items raised by the maintainer are not listed: this board is for the people who reported, not for the person who fixed.
+
+---
+
 ## v3.82.0 · 2026-11-29 (Clear Water from a Living Source)
 
 ### Avatars: one account, one image everywhere

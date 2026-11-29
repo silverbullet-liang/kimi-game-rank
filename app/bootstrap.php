@@ -6,7 +6,7 @@
 declare(strict_types=1);
 
 define('APP_ROOT', dirname(__DIR__));
-define('APP_VERSION', '3.82.0');
+define('APP_VERSION', '26.11.29');
 
 if (!file_exists(APP_ROOT . '/config/config.php')) {
     http_response_code(500);
@@ -114,6 +114,7 @@ require_once APP_ROOT . '/app/integrity.php';
 require_once APP_ROOT . '/app/siteinfo.php';
 require_once APP_ROOT . '/app/works_list.php';
 require_once APP_ROOT . '/app/seo.php';
+require_once APP_ROOT . '/app/thanks.php';
 require_once APP_ROOT . '/app/web_search.php';
 require_once APP_ROOT . '/app/works_tool.php';
 require_once APP_ROOT . '/app/works_tool_extra.php';
