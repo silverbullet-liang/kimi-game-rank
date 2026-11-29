@@ -392,7 +392,7 @@ function user_rename_self(int $uid, string $raw): array
     db_exec('UPDATE users SET username = ?, username_norm = ? WHERE id = ?', array($clean, $norm, $uid));
     if ((string)$u['role'] === 'subadmin') {
         try { db_admin_exec('UPDATE sub_admins SET username = ?, username_norm = ? WHERE user_id = ?',
-                            array($clean, $norm, $uid)); } catch (Throwable $e) { }
+                            array($clean, $norm, $uid)); } catch (Throwable $e) { /* 失败即降级：主表已改，副本下轮同步 */ }
     }
     app_log('user renamed (self): #' . $uid . ' -> ' . $clean);
     return array('username' => $clean, 'old' => (string)$u['username'], 'changed' => true);

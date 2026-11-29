@@ -5156,7 +5156,7 @@ function stripToolTags(text) {
 
   /* 裸工具调用（无标签）：模型可能直接输出「工具名 + 空行 + JSON」。
      与后端 works_tool_scan_bare 同规则，作为最后一道兜底，确保指令绝不露出。 */
-  const NAMES = 'web_open|webopen|search|get|rank|comments|weather|time';
+  const NAMES = 'web_search|websearch|web_open|webopen|search|get|rank|comments|weather|time';
   const fence = '(?:`{3}[a-zA-Z0-9]*[ \\t]*\\r?\\n)?[ \\t]*';
   const gap = '[ \\t]*[:：]?[ \\t]*(?:\\r?\\n[ \\t]*){0,3}';
   const obj = '\\{[^{}]*(?:\\{[^{}]*\\}[^{}]*)*\\}';
@@ -5167,11 +5167,11 @@ function stripToolTags(text) {
     return m;
   });
   /* 单独的裸工具名整行（如只输出 time） */
-  s = s.replace(/(^|\r?\n)[ \t]*(web_open|webopen|search|get|rank|comments|weather|time)[ \t]*[:：]?[ \t]*(?=\r?\n|$)/gi, '$1');
+  s = s.replace(/(^|\r?\n)[ \t]*(web_search|websearch|web_open|webopen|search|get|rank|comments|weather|time)[ \t]*[:：]?[ \t]*(?=\r?\n|$)/gi, '$1');
 
   return s
     .replace(/<Works\s*[\-_ ]?\s*check\s*>[\s\S]*?(?:<\/Works\s*[\-_ ]?\s*check\s*>|$)/gi, '')
-    .replace(/<\/?(?:web_open|webopen|search|get|rank|comments|weather|time)\b[^>]*\/?>/gi, '')
+    .replace(/<\/?(?:web_search|websearch|web_open|webopen|search|get|rank|comments|weather|time)\b[^>]*\/?>/gi, '')
     .replace(/<Works\s*[\-_ ]?\s*check\s*>/gi, '')
     .trim();
 }
@@ -5809,6 +5809,7 @@ const TOOL_META = {
   get:      { n: t('读取作品详情'), d: 'M4 4h16v16H4V4zm2 2v12h12V6H6zm3 2h6v2H9V8zm0 4h6v2H9v-2z' },
   rank:     { n: t('查询榜单排名'), d: 'M4 20V10h4v10H4zm6 0V4h4v16h-4zm6 0v-7h4v7h-4z' },
   comments: { n: t('读取评论区'),   d: 'M4 5h16a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H9l-4 4V6a1 1 0 0 1 1-1z' },
+  web_search: { n: t('联网搜索'), d: 'M10 3a7 7 0 1 0 4.2 12.6l4.6 4.6 1.4-1.4-4.6-4.6A7 7 0 0 0 10 3zm0 2a5 5 0 1 1 0 10 5 5 0 0 1 0-10z' },
   web_open: { n: t('联网读取网页'), d: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm7 9h-3a15 15 0 0 0-1.2-5.4A8 8 0 0 1 19 11zM12 4c1 1.6 1.7 4.2 1.8 7h-3.6C10.3 8.2 11 5.6 12 4zM5 11a8 8 0 0 1 4.2-5.4A15 15 0 0 0 8 11H5zm0 2h3a15 15 0 0 0 1.2 5.4A8 8 0 0 1 5 13zm7 7c-1-1.6-1.7-4.2-1.8-7h3.6c-.1 2.8-.8 5.4-1.8 7zm2.8-1.6A15 15 0 0 0 16 13h3a8 8 0 0 1-4.2 5.4z' },
   weather:  { n: t('查询天气'),     d: 'M6.5 19a4.5 4.5 0 0 1-.7-8.95A5.6 5.6 0 0 1 16.4 9.2 3.9 3.9 0 0 1 16 17H6.5zm-2 2h13v1.6h-13V21z' },
   time:     { n: t('获取当前时间'), d: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1.2 4.6v5.1l3.9 2.3-1.1 1.9-5-3V6.6h2.2z' },
@@ -8376,7 +8377,10 @@ async function monSrvList(box, route) {
 
 async function monSessions(box) {
   const only = st.sessOnly || 'all';
-  let page = 1, loading = false, done = false, total = 0, shown = 0;
+  /* 显式分页：一页 20 条，翻页即换页，不再靠滚动无限续拉
+     （无限续拉在长会话里会越堆越长，滚到哪算哪，回看某条要翻很久） */
+  const SIZE = 20;
+  let page = Number(st.sessPage || 1), loading = false, total = 0;
 
   box.innerHTML =
     monCard(t('筛选'), `<div class="mon-seg" id="monSessOnly">
@@ -8412,37 +8416,37 @@ async function monSessions(box) {
   }
 
   function paintFoot() {
-    if (total <= 0) { foot.textContent = ''; return; }
-    foot.textContent = done
-      ? ('已显示全部 ' + shown + ' 个会话')
-      : (loading ? '加载中…' : ('已显示 ' + shown + ' / 共 ' + total + ' 个会话 · 继续下滑自动加载'));
+    if (total <= 0) { foot.innerHTML = ''; return; }
+    const pages = Math.max(1, Math.ceil(total / SIZE));
+    foot.innerHTML = `<span class="mon-mut">共 ${total} 个会话 · 第 ${page} / ${pages} 页</span>
+      <button class="mon-btn ghost" type="button" data-pg="prev"${page <= 1 || loading ? ' disabled' : ''}>上一页</button>
+      <button class="mon-btn ghost" type="button" data-pg="next"${page >= pages || loading ? ' disabled' : ''}>下一页</button>`;
   }
 
-  async function load(reset) {
-    if (loading || (done && !reset)) { return; }
-    if (reset) { page = 1; done = false; shown = 0; body.innerHTML = ''; }
-    loading = true; paintFoot();
+  async function load(target) {
+    if (loading) { return; }
+    if (typeof target === 'number') {
+      const pages = Math.max(1, Math.ceil(total / SIZE));
+      page = Math.min(pages, Math.max(1, target));
+    }
+    loading = true;
+    body.innerHTML = '<tr><td class="mon-empty" colspan="13">加载中…</td></tr>';
+    paintFoot();
     try {
       const d = await api('monitor', 'sessions', { range: st.range, only: only, page: page });
       const items = d.items || [];
       total = Number(d.total || 0);
-      if (!items.length && page === 1) {
+      body.innerHTML = '';
+      if (!items.length) {
         body.innerHTML = '<tr><td class="mon-empty" colspan="13">暂无数据</td></tr>';
+      } else {
+        items.forEach(sv => body.insertAdjacentHTML('beforeend', row(sv)));
       }
-      items.forEach(sv => body.insertAdjacentHTML('beforeend', row(sv)));
-      shown += items.length;
-      done = !d.has_more;
-      page++;
+      st.sessPage = page;
     } catch (e) {
-      foot.textContent = t('加载失败：') + e.message;
+      body.innerHTML = `<tr><td class="mon-empty" colspan="13">${esc(t('加载失败：') + e.message)}</td></tr>`;
     } finally {
       loading = false; paintFoot();
-      /* 内容不足一屏时继续拉，直到填满或到底 —— 保证「滚到底一定能续拉」 */
-      if (!done && body.isConnected) {
-        const r = foot.getBoundingClientRect();
-        const vh = window.innerHeight || document.documentElement.clientHeight;
-        if (r.top <= vh + 600) { load(false); }
-      }
     }
   }
 
@@ -8456,15 +8460,13 @@ async function monSessions(box) {
     const tr = e.target.closest('tr[data-sid]'); if (!tr) { return; }
     monSessionDetail(box, tr.dataset.sid);
   });
-  /* 滑动自动分页：贴近底部即续拉下一页（提前 900px，越灵敏越好） */
-  const scroller = document.getElementById('view') || box;
-  function onScroll() {
-    if (!body.isConnected) { scroller.removeEventListener('scroll', onScroll); return; }
-    if (done || loading) { return; }
-    if (scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 900) { load(false); }
-  }
-  scroller.addEventListener('scroll', onScroll, { passive: true });
-  await load(true);
+  foot.addEventListener('click', e => {
+    const b = e.target.closest('[data-pg]'); if (!b || b.disabled) { return; }
+    load(b.dataset.pg === 'next' ? page + 1 : page - 1);
+    const v = document.getElementById('view');
+    if (v) { v.scrollTop = 0; }
+  });
+  await load(page);
 }
 
 async function monSessionDetail(box, sid) {
@@ -11767,6 +11769,17 @@ async function renderFeedback(container) {
           <textarea class="input" id="fbText" maxlength="1000" placeholder="${t('描述你遇到的问题或建议…')}"></textarea>
         </div>
         <div class="setting-row" style="border:0;padding:4px 0">
+          <span class="muted">${t('反馈类型')}</span>
+          <div class="seg" style="max-width:250px" id="kindSeg">
+            <button data-k="bug" class="on">${t('缺陷')}</button>
+            <button data-k="idea">${t('建议')}</button>
+            <button data-k="other">${t('其他')}</button>
+          </div>
+        </div>
+        <div class="field">
+          <input class="input" id="fbLink" maxlength="255" placeholder="${t('证据链接（可选）：出问题的页面地址或截图链接')}">
+        </div>
+        <div class="setting-row" style="border:0;padding:4px 0">
           <span class="muted">可见范围</span>
           <div class="seg" style="max-width:200px" id="visSeg">
             <button data-v="1" class="on">公开</button>
@@ -11774,6 +11787,7 @@ async function renderFeedback(container) {
           </div>
         </div>
         <button class="btn btn-sm" id="fbSend" style="margin-top:10px">提交反馈</button>
+        <p class="tiny muted" style="margin:6px 0 0">${t('按 Enter 直接提交，Shift + Enter 换行')}</p>
       ` : '<p class="tiny muted">登录后可提交反馈。</p>'}
     </div>
     <div class="fb-list-head">
@@ -11789,22 +11803,49 @@ async function renderFeedback(container) {
     container.querySelectorAll('#visSeg button').forEach(x => x.classList.toggle('on', x === b));
   });
 
+  let kind = 'bug';
+  const kseg = container.querySelector('#kindSeg');
+  if (kseg) kseg.addEventListener('click', e => {
+    const b = e.target.closest('[data-k]'); if (!b) return;
+    kind = b.dataset.k;
+    container.querySelectorAll('#kindSeg button').forEach(x => x.classList.toggle('on', x === b));
+  });
+
   const send = container.querySelector('#fbSend');
-  if (send) send.addEventListener('click', async () => {
-    const text = container.querySelector('#fbText').value.trim();
+  const ta = container.querySelector('#fbText');
+
+  async function submit() {
+    const text = ta.value.trim();
     if (text.length < 2) { toast('内容太短', 'err'); return; }
+    const linkEl = container.querySelector('#fbLink');
+    const link = linkEl ? linkEl.value.trim() : '';
     /* 人机验证通过才提交；取消或验证失败都不发出去 */
     const cap = await captchaFields(t('验证通过后自动提交反馈'));
     if (cap === null) { return; }
     btnLoading(send, true);
     try {
-      await api('feedback', 'create', Object.assign({ content: text, is_public: vis }, cap));
+      await api('feedback', 'create', Object.assign({ content: text, is_public: vis, kind, link }, cap));
       toast('已提交');
-      container.querySelector('#fbText').value = '';
+      ta.value = '';
+      if (linkEl) linkEl.value = '';
       load();
     } catch (e) { toast(e.message, 'err'); }
     finally { btnLoading(send, false); }
-  });
+  }
+
+  if (send) send.addEventListener('click', submit);
+
+  /* Enter 提交、Shift+Enter 换行；中文输入法选词时的回车不能当成提交 */
+  if (ta) {
+    let composing = false;
+    ta.addEventListener('compositionstart', () => { composing = true; });
+    ta.addEventListener('compositionend', () => { composing = false; });
+    ta.addEventListener('keydown', e => {
+      if (e.key !== 'Enter' || e.shiftKey || composing || e.isComposing) { return; }
+      e.preventDefault();
+      submit();
+    });
+  }
 
   async function load() {
     const list = container.querySelector('#fbList');
@@ -11824,9 +11865,15 @@ function fbNode(f, isAdmin, reload) {
   const el = document.createElement('div');
   el.className = 'card';
   const badge = f.public ? '<span class="chip">公开</span>' : '<span class="chip" style="background:color-mix(in srgb,#f59e0b 16%,transparent);color:#b45309">私密</span>';
+  const KIND = { bug: t('缺陷'), idea: t('建议'), other: t('其他') };
+  const kindChip = f.kind && KIND[f.kind] ? `<span class="chip">${KIND[f.kind]}</span>` : '';
+  const linkHtml = f.link
+    ? `<div class="tiny" style="margin-top:6px"><a href="${esc(f.link)}" target="_blank" rel="noopener noreferrer">${esc(t('查看证据'))}</a></div>`
+    : '';
   el.innerHTML = `
-    <div class="rank-meta" style="margin:0 0 6px">${badge}${userName(f.username, f.role)}<span class="tiny">${esc(f.time)}</span></div>
+    <div class="rank-meta" style="margin:0 0 6px">${kindChip}${badge}${userName(f.username, f.role)}<span class="tiny">${esc(f.time)}</span></div>
     <div style="white-space:pre-wrap">${esc(f.content)}</div>
+    ${linkHtml}
     ${f.reply ? `<div style="margin-top:10px;padding:9px 12px;border-radius:11px;background:color-mix(in srgb,var(--accent) 9%,transparent)">
         <div class="tiny" style="color:var(--accent);margin-bottom:3px">管理员回复 · ${esc(f.replied_at)}</div>
         <div style="white-space:pre-wrap">${esc(f.reply)}</div></div>` : ''}

@@ -161,7 +161,7 @@ function or_ensure_daily() {
     try {
         if (!table_exists('or_models')) { return; }
         or_models_refresh(false);
-    } catch (Throwable $e) { /* 静默 */ }
+    } catch (Throwable $e) { /* 失败即降级：模型清单拉不到就沿用旧的 */ }
 }
 
 /* ============================================================
@@ -184,7 +184,7 @@ function or_state_set(array $fields) {
         db_exec('INSERT INTO `or_state` (`id`) VALUES (1) ON DUPLICATE KEY UPDATE `id` = `id`');
         $vals[] = 1;
         db_exec('UPDATE `or_state` SET ' . implode(', ', $set) . ' WHERE `id` = ?', $vals);
-    } catch (Throwable $e) { /* 静默 */ }
+    } catch (Throwable $e) { /* 失败即降级：状态写不进只影响展示 */ }
 }
 
 /* ============================================================

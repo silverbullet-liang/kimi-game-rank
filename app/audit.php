@@ -48,10 +48,9 @@ function access_actor(): array
 function access_fp(): array
 {
     $ip = '';
-    try { $ip = function_exists('client_ip') ? (string)client_ip() : ''; } catch (Throwable $e) {}
-    $salt = 'kimgr';
-    try { $salt = (string)cfg('secrets.cron_key', 'kimgr'); } catch (Throwable $e) {}
-    $hash = $ip === '' ? '' : hash('sha256', $salt . '|' . $ip);
+    try { $ip = function_exists('client_ip') ? (string)client_ip() : ''; } catch (Throwable $e) { /* 失败即降级：取不到 IP 时指纹留空 */ }
+    /* 指纹只有一处实现（ip_hash），这里不再自己算一遍 */
+    $hash = $ip === '' ? '' : ip_hash($ip);
     $masked = $ip;
     if (strlen($ip) > 6) { $masked = substr($ip, 0, 3) . str_repeat('*', 6) . substr($ip, -2); }
     $ua = isset($_SERVER['HTTP_USER_AGENT'])
@@ -79,9 +78,12 @@ function access_log_put(string $action, string $target = '', string $detail = ''
                   mb_substr($target, 0, 96, 'UTF-8'), mb_substr($detail, 0, 480, 'UTF-8'),
                   $ih, $ua, mb_substr($result, 0, 16, 'UTF-8'))
         );
+        /* 落库成功即完成：不再往文件日志重复写一份，省掉每请求的第二次 IO */
+        return;
     } catch (Throwable $e) {
         if (function_exists('app_log')) { app_log('access_log_put failed: ' . $e->getMessage()); }
     }
+    /* 只有没能落库时才留文件日志，避免审计彻底丢失 */
     if (function_exists('app_log')) {
         app_log('audit ' . $action . ' ' . $result . ' target=' . $target . ' ' . $detail);
     }
@@ -104,7 +106,7 @@ function access_note(string $surface, string $note = '')
         try {
             $raw = file_get_contents('php://input');
             if (is_string($raw)) { $body = mb_substr($raw, 0, 512, 'UTF-8'); }
-        } catch (Throwable $e) {}
+        } catch (Throwable $e) { /* 失败即降级：审计正文只是附加线索，读不到不影响记录本身 */ }
         $auth   = isset($_SERVER['HTTP_AUTHORIZATION']) ? strlen((string)$_SERVER['HTTP_AUTHORIZATION']) : 0;
         $cookie = isset($_SERVER['HTTP_COOKIE']) ? 1 : 0;
         db_insert(

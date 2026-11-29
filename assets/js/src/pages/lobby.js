@@ -138,7 +138,7 @@ function stripToolTags(text) {
 
   /* 裸工具调用（无标签）：模型可能直接输出「工具名 + 空行 + JSON」。
      与后端 works_tool_scan_bare 同规则，作为最后一道兜底，确保指令绝不露出。 */
-  const NAMES = 'web_open|webopen|search|get|rank|comments|weather|time';
+  const NAMES = 'web_search|websearch|web_open|webopen|search|get|rank|comments|weather|time';
   const fence = '(?:`{3}[a-zA-Z0-9]*[ \\t]*\\r?\\n)?[ \\t]*';
   const gap = '[ \\t]*[:：]?[ \\t]*(?:\\r?\\n[ \\t]*){0,3}';
   const obj = '\\{[^{}]*(?:\\{[^{}]*\\}[^{}]*)*\\}';
@@ -149,11 +149,11 @@ function stripToolTags(text) {
     return m;
   });
   /* 单独的裸工具名整行（如只输出 time） */
-  s = s.replace(/(^|\r?\n)[ \t]*(web_open|webopen|search|get|rank|comments|weather|time)[ \t]*[:：]?[ \t]*(?=\r?\n|$)/gi, '$1');
+  s = s.replace(/(^|\r?\n)[ \t]*(web_search|websearch|web_open|webopen|search|get|rank|comments|weather|time)[ \t]*[:：]?[ \t]*(?=\r?\n|$)/gi, '$1');
 
   return s
     .replace(/<Works\s*[\-_ ]?\s*check\s*>[\s\S]*?(?:<\/Works\s*[\-_ ]?\s*check\s*>|$)/gi, '')
-    .replace(/<\/?(?:web_open|webopen|search|get|rank|comments|weather|time)\b[^>]*\/?>/gi, '')
+    .replace(/<\/?(?:web_search|websearch|web_open|webopen|search|get|rank|comments|weather|time)\b[^>]*\/?>/gi, '')
     .replace(/<Works\s*[\-_ ]?\s*check\s*>/gi, '')
     .trim();
 }
@@ -791,6 +791,7 @@ const TOOL_META = {
   get:      { n: t('读取作品详情'), d: 'M4 4h16v16H4V4zm2 2v12h12V6H6zm3 2h6v2H9V8zm0 4h6v2H9v-2z' },
   rank:     { n: t('查询榜单排名'), d: 'M4 20V10h4v10H4zm6 0V4h4v16h-4zm6 0v-7h4v7h-4z' },
   comments: { n: t('读取评论区'),   d: 'M4 5h16a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H9l-4 4V6a1 1 0 0 1 1-1z' },
+  web_search: { n: t('联网搜索'), d: 'M10 3a7 7 0 1 0 4.2 12.6l4.6 4.6 1.4-1.4-4.6-4.6A7 7 0 0 0 10 3zm0 2a5 5 0 1 1 0 10 5 5 0 0 1 0-10z' },
   web_open: { n: t('联网读取网页'), d: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm7 9h-3a15 15 0 0 0-1.2-5.4A8 8 0 0 1 19 11zM12 4c1 1.6 1.7 4.2 1.8 7h-3.6C10.3 8.2 11 5.6 12 4zM5 11a8 8 0 0 1 4.2-5.4A15 15 0 0 0 8 11H5zm0 2h3a15 15 0 0 0 1.2 5.4A8 8 0 0 1 5 13zm7 7c-1-1.6-1.7-4.2-1.8-7h3.6c-.1 2.8-.8 5.4-1.8 7zm2.8-1.6A15 15 0 0 0 16 13h3a8 8 0 0 1-4.2 5.4z' },
   weather:  { n: t('查询天气'),     d: 'M6.5 19a4.5 4.5 0 0 1-.7-8.95A5.6 5.6 0 0 1 16.4 9.2 3.9 3.9 0 0 1 16 17H6.5zm-2 2h13v1.6h-13V21z' },
   time:     { n: t('获取当前时间'), d: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1.2 4.6v5.1l3.9 2.3-1.1 1.9-5-3V6.6h2.2z' },

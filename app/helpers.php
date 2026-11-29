@@ -49,7 +49,23 @@ function json_out(int $code, string $msg, $data = null)
 /** 成功响应简写 */
 function ok($data = null, string $msg = 'ok') { json_out(0, $msg, $data); }
 /** 失败响应简写 */
-function fail(int $code, string $msg)   { json_out($code, $msg); }
+/**
+ * 业务失败出口。对外只给用户看得懂的话：
+ * 真出了内部错误时，把技术原文换成「发生了什么 + 怎么办」，并留一个可核对的编号；
+ * 原文只进日志，绝不抛给用户（SQL 报错、文件路径、堆栈一律不上前台）。
+ */
+function fail(int $code, string $msg) {
+    $leak = preg_match('/SQLSTATE|Unknown column|Fatal error|Stack trace|\/[a-z0-9_\-]+\/[a-z0-9_\-]+\.php|Call to undefined|Object of class/i', $msg);
+    if ($leak) {
+        $ref = 'E' . gmdate('ymd') . '-' . substr(bin2hex(random_bytes(3)), 0, 6);
+        if (function_exists('app_log')) { app_log('fail leak ' . $ref . ': ' . $msg); }
+        json_out(500, '出了点问题，请稍后重试（编号 ' . $ref . '，如持续出现请把编号告诉站长）');
+    }
+    json_out($code, $msg);
+}
+
+/** 原样输出（仅限管理面板排障：调用方已确认请求来自管理员会话） */
+function fail_raw(int $code, string $msg) { json_out($code, $msg); }
 
 /** HTML 转义（全局输出红线） */
 function e($s): string
@@ -372,7 +388,21 @@ function mask_ip(string $ip): string
     return mb_substr($ip, 0, 3, 'UTF-8') . str_repeat('*', $len - 5) . mb_substr($ip, -2, null, 'UTF-8');
 }
 
-function ip_hash(string $ip): string { return hash('sha256', $ip); }
+/**
+ * IP 身份指纹：全站唯一实现。
+ * ------------------------------------------------------------
+ * 口径 = sha256(cron_key | ip)，与封禁表、审计表一致——同一个 IP 在
+ * 访问记录、登录限速、审计、封禁里必须是同一个值，否则跨表对不上人。
+ * 改盐等于废掉既有指纹（封禁与限速记录全部失配），非必要不要动。
+ */
+function ip_hash(string $ip): string {
+    static $salt = null;
+    if ($salt === null) {
+        $salt = 'kimgr';
+        try { $salt = (string)cfg('secrets.cron_key', 'kimgr'); } catch (Throwable $e) { $salt = 'kimgr'; }
+    }
+    return hash('sha256', $salt . '|' . $ip);
+}
 
 /**
  * 通道是否处于冷却中。
@@ -811,7 +841,7 @@ function storage_gc(bool $force = false): int
 
     /* 用户主题：超过 7 天保留期的行删掉（读取时也会顺手清，这里兜底） */
     if (function_exists('table_exists') && table_exists('user_themes')) {
-        try { db_exec('DELETE FROM user_themes WHERE expires_at <= ?', array(gmdate('Y-m-d H:i:s'))); } catch (Throwable $e) {}
+        try { db_exec('DELETE FROM user_themes WHERE expires_at <= ?', array(gmdate('Y-m-d H:i:s'))); } catch (Throwable $e) { /* 失败即降级：过期装扮下轮再清 */ }
     }
 
     /* 世界对话图片：孤儿图与沉底图一并清掉（省存储；消息本身保留） */

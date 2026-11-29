@@ -6,7 +6,7 @@
 declare(strict_types=1);
 
 define('APP_ROOT', dirname(__DIR__));
-define('APP_VERSION', '3.81.0');
+define('APP_VERSION', '3.82.0');
 
 if (!file_exists(APP_ROOT . '/config/config.php')) {
     http_response_code(500);
@@ -114,6 +114,7 @@ require_once APP_ROOT . '/app/integrity.php';
 require_once APP_ROOT . '/app/siteinfo.php';
 require_once APP_ROOT . '/app/works_list.php';
 require_once APP_ROOT . '/app/seo.php';
+require_once APP_ROOT . '/app/web_search.php';
 require_once APP_ROOT . '/app/works_tool.php';
 require_once APP_ROOT . '/app/works_tool_extra.php';
 require_once APP_ROOT . '/app/works_tool_loop.php';
@@ -221,7 +222,7 @@ if (is_api_request() && PHP_SAPI !== 'cli' && function_exists('dev_ensure')) {
                 if ($__m !== 'GET' && $__f !== 'device.php') { dev_op_touch($__uid); }
             }
         }
-    } catch (Throwable $e) { /* 静默 */ }
+    } catch (Throwable $e) { /* 失败即降级：本请求的附加启动任务跳过，下轮再试 */ }
 }
 
 /* ---------- 全局异常兜底 ---------- */
@@ -235,18 +236,22 @@ set_exception_handler(function ($e) {
 });
 
 /* ---------- 存储自清理（约 2% 请求抽样；失败不阻断请求） ---------- */
-try { if (function_exists('storage_gc')) { storage_gc(); } } catch (Throwable $e) {}
+try { if (function_exists('storage_gc')) { storage_gc(); } }
+catch (Throwable $e) { if (function_exists('app_log')) { app_log('tick storage_gc: ' . $e->getMessage()); } }
 
 /* ---------- 跳转链接重识别（抽检已上线作品，识别出跳转页的换成真实地址；失败不阻断请求） ---------- */
-try { if (function_exists('works_relink_tick')) { works_relink_tick(); } } catch (Throwable $e) {}
+try { if (function_exists('works_relink_tick')) { works_relink_tick(); } }
+catch (Throwable $e) { if (function_exists('app_log')) { app_log('tick relink: ' . $e->getMessage()); } }
 
 /* ---------- 评分体系自动重算（评分版本变更后自动全量重算；未变更时零开销） ---------- */
-try { if (function_exists('score_recalc_tick_if_due')) { score_recalc_tick_if_due(); } } catch (Throwable $e) {}
+try { if (function_exists('score_recalc_tick_if_due')) { score_recalc_tick_if_due(); } }
+catch (Throwable $e) { if (function_exists('app_log')) { app_log('tick recalc: ' . $e->getMessage()); } }
 
 /* ---------- 关键文件完整性：低频抽样校验（默认 10 分钟一次） ----------
    只记录与告警：文件被改动不会让站点停摆，但会在日志与控制面板上立刻可见。 */
 if (php_sapi_name() !== 'cli' && function_exists('integrity_tick')) {
-    try { integrity_tick(); } catch (Throwable $e) {}
+    try { integrity_tick(); }
+    catch (Throwable $e) { if (function_exists('app_log')) { app_log('tick integrity: ' . $e->getMessage()); } }
 }
 
 /* ---------- 会话（仅用于管理面板二次认证等短状态） ---------- */

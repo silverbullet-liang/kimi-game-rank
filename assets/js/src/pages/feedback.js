@@ -14,6 +14,17 @@ export async function renderFeedback(container) {
           <textarea class="input" id="fbText" maxlength="1000" placeholder="${t('描述你遇到的问题或建议…')}"></textarea>
         </div>
         <div class="setting-row" style="border:0;padding:4px 0">
+          <span class="muted">${t('反馈类型')}</span>
+          <div class="seg" style="max-width:250px" id="kindSeg">
+            <button data-k="bug" class="on">${t('缺陷')}</button>
+            <button data-k="idea">${t('建议')}</button>
+            <button data-k="other">${t('其他')}</button>
+          </div>
+        </div>
+        <div class="field">
+          <input class="input" id="fbLink" maxlength="255" placeholder="${t('证据链接（可选）：出问题的页面地址或截图链接')}">
+        </div>
+        <div class="setting-row" style="border:0;padding:4px 0">
           <span class="muted">可见范围</span>
           <div class="seg" style="max-width:200px" id="visSeg">
             <button data-v="1" class="on">公开</button>
@@ -21,6 +32,7 @@ export async function renderFeedback(container) {
           </div>
         </div>
         <button class="btn btn-sm" id="fbSend" style="margin-top:10px">提交反馈</button>
+        <p class="tiny muted" style="margin:6px 0 0">${t('按 Enter 直接提交，Shift + Enter 换行')}</p>
       ` : '<p class="tiny muted">登录后可提交反馈。</p>'}
     </div>
     <div class="fb-list-head">
@@ -36,22 +48,49 @@ export async function renderFeedback(container) {
     container.querySelectorAll('#visSeg button').forEach(x => x.classList.toggle('on', x === b));
   });
 
+  let kind = 'bug';
+  const kseg = container.querySelector('#kindSeg');
+  if (kseg) kseg.addEventListener('click', e => {
+    const b = e.target.closest('[data-k]'); if (!b) return;
+    kind = b.dataset.k;
+    container.querySelectorAll('#kindSeg button').forEach(x => x.classList.toggle('on', x === b));
+  });
+
   const send = container.querySelector('#fbSend');
-  if (send) send.addEventListener('click', async () => {
-    const text = container.querySelector('#fbText').value.trim();
+  const ta = container.querySelector('#fbText');
+
+  async function submit() {
+    const text = ta.value.trim();
     if (text.length < 2) { toast('内容太短', 'err'); return; }
+    const linkEl = container.querySelector('#fbLink');
+    const link = linkEl ? linkEl.value.trim() : '';
     /* 人机验证通过才提交；取消或验证失败都不发出去 */
     const cap = await captchaFields(t('验证通过后自动提交反馈'));
     if (cap === null) { return; }
     btnLoading(send, true);
     try {
-      await api('feedback', 'create', Object.assign({ content: text, is_public: vis }, cap));
+      await api('feedback', 'create', Object.assign({ content: text, is_public: vis, kind, link }, cap));
       toast('已提交');
-      container.querySelector('#fbText').value = '';
+      ta.value = '';
+      if (linkEl) linkEl.value = '';
       load();
     } catch (e) { toast(e.message, 'err'); }
     finally { btnLoading(send, false); }
-  });
+  }
+
+  if (send) send.addEventListener('click', submit);
+
+  /* Enter 提交、Shift+Enter 换行；中文输入法选词时的回车不能当成提交 */
+  if (ta) {
+    let composing = false;
+    ta.addEventListener('compositionstart', () => { composing = true; });
+    ta.addEventListener('compositionend', () => { composing = false; });
+    ta.addEventListener('keydown', e => {
+      if (e.key !== 'Enter' || e.shiftKey || composing || e.isComposing) { return; }
+      e.preventDefault();
+      submit();
+    });
+  }
 
   async function load() {
     const list = container.querySelector('#fbList');
@@ -71,9 +110,15 @@ function fbNode(f, isAdmin, reload) {
   const el = document.createElement('div');
   el.className = 'card';
   const badge = f.public ? '<span class="chip">公开</span>' : '<span class="chip" style="background:color-mix(in srgb,#f59e0b 16%,transparent);color:#b45309">私密</span>';
+  const KIND = { bug: t('缺陷'), idea: t('建议'), other: t('其他') };
+  const kindChip = f.kind && KIND[f.kind] ? `<span class="chip">${KIND[f.kind]}</span>` : '';
+  const linkHtml = f.link
+    ? `<div class="tiny" style="margin-top:6px"><a href="${esc(f.link)}" target="_blank" rel="noopener noreferrer">${esc(t('查看证据'))}</a></div>`
+    : '';
   el.innerHTML = `
-    <div class="rank-meta" style="margin:0 0 6px">${badge}${userName(f.username, f.role)}<span class="tiny">${esc(f.time)}</span></div>
+    <div class="rank-meta" style="margin:0 0 6px">${kindChip}${badge}${userName(f.username, f.role)}<span class="tiny">${esc(f.time)}</span></div>
     <div style="white-space:pre-wrap">${esc(f.content)}</div>
+    ${linkHtml}
     ${f.reply ? `<div style="margin-top:10px;padding:9px 12px;border-radius:11px;background:color-mix(in srgb,var(--accent) 9%,transparent)">
         <div class="tiny" style="color:var(--accent);margin-bottom:3px">管理员回复 · ${esc(f.replied_at)}</div>
         <div style="white-space:pre-wrap">${esc(f.reply)}</div></div>` : ''}

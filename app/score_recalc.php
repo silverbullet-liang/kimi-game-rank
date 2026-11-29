@@ -53,7 +53,7 @@ function score_recalc_status(): array
         if (col_ok('works', 'feat')) {
             $miss = (int)db_val("SELECT COUNT(*) FROM works WHERE is_hidden = 0 AND (feat IS NULL OR feat = '')");
         }
-    } catch (Throwable $e) { }
+    } catch (Throwable $e) { /* 失败即降级：本轮跳过，下轮抽样继续 */ }
     return array(
         'needed'  => score_recalc_needed(),
         'ver'     => score_recalc_version(),
@@ -82,7 +82,7 @@ function score_recalc_write(int $wid, array $scores)
 
     if (col_ok('works', 'peak_score')) {
         try { db_exec('UPDATE works SET peak_score = GREATEST(peak_score, total_score) WHERE id = ?', array($wid)); }
-        catch (Throwable $e) { }
+        catch (Throwable $e) { /* 失败即降级：本轮跳过，下轮抽样继续 */ }
     }
     try {
         $peak = (int)db_val('SELECT MAX(total_score) FROM work_score_history WHERE work_id = ?', array($wid));
@@ -90,7 +90,7 @@ function score_recalc_write(int $wid, array $scores)
             db_exec('INSERT INTO work_score_history (work_id, total_score, created_at) VALUES (?, ?, ?)',
                 array($wid, (int)$scores['total'], $now));
         }
-    } catch (Throwable $e) { }
+    } catch (Throwable $e) { /* 失败即降级：本轮跳过，下轮抽样继续 */ }
 }
 
 /** 离线重算一条：用特征快照 + 库内最新可变量。无快照返回 false */

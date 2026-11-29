@@ -118,9 +118,13 @@ ck('上传按 MIME 白名单定扩展名', strpos($m, '$mimeToExt[$mime]') !== f
 ck('上传要求 is_uploaded_file', strpos($m, 'is_uploaded_file($tmp)') !== false);
 ck('上传落盘名随机', strpos($m, 'bin2hex(random_bytes(8))') !== false);
 ck('上传前卡像素尺寸（防解压炸弹）', strpos($m, 'upload_guard_dims_ok($info)') !== false);
-ck('落盘前扫描脚本标记', strpos($m, 'upload_guard_scan($tmp)') !== false);
-ck('落盘后再扫一次', strpos($m, 'upload_guard_scan($postPath)') !== false);
-ck('重编码剥离元数据', strpos($m, 'upload_guard_reencode($postPath, $ext)') !== false);
+/* 顺序即安全：先按真实格式重编码把元数据剥掉，再扫标记；
+   先扫后剥会把相机写的元数据当成脚本误杀（小米 HyperOS 照片就是这样被拒的）。 */
+$iRe = strpos($m, 'upload_guard_reencode($tmp, $ext)');
+$iSc = strpos($m, 'upload_guard_scan_detail($tmp)');
+ck('落盘前扫描脚本标记', $iSc !== false);
+ck('先剥元数据再扫描', $iRe !== false && $iSc !== false && $iRe < $iSc);
+ck('落盘后再扫一次', strpos($m, 'upload_guard_scan_detail($postPath)') !== false);
 ck('读取接口 id 严格正则（防路径穿越）',
     strpos($m, '#^(\\d{8})/([a-f0-9]{16})\\.(jpg|jpeg|png|gif|webp)$#') !== false);
 

@@ -96,7 +96,7 @@ function mon_srv_init()
             'slow_th'  => max(1, (int)$cfg['srv_slow_ms']),
         );
         register_shutdown_function('mon_srv_flush');
-    } catch (Throwable $e) { /* 静默 */ }
+    } catch (Throwable $e) { /* 失败即降级：采集不到就不采，绝不影响响应 */ }
 }
 
 /** DB 查询钩子：由 app/db.php 的查询函数调用 */

@@ -12,6 +12,7 @@ The AI assistant is a conversational assistant that can browse the web and read 
 | General questions | Everyday knowledge, writing and editing, translation, code, structuring ideas |
 | Look up works | Search works, read a work's details and six-dimension scores, check its rank, read its comments |
 | Read a web page | Give it a URL and it reads the main text before answering |
+| Search the web | Given only keywords, the assistant searches the web: Chinese queries go through Tencent Yuanbao, English or structured lookup through AnySearch, and Shenma as a fallback; it can page through results (Yuanbao pages 1–6, Shenma 1–5) |
 | Weather | Weather for any city |
 | Time | Current time, date, weekday |
 | Read site documents | Terms, Privacy Policy, Community Guidelines, Features, Scoring Standard, Admission Rules, AI Guide, Changelog — it can list all documents, search them by keyword, or read one in full |

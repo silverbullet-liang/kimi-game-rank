@@ -68,7 +68,7 @@ function works_relink_scan(int $limit = 3, int $days = 7): array
 function works_relink_mark(int $wid)
 {
     try { db_exec('UPDATE works SET link_checked_at = ? WHERE id = ?', array(now_utc(), $wid)); }
-    catch (Throwable $e) { /* 忽略 */ }
+    catch (Throwable $e) { /* 失败即降级：单条失败不打断本轮扫描 */ }
 }
 
 /** 替换为真实地址（标题非空才覆盖，避免把已有好标题清掉） */

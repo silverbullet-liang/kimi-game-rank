@@ -7,7 +7,7 @@
  */
 declare(strict_types=1);
 
-define('SCHEMA_VERSION', 55);
+define('SCHEMA_VERSION', 56);
 
 /**
  * 表的全部列名（按表名缓存）。
@@ -101,6 +101,8 @@ function ensure_schema(bool $force = false)
             'is_deleted'   => 'TINYINT(1) NOT NULL DEFAULT 0',
             'admin_reply'  => 'TEXT NULL',
             'replied_at'   => 'DATETIME NULL',
+            'kind'         => "VARCHAR(12) NOT NULL DEFAULT 'other' COMMENT 'bug/idea/other'",
+            'link'         => "VARCHAR(255) NOT NULL DEFAULT '' COMMENT '证据链接'",
         ),
         'works' => array(
             'vote_count' => 'INT UNSIGNED NOT NULL DEFAULT 0',
@@ -2820,7 +2822,7 @@ INCDOC36;
             }
             /* 领取与「有待领取」探测都按令牌哈希查，必须走索引 */
             try { db_exec('ALTER TABLE `login_devices` ADD KEY `idx_tok` (`token_hash`)'); }
-            catch (Throwable $e) { /* 已存在 */ }
+            catch (Throwable $e) { /* 索引已存在 → 视为已生效 */ }
             setting_set('schema_version', '54');
             app_log('schema migrated to v54（远程切换账号）');
         } catch (Throwable $e) {
@@ -2851,6 +2853,24 @@ INCDOC36;
             app_log('schema migrated to v55（扫码登录）');
         } catch (Throwable $e) {
             app_log('migrate v55 failed: ' . $e->getMessage());
+        }
+    }
+
+    /* ---------- v56：反馈可标类型与证据链接 ---------- */
+    if ($cur < 56) {
+        try {
+            if (table_exists('feedback')) {
+                if (!column_exists('feedback', 'kind')) {
+                    db_exec("ALTER TABLE `feedback` ADD COLUMN `kind` VARCHAR(12) NOT NULL DEFAULT 'other' COMMENT 'bug/idea/other'");
+                }
+                if (!column_exists('feedback', 'link')) {
+                    db_exec("ALTER TABLE `feedback` ADD COLUMN `link` VARCHAR(255) NOT NULL DEFAULT '' COMMENT '证据链接'");
+                }
+            }
+            setting_set('schema_version', '56');
+            app_log('schema migrated to v56（反馈类型与证据链接）');
+        } catch (Throwable $e) {
+            app_log('migrate v56 failed: ' . $e->getMessage());
         }
     }
 

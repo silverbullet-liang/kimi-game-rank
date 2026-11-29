@@ -203,6 +203,8 @@ CREATE TABLE IF NOT EXISTS `feedback` (
   `id`          BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   `user_id`     INT UNSIGNED NOT NULL,
   `content`     TEXT         NOT NULL,
+  `kind`        VARCHAR(12)  NOT NULL DEFAULT 'other' COMMENT 'bug/idea/other',
+  `link`        VARCHAR(255) NOT NULL DEFAULT '' COMMENT '证据链接',
   `is_public`   TINYINT(1)   NOT NULL DEFAULT 1 COMMENT '1公开 0私密',
   `admin_reply` TEXT         NULL,
   `replied_at`  DATETIME     NULL,

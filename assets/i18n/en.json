@@ -1155,5 +1155,13 @@
   "四子已连，补上最后一格": "Four in a row — fill the last cell",
   "棋盘加载失败，请重试": "Could not load the board. Please try again.",
   "验证中…": "Verifying…",
-  "这一格连不成五子，换一局再试": "That cell does not make five. A new board is coming."
+  "这一格连不成五子，换一局再试": "That cell does not make five. A new board is coming.",
+  "反馈类型": "Feedback type",
+  "缺陷": "Bug",
+  "建议": "Suggestion",
+  "其他": "Other",
+  "证据链接（可选）：出问题的页面地址或截图链接": "Evidence link (optional): the page URL or a screenshot link",
+  "按 Enter 直接提交，Shift + Enter 换行": "Press Enter to submit, Shift + Enter for a new line",
+  "查看证据": "View evidence",
+  "联网搜索": "Web search"
 }

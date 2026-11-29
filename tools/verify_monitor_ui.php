@@ -64,7 +64,11 @@ ck('monitor.js 会话列表按键分页', strpos($js, "'sessions', { range: st.r
 ck('monitor.js 事件明细按键分页', strpos($js, "'events', { kind: kind, range: st.range, page: page }") !== false, true);
 ck('monitor.js 会话展示用户与版本', strpos($js, 'sv.uid8') !== false && strpos($js, 'sv.version') !== false, true);
 ck('monitor.js 明细含版本列', strpos($js, "it.version ? 'v'") !== false, true);
-ck('monitor.js 滑动监听自动加载', substr_count($js, 'scrollHeight - 900') >= 2, true);
+/* 会话与事件明细都是显式分页：翻页按钮 + 页码，不再靠滚动无限续拉 */
+ck('monitor.js 会话列表换成显式分页', strpos($js, 'data-pg="next"') !== false, true);
+ck('monitor.js 分页显示页码', strpos($js, '第 ${page} / ${pages} 页') !== false, true);
+/* 事件明细仍按滚动续拉（条数可控），会话列表单独改成翻页 */
+ck('monitor.js 会话与事件分页互不影响', substr_count($js, "'monitor', 'sessions'") === 1, true);
 ck('monitor.js 会话详情含用户与版本', strpos($js, 'mon-sess-meta') !== false, true);
 
 printf("\n通过 %d，失败 %d\n", $P, $F);

@@ -6,15 +6,23 @@ declare(strict_types=1);
 try {
     require_once __DIR__ . '/app/bootstrap.php';
 } catch (Throwable $e) {
-    http_response_code(500);
-    $msg  = htmlspecialchars($e->getMessage(), ENT_QUOTES, 'UTF-8');
-    $file = htmlspecialchars($e->getFile(), ENT_QUOTES, 'UTF-8');
-    exit('<!DOCTYPE html><meta charset="utf-8"><body style="font-family:sans-serif;background:#f6f7f9;padding:28px">'
-        . '<div style="max-width:640px;margin:0 auto;background:#fff;border:1px solid #e3e5e8;border-radius:12px;padding:24px">'
-        . '<h2 style="margin:0 0 10px;color:#c62a2f;font-size:18px">启动失败 · 诊断信息</h2>'
-        . '<p style="margin:0 0 8px"><b>' . $msg . '</b></p>'
-        . '<p style="margin:0;color:#666;font-size:13px">' . $file . ' : 第 ' . $e->getLine() . ' 行</p>'
-        . '</div></body>');
+    /* 启动失败只给用户一句能懂的话 + 一个可核对的编号。
+       异常原文、文件路径、行号全部进日志，不上前台——那是给站长看的，不是给访客看的。 */
+    $ref = 'E' . gmdate('ymd') . '-' . substr(bin2hex(random_bytes(3)), 0, 6);
+    @error_log('[kimgr] boot failure ' . $ref . ': ' . $e->getMessage() . ' @ ' . $e->getFile() . ':' . $e->getLine());
+    http_response_code(503);
+    header('Retry-After: 60');
+    exit('<!DOCTYPE html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+        . '<title>正在恢复</title><body style="font-family:-apple-system,BlinkMacSystemFont,\'Segoe UI\',sans-serif;'
+        . 'background:#f6f7f9;padding:28px;margin:0">'
+        . '<div style="max-width:560px;margin:6vh auto;background:#fff;border:1px solid #e3e5e8;border-radius:14px;padding:26px">'
+        . '<h1 style="margin:0 0 12px;font-size:19px;color:#111827">站点正在恢复</h1>'
+        . '<p style="margin:0 0 10px;color:#374151;font-size:14px;line-height:1.7">'
+        . '现在打不开是暂时性的，数据没有丢。请等一分钟再刷新一次；如果一直这样，把下面这行编号告诉站长，能直接定位原因。</p>'
+        . '<p style="margin:0 0 16px;font-family:ui-monospace,Menlo,monospace;font-size:13px;color:#6b7280">' . $ref . '</p>'
+        . '<button onclick="location.reload()" style="border:0;border-radius:10px;background:#007AFF;color:#fff;'
+        . 'font-size:14px;padding:10px 18px;cursor:pointer">重新加载</button>'
+        . '</div></body></html>');
 }
 
 /* 旧地址归一：/?p=detail&arg=12 与 ?chat 这类查询式地址一律 301 到普通路径，
@@ -67,11 +75,11 @@ if ($announceText === '') {
 
 /* 人机验证的前端配置：通道地址与开关（公共实例无密钥，可安全下发） */
 $__captcha = array('on' => false, 'channels' => array());
-try { $__captcha = captcha_client_config(); } catch (Throwable $e) { }
+try { $__captcha = captcha_client_config(); } catch (Throwable $e) { /* 失败即降级：验签配置缺失时前端按默认渲染 */ }
 
 /* 限时节日：规则在 app/festival.php，这里下发结果（前端用它做角标与文案） */
 $__festival = array('now' => '', 'list' => array());
-try { $__festival = festival_client(); } catch (Throwable $e) { }
+try { $__festival = festival_client(); } catch (Throwable $e) { /* 失败即降级：节日信息缺失则无角标 */ }
 
 /* 首屏主题：节日优先、其次用户所选设计风格。
    节日与内置主题的数据全在 themes/*.theme.json —— 配色 token、背景层、装饰层、图标 path。

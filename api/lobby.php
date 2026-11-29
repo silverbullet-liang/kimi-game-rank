@@ -201,7 +201,8 @@ switch ($action) {
             'uid'      => $uid,
             'username' => $name,
             'role'     => $u !== null ? (string)$u['role'] : 'user',
-            'avatar'   => identicon_data_uri($name, 40),
+            /* 用真实用户行生成头像：与列表、主页、作品页同一套 key 与色阶 */
+            'avatar'   => $u !== null ? avatar_uri($u, 40) : avatar_uri_by_name($name, 40),
             'content'  => $content,
             'msg_type' => $type,
             'media'    => $media,

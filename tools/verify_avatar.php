@@ -28,6 +28,17 @@ function db_exec(string $sql, array $p = array()) {
     return true;
 }
 
+$GLOBALS['USERS_BY_ID'] = array();
+$GLOBALS['USERS_BY_NORM'] = array();
+/** 两套查询共用：按 id 或 username_norm 取用户行 */
+function db_one(string $sql, array $p = array()) {
+    $k = isset($p[0]) ? (string)$p[0] : '';
+    if ($k === '') { return null; }
+    if (isset($GLOBALS['USERS_BY_ID'][$k])) { return $GLOBALS['USERS_BY_ID'][$k]; }
+    if (isset($GLOBALS['USERS_BY_NORM'][$k])) { return $GLOBALS['USERS_BY_NORM'][$k]; }
+    return null;
+}
+
 require_once dirname(__DIR__) . '/app/avatar.php';
 
 $fail = 0; $n = 0;
@@ -82,6 +93,23 @@ $row = array('id' => 5, 'username' => '王五', 'registered_at' => '2026-05-05 0
 ck(avatar_key_ensure($row) === str_repeat('a', 64), '已存储 key 直接沿用');
 ck(avatar_levels_of(array('settings' => json_encode(array('avatar_levels' => 4)))) === 4, '读取用户设定的色阶');
 ck(avatar_levels_of(array('settings' => '')) === 2, '未设定时默认 2 阶');
+
+/* 6. 全站一致：主页 / 世界对话 / 作品列表必须是同一张头像 */
+$u1 = array(
+    'id' => 11, 'username' => 'Alice', 'registered_at' => '2026-01-01 00:00:00',
+    'uid8' => 'AAAAAAAA', 'settings' => json_encode(array('avatar_key' => str_repeat('b', 64), 'avatar_levels' => 4)),
+);
+$GLOBALS['USERS_BY_ID']['11'] = $u1;
+$GLOBALS['USERS_BY_NORM']['alice'] = $u1;
+$home  = avatar_uri($u1, 40);
+$byName = avatar_uri_by_name('Alice', 40);
+ck($home === $byName, '主页与「只有名字」的调用点（作品列表 / 视频）头像一致');
+/* 聊天列表的行主键是消息 id：必须按 user_id 认人，否则会查错人或退回默认 2 阶 */
+$msgRow = array('id' => 987654, 'user_id' => 11, 'username' => 'Alice', 'role' => 'user');
+ck(avatar_uri($msgRow, 40) === $home, '世界对话消息行（id 是消息 id）头像与主页一致');
+ck(strpos(avatar_uri_by_name('Alice', 40), base64_encode(avatar_svg(str_repeat('b', 64), 40, 4))) !== false,
+    '纯名字调用点沿用主人的色阶（4 阶），不是默认 2 阶');
+ck(avatar_uri_by_name('没这个人', 40) !== $home, '站内无同名账号时按名字单独成图');
 
 echo $fail === 0 ? "\n全部 $n 项通过\n" : "\n失败 $fail / $n 项\n";
 exit($fail === 0 ? 0 : 1);

@@ -63,7 +63,7 @@ function discipline_ban_until($days, $baseTs = null)
 function discipline_ip_hash(string $ip): string
 {
     if ($ip === '') { return ''; }
-    return hash('sha256', (string)cfg('secrets.cron_key', 'kimgr') . '|' . $ip);
+    return ip_hash($ip);   /* 口径由 ip_hash 统一，封禁与审计必须算出一个值 */
 }
 
 /** 当前访问者 IP（与访问记录同源，保证指纹一致） */
@@ -115,7 +115,7 @@ function discipline_dev_touch(int $uid, string $hash)
     try {
         db_exec('INSERT INTO user_devices (user_id, dev_hash, last_at) VALUES (?, ?, UTC_TIMESTAMP())
                  ON DUPLICATE KEY UPDATE last_at = UTC_TIMESTAMP()', array($uid, $hash));
-    } catch (Throwable $e) { }
+    } catch (Throwable $e) { /* 失败即降级：设备登记失败不阻断本次判定 */ }
 }
 
 /** 该账号用过的设备（最近 8 台） */
@@ -136,7 +136,7 @@ function discipline_dev_ban(string $hash, int $reportId, int $uid)
                  VALUES (?, ?, ?, UTC_TIMESTAMP())
                  ON DUPLICATE KEY UPDATE report_id = VALUES(report_id), user_id = VALUES(user_id)',
                 array($hash, $reportId, $uid));
-    } catch (Throwable $e) { }
+    } catch (Throwable $e) { /* 失败即降级：指纹登记失败不阻断封禁判定 */ }
 }
 
 /**
@@ -181,7 +181,7 @@ function discipline_user_block(int $uid)
     $row = db_one('SELECT * FROM discipline_reports WHERE user_id = ? AND banned = 1 ORDER BY id DESC LIMIT 1', array($uid));
     if ($row === null) { return null; }
     if (!discipline_ban_alive($row)) {
-        try { db_exec('UPDATE users SET is_banned = 0, ban_until = NULL WHERE id = ? AND is_banned = 1', array($uid)); } catch (Throwable $e) { }
+        try { db_exec('UPDATE users SET is_banned = 0, ban_until = NULL WHERE id = ? AND is_banned = 1', array($uid)); } catch (Throwable $e) { /* 失败即降级：到期解封延迟到下次读取时再试 */ }
         return null;
     }
     return $row;
@@ -266,7 +266,7 @@ function discipline_auto_unban(int $uid)
             db_exec('UPDATE users SET is_banned = 0, ban_until = NULL WHERE id = ?', array($uid));
             app_log('discipline: user #' . $uid . ' auto-unbanned (term expired)');
         }
-    } catch (Throwable $e) { }
+    } catch (Throwable $e) { /* 失败即降级：自动解封下轮再试，记录仍在 */ }
 }
 
 /** 理由数组 → 可读文本 */
@@ -486,7 +486,7 @@ function discipline_get(int $id)
 function discipline_view_count(int $id)
 {
     if ($id <= 0) { return; }
-    try { db_exec('UPDATE discipline_reports SET views = views + 1 WHERE id = ?', array($id)); } catch (Throwable $e) { }
+    try { db_exec('UPDATE discipline_reports SET views = views + 1 WHERE id = ?', array($id)); } catch (Throwable $e) { /* 失败即降级：阅读计数丢一次不影响内容 */ }
 }
 
 /** 地区容差（公里）：同 IP 两人的定位距离超过它，判为不同的人 */

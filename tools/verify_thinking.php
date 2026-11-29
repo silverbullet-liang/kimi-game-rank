@@ -36,7 +36,8 @@ ck('payload 仍带 messages', isset($p1['messages']), true);
 /* ---------- 2. 提示词：文档工具 + 思考链 ---------- */
 $prompt = build_system_prompt();
 ck('提示词含 docs 工具说明', strpos($prompt, 'docs 查站内文档') !== false, true);
-ck('提示词含文档类硬性要求', strpos($prompt, '必须调用 docs 工具') !== false, true);
+ck('提示词含文档工具条目', strpos($prompt, '查站内文档') !== false, true);
+ck('提示词含联网分工（读 vs 搜）', strpos($prompt, '先看有没有网址') !== false, true);
 ck('提示词含思考链【思考方式】', strpos($prompt, '【思考方式】') !== false, true);
 ck('思考链含「判断问题类型」', strpos($prompt, '先判断问题类型') !== false, true);
 ck('思考链含「核验工具结果」', strpos($prompt, '先核验') !== false, true);

@@ -21,8 +21,8 @@ $all = works_tool_all_names();
 $pub = works_tool_public_names();
 
 echo "1. 名单\n";
-ck('全量 15 个工具', count($all) === 15, (string)count($all));
-ck('公共 14 个（不含 user）', count($pub) === 14 && !in_array('user', $pub, true), (string)count($pub));
+ck('全量 16 个工具', count($all) === 16, (string)count($all));
+ck('公共 15 个（不含 user）', count($pub) === 15 && !in_array('user', $pub, true), (string)count($pub));
 ck('全量含 user', in_array('user', $all, true));
 ck('WORKS_TOOL_NAMES 与注册表一致',
     array_values(array_filter(array_map('trim', explode(',', WORKS_TOOL_NAMES)))) === $all);

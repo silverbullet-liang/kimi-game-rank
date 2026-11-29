@@ -430,7 +430,7 @@ function seo_body_rank(): string
     try {
         $page = works_list_page('all', 'total', '', 1, 30, 0, true);
         $rows = (array)$page['items']; $total = (int)$page['total'];
-    } catch (Throwable $e) { }
+    } catch (Throwable $e) { /* 失败即降级：SEO 附加信息缺失不影响页面 */ }
     if (!empty($rows)) {
         $h .= '<h2>' . seo_t('榜单', 'Ranking', 'ランキング') . '</h2><ol>';
         foreach ($rows as $w) {
@@ -637,7 +637,7 @@ function seo_sitemap_xml(): string
                 'priority' => '0.6', 'changefreq' => 'weekly',
                 'lastmod' => $lm !== '' ? str_replace(' ', 'T', $lm) . '+00:00' : gmdate('c'));
         }
-    } catch (Throwable $e) { }
+    } catch (Throwable $e) { /* 失败即降级：SEO 附加信息缺失不影响页面 */ }
 
     $out  = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n";
     $out .= "<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n";

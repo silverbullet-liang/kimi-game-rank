@@ -111,7 +111,7 @@ switch ($action) {
         try {
             $resp = kimi_search($token, $q, trim(param_str('page_token', '')), 10);   // 每页 10 条（接口原生 pageSize）
         } catch (Exception $e) {
-            fail(400, $e->getMessage());
+            fail_raw(400, $e->getMessage());
         }
         $moments = isset($resp['moments']) && is_array($resp['moments']) ? $resp['moments'] : array();
         $items = array();
@@ -184,7 +184,7 @@ switch ($action) {
             ok(array('status' => $res['status'], 'scores' => $res['scores'], 'scored' => !empty($res['scored']),
                 'link_real' => isset($res['link_real']) ? (string)$res['link_real'] : ''), $msg);
         } catch (Exception $e) {
-            fail(400, $e->getMessage());
+            fail_raw(400, $e->getMessage());
         }
         break;
     }
@@ -661,7 +661,7 @@ switch ($action) {
         csrf_verify();
         @set_time_limit(0);          // 大库导出可能超过默认 30 秒
         try { ok(backup_run(), '备份完成'); }
-        catch (Throwable $e) { fail(500, $e->getMessage()); }
+        catch (Throwable $e) { fail_raw(500, $e->getMessage()); }
         break;
     }
 
@@ -680,7 +680,7 @@ switch ($action) {
         require_panel();
         csrf_verify();
         try { backup_delete(param_str('name')); ok(null, '已删除该备份'); }
-        catch (Throwable $e) { fail(400, $e->getMessage()); }
+        catch (Throwable $e) { fail_raw(400, $e->getMessage()); }
         break;
     }
 
@@ -828,10 +828,10 @@ switch ($action) {
             $__st = user_settings($u);
             unset($__st['avatar_key']);
             db_exec('UPDATE users SET settings = ? WHERE id = ?', array(json_encode($__st, JSON_UNESCAPED_UNICODE), $uid));
-        } catch (Throwable $e) { }
+        } catch (Throwable $e) { /* 失败即降级：头像下轮按新名字重算 */ }
         if ((string)$u['role'] === 'subadmin') {
             try { db_admin_exec('UPDATE sub_admins SET username = ?, username_norm = ? WHERE user_id = ?',
-                                array($clean, $norm, $uid)); } catch (Throwable $e) { }
+                                array($clean, $norm, $uid)); } catch (Throwable $e) { /* 失败即降级：主表已改，副本下轮同步 */ }
         }
         app_log('user renamed: #' . $uid . ' ' . $u['username'] . ' -> ' . $clean);
         ok(array('id' => $uid, 'username' => $clean, 'old' => (string)$u['username']),
@@ -1081,7 +1081,7 @@ switch ($action) {
         $rows = db_admin_all('SELECT id, username, user_id, created_at FROM sub_admins ORDER BY id ASC');
         $items = array_map(function ($r) {
             $uid8 = '';
-            try { $uid8 = (string)db_val('SELECT uid8 FROM users WHERE id = ? LIMIT 1', array((int)$r['user_id'])); } catch (Throwable $e) {}
+            try { $uid8 = (string)db_val('SELECT uid8 FROM users WHERE id = ? LIMIT 1', array((int)$r['user_id'])); } catch (Throwable $e) { /* 失败即降级：UID8 仅撞车时用于区分 */ }
             return array('id' => (int)$r['id'], 'username' => (string)$r['username'],
                 'user_id' => (int)$r['user_id'], 'uid8' => $uid8,
                 'created' => to_local((string)$r['created_at'], 'Y-m-d'));
@@ -1146,7 +1146,7 @@ switch ($action) {
         try {
             $r = discipline_create($ids, $rs, $note, $banAcc, $banIp, (int)admin_uid(), $banDays, $purge);
         } catch (Throwable $e) {
-            fail(400, $e->getMessage());
+            fail_raw(400, $e->getMessage());
         }
         $msg = '已通报 ' . (int)$r['created'] . ' 个用户';
         if ((int)$r['accounts_banned'] > 0) {
@@ -1189,7 +1189,7 @@ switch ($action) {
         try {
             $row = discipline_update($id, $patch);
         } catch (Throwable $e) {
-            fail(400, $e->getMessage());
+            fail_raw(400, $e->getMessage());
         }
         ok(array(
             'id'        => (int)$row['id'],

@@ -289,7 +289,7 @@ function dev_op_touch(int $uid)
         db_exec('UPDATE login_devices SET last_op_at = UTC_TIMESTAMP(), ops = ops + 1
                  WHERE user_id = ? AND dev_hash = ? AND active = 1', array($uid, $dh));
         if (function_exists('cache_set')) { cache_set($k, array(1), 300); }
-    } catch (Throwable $e) { }
+    } catch (Throwable $e) { /* 失败即降级：操作计数丢一次不影响登录态与下线判定 */ }
 }
 
 /**
@@ -562,5 +562,5 @@ function dev_switch_clear(int $id)
     try {
         db_exec('UPDATE login_devices SET switch_uid = 0, switch_role = \'\', switch_name = \'\', switch_at = NULL WHERE id = ?',
             array($id));
-    } catch (Throwable $e) { }
+    } catch (Throwable $e) { /* 失败即降级：切换标记清不掉也不影响设备本身 */ }
 }

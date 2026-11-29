@@ -24,6 +24,8 @@ function to_local(string $utc, string $fmt = 'Y-m-d H:i'): string { return $utc;
 function app_log(string $m): void { }
 function cfg(string $p, $d = null) { return $d; }
 function identicon_data_uri(string $s, int $n = 40): string { return 'data:,'; }
+function avatar_uri(array $r, int $n = 40): string { return 'data:,'; }
+function avatar_uri_by_name(string $s, int $n = 40): string { return 'data:,'; }
 function current_identity() { return null; }
 
 function db_one(string $sql, array $a = array()) {

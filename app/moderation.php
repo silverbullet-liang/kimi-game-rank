@@ -426,7 +426,7 @@ function moderation_recall_context(int $uid, int $windowSec = 300): int
             if (col_ok('messages', 'media_url')) { $sets[] = "`media_url` = ''"; }
             db_exec('UPDATE `messages` SET ' . implode(', ', $sets) . ' WHERE `id` = ?', array($id));
             $n++;
-        } catch (Throwable $e) { }
+        } catch (Throwable $e) { /* 失败即降级：单条撤回失败不打断整批 */ }
     }
     app_log('moderation: 拆字骂人，撤回 ' . $n . ' 条上下文消息（uid=' . $uid . '）');
     return $n;

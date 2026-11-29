@@ -293,7 +293,10 @@ async function monSrvList(box, route) {
 
 async function monSessions(box) {
   const only = st.sessOnly || 'all';
-  let page = 1, loading = false, done = false, total = 0, shown = 0;
+  /* 显式分页：一页 20 条，翻页即换页，不再靠滚动无限续拉
+     （无限续拉在长会话里会越堆越长，滚到哪算哪，回看某条要翻很久） */
+  const SIZE = 20;
+  let page = Number(st.sessPage || 1), loading = false, total = 0;
 
   box.innerHTML =
     monCard(t('筛选'), `<div class="mon-seg" id="monSessOnly">
@@ -329,37 +332,37 @@ async function monSessions(box) {
   }
 
   function paintFoot() {
-    if (total <= 0) { foot.textContent = ''; return; }
-    foot.textContent = done
-      ? ('已显示全部 ' + shown + ' 个会话')
-      : (loading ? '加载中…' : ('已显示 ' + shown + ' / 共 ' + total + ' 个会话 · 继续下滑自动加载'));
+    if (total <= 0) { foot.innerHTML = ''; return; }
+    const pages = Math.max(1, Math.ceil(total / SIZE));
+    foot.innerHTML = `<span class="mon-mut">共 ${total} 个会话 · 第 ${page} / ${pages} 页</span>
+      <button class="mon-btn ghost" type="button" data-pg="prev"${page <= 1 || loading ? ' disabled' : ''}>上一页</button>
+      <button class="mon-btn ghost" type="button" data-pg="next"${page >= pages || loading ? ' disabled' : ''}>下一页</button>`;
   }
 
-  async function load(reset) {
-    if (loading || (done && !reset)) { return; }
-    if (reset) { page = 1; done = false; shown = 0; body.innerHTML = ''; }
-    loading = true; paintFoot();
+  async function load(target) {
+    if (loading) { return; }
+    if (typeof target === 'number') {
+      const pages = Math.max(1, Math.ceil(total / SIZE));
+      page = Math.min(pages, Math.max(1, target));
+    }
+    loading = true;
+    body.innerHTML = '<tr><td class="mon-empty" colspan="13">加载中…</td></tr>';
+    paintFoot();
     try {
       const d = await api('monitor', 'sessions', { range: st.range, only: only, page: page });
       const items = d.items || [];
       total = Number(d.total || 0);
-      if (!items.length && page === 1) {
+      body.innerHTML = '';
+      if (!items.length) {
         body.innerHTML = '<tr><td class="mon-empty" colspan="13">暂无数据</td></tr>';
+      } else {
+        items.forEach(sv => body.insertAdjacentHTML('beforeend', row(sv)));
       }
-      items.forEach(sv => body.insertAdjacentHTML('beforeend', row(sv)));
-      shown += items.length;
-      done = !d.has_more;
-      page++;
+      st.sessPage = page;
     } catch (e) {
-      foot.textContent = t('加载失败：') + e.message;
+      body.innerHTML = `<tr><td class="mon-empty" colspan="13">${esc(t('加载失败：') + e.message)}</td></tr>`;
     } finally {
       loading = false; paintFoot();
-      /* 内容不足一屏时继续拉，直到填满或到底 —— 保证「滚到底一定能续拉」 */
-      if (!done && body.isConnected) {
-        const r = foot.getBoundingClientRect();
-        const vh = window.innerHeight || document.documentElement.clientHeight;
-        if (r.top <= vh + 600) { load(false); }
-      }
     }
   }
 
@@ -373,15 +376,13 @@ async function monSessions(box) {
     const tr = e.target.closest('tr[data-sid]'); if (!tr) { return; }
     monSessionDetail(box, tr.dataset.sid);
   });
-  /* 滑动自动分页：贴近底部即续拉下一页（提前 900px，越灵敏越好） */
-  const scroller = document.getElementById('view') || box;
-  function onScroll() {
-    if (!body.isConnected) { scroller.removeEventListener('scroll', onScroll); return; }
-    if (done || loading) { return; }
-    if (scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 900) { load(false); }
-  }
-  scroller.addEventListener('scroll', onScroll, { passive: true });
-  await load(true);
+  foot.addEventListener('click', e => {
+    const b = e.target.closest('[data-pg]'); if (!b || b.disabled) { return; }
+    load(b.dataset.pg === 'next' ? page + 1 : page - 1);
+    const v = document.getElementById('view');
+    if (v) { v.scrollTop = 0; }
+  });
+  await load(page);
 }
 
 async function monSessionDetail(box, sid) {

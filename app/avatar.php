@@ -100,15 +100,27 @@ function avatar_key_ensure(array $row): string
  * 若站内有同名账号，借用它的唯一 key，避免「外部作者」和真人头像撞车；
  * 找不到就纯名字 hash（官方 AI / 游客 / 作品作者用）。
  */
+/** 按名字找站内账号（每请求每名字查一次）；找不到返回 null */
+function avatar_row_by_name(string $name)
+{
+    static $cache = array();
+    if (array_key_exists($name, $cache)) { return $cache[$name]; }
+    $row = null;
+    try {
+        $r = db_one('SELECT * FROM users WHERE username_norm = ? LIMIT 1', array(norm_username($name)));
+        if (is_array($r)) { $row = $r; }
+    } catch (Throwable $e) { $row = null; }
+    $cache[$name] = $row;
+    return $row;
+}
+
 function avatar_key_by_name(string $name): string
 {
     static $cache = array();
     if (isset($cache[$name])) { return $cache[$name]; }
     $key = '';
-    try {
-        $row = db_one('SELECT * FROM users WHERE username_norm = ? LIMIT 1', array(norm_username($name)));
-        if (is_array($row)) { $key = avatar_key_ensure($row); }
-    } catch (Throwable $e) { $key = ''; }
+    $row = avatar_row_by_name($name);
+    if (is_array($row)) { $key = avatar_key_ensure($row); }
     if ($key === '') { $key = avatar_hash(array(norm_username($name))); }
     $cache[$name] = $key;
     return $key;
@@ -170,7 +182,8 @@ function avatar_uri(array $row, int $size = 80): string
     /* 评论 / 世界对话的列表只 JOIN 了用户名，没带 settings 与注册时间。
        这里按 uid 补全一次（每请求每用户一次），否则同一个人在不同页面
        会算出不同的头像 key 与色阶——头像必须全站一致。 */
-    $uid = (int)($row['id'] ?? 0);
+    /* 明确认 uid：聊天列表的行主键是「消息 id」，拿它当用户 id 会查出别人 */
+    $uid = (int)($row['uid'] ?? $row['user_id'] ?? $row['id'] ?? 0);
     if ($uid > 0 && (!array_key_exists('settings', $row) || !isset($row['registered_at']) || !isset($row['uid8']))) {
         if (!isset($full[$uid])) {
             try {
@@ -195,9 +208,13 @@ function avatar_uri_by_name(string $name, int $size = 80): string
 {
     static $cache = array();
     $key = avatar_key_by_name($name);
-    $ck = $key . '|' . $size;
+    /* 有站内同名账号时用主人自己的色阶——否则作品列表、视频、评论里的
+       头像会是 2 阶，主页是 4 阶，看上去像两个人。 */
+    $row = avatar_row_by_name($name);
+    $lv = is_array($row) ? avatar_levels_of($row) : 2;
+    $ck = $key . '|' . $size . '|' . $lv;
     if (isset($cache[$ck])) { return $cache[$ck]; }
-    $uri = 'data:image/svg+xml;base64,' . base64_encode(avatar_svg($key, $size, 2));
+    $uri = 'data:image/svg+xml;base64,' . base64_encode(avatar_svg($key, $size, $lv));
     $cache[$ck] = $uri;
     return $uri;
 }

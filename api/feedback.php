@@ -35,6 +35,8 @@ switch ($action) {
                 'username'  => (string)$r['username'],
                 'role'      => (string)$r['role'],
                 'content'   => (string)$r['content'],
+                'kind'      => (string)(isset($r['kind']) ? $r['kind'] : 'other'),
+                'link'      => (string)(isset($r['link']) ? $r['link'] : ''),
                 'public'    => (int)$r['is_public'] === 1,
                 'reply'     => $r['admin_reply'] === null ? '' : (string)$r['admin_reply'],
                 'replied_at'=> $r['replied_at'] === null ? '' : to_local((string)$r['replied_at']),
@@ -64,12 +66,19 @@ switch ($action) {
         }
 
         $public = param_int('is_public', 1) === 1 ? 1 : 0;
-        $fid = db_insert_norm(
-            'feedback',
-            array('user_id', 'content', 'is_public'),
-            array(actor_uid($id), $content, $public),
-            $content
-        );
+        /* 类型与证据链接（REQ-026）：类型固定三种，链接只收 http(s)，不让它变成外链投放位 */
+        $kind = param_str('kind', 'other');
+        if (!in_array($kind, array('bug', 'idea', 'other'), true)) { $kind = 'other'; }
+        $link = trim((string)param_str('link', ''));
+        if ($link !== '') {
+            if (!preg_match('#^https?://[^\s]{4,}$#i', $link)) { fail(400, '证据链接需要以 http:// 或 https:// 开头'); }
+            $link = mb_substr($link, 0, 255, 'UTF-8');
+        }
+        $cols = array('user_id', 'content', 'is_public');
+        $vals = array(actor_uid($id), $content, $public);
+        if (col_ok('feedback', 'kind')) { $cols[] = 'kind'; $vals[] = $kind; }
+        if (col_ok('feedback', 'link')) { $cols[] = 'link'; $vals[] = $link; }
+        $fid = db_insert_norm('feedback', $cols, $vals, $content);
         stats_bump('feedback_count');
         ok(array('id' => $fid));
         break;

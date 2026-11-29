@@ -14,7 +14,7 @@
  */
 declare(strict_types=1);
 
-define('WORKS_TOOL_NAMES', 'search, get, rank, comments, web_open, weather, time, docs, stats, categories, announce, calc, random, lunar, user');
+define('WORKS_TOOL_NAMES', 'search, get, rank, comments, web_open, web_search, weather, time, docs, stats, categories, announce, calc, random, lunar, user');
 
 
 /**
@@ -32,6 +32,8 @@ function works_tool_specs(): array
         'rank'       => array('label' => '总榜排名区间', 'args' => array('action' => 'rank', 'from' => 1, 'to' => 10)),
         'comments'   => array('label' => '某作品评论区', 'args' => array('action' => 'comments', 'id' => '作品ID', 'limit' => 15)),
         'web_open'   => array('label' => '读取任意网页正文', 'args' => array('action' => 'web_open', 'url' => 'https://...')),
+        'web_search' => array('label' => '联网搜索（engine= yuanbao|anysearch|shenma，page 可翻页）',
+                              'args' => array('action' => 'web_search', 'q' => '关键词', 'engine' => 'yuanbao', 'page' => 1)),
         'weather'    => array('label' => '查询任意城市实时天气', 'args' => array('action' => 'weather', 'city' => '北京')),
         'time'       => array('label' => '获取当前日期与时间（可指定时区）', 'args' => array('action' => 'time')),
         'docs'       => array('label' => '查站内文档（列出清单 / 关键词检索 / 读某篇）', 'args' => array('action' => 'docs', 'query' => '关键词')),
@@ -83,6 +85,15 @@ function works_tool_format_rules(string $maxCalls = '3'): string
     $p .= "两次仍失败就如实向用户说明失败原因，绝不能编造或假装拿到了数据。\n";
     $p .= "系统执行后会把结果放在 <tool_result> 中回传给你；收到结果后必须给出最终中文回答，且不要再输出任何标签。\n";
     $p .= "不需要数据时直接回答，不要输出标签；不要编造或假装工具结果。\n";
+    /* 联网两类需求分开走：给网址是「读」，只给关键词是「搜」。
+       不写清这条，模型遇到「帮我查搜一下」会直接答「我无法联网」，
+       而站点其实有可用的搜索工具。 */
+    $p .= "【联网：先看有没有网址】\n";
+    $p .= "· 给了网址 → 用 web_open 读正文再答，不要拿关键词去搜；\n";
+    $p .= "· 只给关键词、或要最新消息 → 用 web_search 搜。不得回答「我无法联网」「我无法搜索」，本站有这个能力；\n";
+    $p .= "· 引擎选择：中文内容用 yuanbao（默认，附 AI 摘要）；英文或需要结构化条目用 anysearch；前两个都拿不到再用 shenma；\n";
+    $p .= "· 结果不够就翻页：page=2、3……（yuanbao 到 6 页，shenma 到 5 页；anysearch 不分页，改关键词或调 n）；\n";
+    $p .= "· 搜到内容必须给出标题或链接作为来源；一条都没搜到就直说没搜到，并说明试过哪个引擎、第几页。\n";
     return $p;
 }
 
@@ -139,6 +150,7 @@ function works_tool_guess_action(array $j, string $hint = ''): string
     if (isset($j['city']))     { return 'weather'; }
     if (isset($j['timezone'])) { return 'time'; }
     if (isset($j['from']) || isset($j['to'])) { return 'rank'; }
+    if (isset($j['q']))        { return 'web_search'; }   /* q 只属于联网搜索，query 属于站内检索 */
     if (isset($j['query']))    { return 'search'; }
     if (isset($j['id']))       { return isset($j['limit']) ? 'comments' : 'get'; }
 
@@ -165,6 +177,30 @@ function works_tool_execute(array $params): array
         );
         foreach ($rows as $i => $r) { $rows[$i]['link'] = work_link($r); }
         return array('ok' => true, 'action' => 'search', 'query' => $q, 'count' => count($rows), 'works' => $rows);
+    }
+
+    if ($action === 'web_search') {
+        $q = trim((string)(isset($params['q']) ? $params['q'] : (isset($params['query']) ? $params['query'] : '')));
+        if ($q === '') {
+            return array('ok' => false, 'action' => 'web_search', 'error' => '缺少 q 参数',
+                         'hint' => 'web_search 必须带 q，例如 {"action":"web_search","q":"深圳天气","engine":"yuanbao","page":1}');
+        }
+        $eng = strtolower(trim((string)(isset($params['engine']) ? $params['engine'] : 'auto')));
+        if (!isset(web_search_engines()[$eng]) && $eng !== 'auto') { $eng = 'auto'; }
+        $page = max(1, min(6, (int)(isset($params['page']) ? $params['page'] : 1)));
+        $n    = max(1, min(10, (int)(isset($params['n']) ? $params['n'] : 8)));
+        $r = web_search_do($q, $eng, $page, $n);
+        return array(
+            'ok'      => !empty($r['items']),
+            'action'  => 'web_search',
+            'q'       => $q,
+            'engine'  => (string)$r['engine'],
+            'page'    => (int)$r['page'],
+            'count'   => count($r['items']),
+            'results' => $r['items'],
+            'answer'  => (string)$r['answer'],
+            'note'    => (string)$r['note'],
+        );
     }
 
     if ($action === 'get') {
@@ -367,6 +403,15 @@ function works_tool_result_text(array $result): string
 {
     if (isset($result['action']) && in_array((string)$result['action'], works_tool_extra_names(), true)) {
         return works_tool_extra_result_text($result);
+    }
+    if (isset($result['action']) && (string)$result['action'] === 'web_search') {
+        return web_search_result_text(array(
+            'engine' => (string)($result['engine'] ?? ''),
+            'page'   => (int)($result['page'] ?? 1),
+            'items'  => (array)($result['results'] ?? array()),
+            'answer' => (string)($result['answer'] ?? ''),
+            'note'   => (string)($result['note'] ?? ''),
+        ));
     }
     if (empty($result['ok'])) {
         $act = isset($result['action']) ? (string)$result['action'] : '';

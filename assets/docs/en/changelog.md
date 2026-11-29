@@ -7,6 +7,61 @@ This site keeps evolving. Every version is recorded here — **what was added, w
 
 ---
 
+## v3.82.0 · 2026-11-29 (Clear Water from a Living Source)
+
+### Avatars: one account, one image everywhere
+
+The avatar in world chat differed from the one on your profile for two reasons: each chat row carried a *message* id, which the avatar generator treated as a user id, so the same person got a new avatar with every message; and the work list and video page used only the author name with the default 2 levels, while the profile used the level you chose.
+
+There is now a single algorithm: the avatar is derived from the account, and the colour level always comes from the owner's own setting. Profile, world chat, work list, video page and comments all show the same image.
+
+### The assistant can search the web now
+
+It used to only *read* pages — give it a URL and it reads the text, but give it a keyword and ask for something new and it could only say it cannot search.
+
+Web search is now available: Chinese queries go through Tencent Yuanbao (with an AI summary and cited sources), English or structured lookups through AnySearch, and Shenma as the last fallback. Results can be paged (Yuanbao 1–6, Shenma 1–5); hits come with titles and links, and if nothing is found it says so, naming the engine and page it tried.
+
+Searching counts against your AI quota, exactly like a normal question.
+
+### Feedback can be typed and submitted with Enter
+
+A report can carry a type (bug / suggestion / other) and an evidence link (page URL or screenshot link, up to 255 characters, http and https only).
+
+Enter submits, Shift + Enter inserts a newline; the Enter used to pick a candidate in a Chinese IME is not treated as submit.
+
+### Errors no longer show you code
+
+A boot failure used to print the raw exception, file path and line number on the page; API failures could surface database errors verbatim. That is for the maintainer, not for visitors.
+
+The page now shows one plain sentence, a retry button and a reference code (like E261129-a1b2c3). Give the code to the maintainer and the cause can be found; the original text only goes to the log.
+
+### Session tracking pages instead of piling up
+
+It used to auto-load as you scrolled, so a long list kept growing and reaching an earlier session meant a lot of scrolling. It is now 20 per page with previous / next and a clear page counter.
+
+### Also
+
+- The same IP now yields the same fingerprint across visit records, login throttling, audit and bans, so rows can be matched across tables.
+- Background tasks (storage cleanup, link re-check, score recalculation, file integrity) leave a log entry when they fail instead of stopping silently.
+
+---
+
+### Most of what this version fixes, you found first
+
+Leaf🍃 reported devices that had signed out still showing as online, a component used by QR sign-in failing to load on some networks, and was the first to notice that avatars in world chat did not match the profile.
+
+小李v reported that registration could be probed to learn which email addresses were already taken, and pointed out that the assistant, asked to "search this for me", would only say it cannot reach the internet — this version wires up web search.
+
+9876, Goose and lty each described a piece of the same symptom; together they made it clear why human verification kept popping up repeatedly on one page.
+
+FPrsaeer-goto1891 reported the page freezing after verification passed, and noted that the notice at the time was too technical to act on.
+
+Fiona reported that ranking order did not match the scores, which ended up as "every board states its sort key at the top".
+
+Thank you. The more specific the report, the faster the fix — every change in this version maps back to one of the items above.
+
+---
+
 ## v3.81.0 · 2026-11-28 (A Rotten Axe Handle)
 
 ### A second path through verification

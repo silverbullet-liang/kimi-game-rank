@@ -104,7 +104,7 @@ function sync_bind(string $table, string $localId, string $gid)
     if ($gid === '' || $localId === '') { return; }
     try { db_exec('INSERT INTO sync_ids (table_name, local_id, gid, at) VALUES (?, ?, ?, ?)',
         array($table, (string)$localId, $gid, now_utc())); }
-    catch (Throwable $e) { /* 已存在 */ }
+    catch (Throwable $e) { /* 重复创建 → 视为已生效 */ }
 }
 
 /* ---------- 导出 / 导入 ---------- */
