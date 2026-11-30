@@ -793,6 +793,11 @@ switch ($action) {
         db_exec('DELETE FROM messages WHERE user_id = ?', array($uid));
         db_exec('DELETE FROM ai_messages WHERE user_id = ?', array($uid));
         db_exec('DELETE FROM feedback WHERE user_id = ?', array($uid));
+        /* 主题投稿一并清掉：留着就成孤儿行（作者没了，额度按钮永远查不到人） */
+        if (table_exists('theme_submissions')) {
+            db_exec('DELETE FROM theme_submissions WHERE user_id = ?', array($uid));
+            if (function_exists('th_map_flush')) { th_map_flush(); }
+        }
         db_exec('DELETE FROM users WHERE id = ?', array($uid));
         ok(null, '用户「' . $u['username'] . '」已删除');
         break;

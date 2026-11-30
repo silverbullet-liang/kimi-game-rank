@@ -8866,7 +8866,7 @@ function panelThemeBlock() {
   return `
     <div class="panel-plain">
       <h3>${t('主题投稿')}</h3>
-      <p class="tiny muted">${t('审核提交到「主题目录」的主题：通过后所有人可一键应用，被拒的可以填原因退回；推荐的主题在目录里置顶并高亮。每个账号默认 1 个投稿额度，可按人提到 2 或 3。')}</p>
+      <p class="tiny muted">${t('审核提交到「主题目录」的主题：通过后所有人可一键应用，被拒的可以填原因退回；推荐的主题在目录里置顶并高亮。每个账号默认 1 个投稿额度；可按人设 0（禁止投稿）、正整数（可投几份）或 ∞（不限）。')}</p>
       <div class="row-gap" id="ptSeg" style="margin-bottom:8px">
         <button class="btn-ghost btn-sm on" data-tst="pending">${t('待审核')}</button>
         <button class="btn-ghost btn-sm" data-tst="approved">${t('已通过')}</button>
@@ -11447,6 +11447,15 @@ async function loadSubs(container) {
 
 const PT_TAG = { pending: ['wait', '待审核'], approved: ['ok', '已通过'], rejected: ['bad', '未通过'] };
 
+const TS_INF = 999999;
+
+/* 额度的人话写法：作者已注销 / ∞ / 禁止 / 数字 */
+function ptQuotaText(it) {
+  if (Number(it.author_gone) === 1) { return t('作者已注销'); }
+  if (Number(it.quota_inf) === 1) { return '∞'; }
+  return Number(it.quota || 0) <= 0 ? t('禁止') : String(Number(it.quota));
+}
+
 function ptRowHtml(it) {
   const tg = PT_TAG[it.status] || ['wait', it.status];
   const tgText = t(tg[1]);
@@ -11460,7 +11469,7 @@ function ptRowHtml(it) {
     </span>
     <span class="th-tag ${tg[0]}">${esc(tgText)}</span>
     ${Number(it.featured) === 1 ? '<span class="th-feat">' + esc(t('推荐')) + '</span>' : ''}
-    <span class="tiny muted nowrap">${t('额度')} ${Number(it.used || 0)}/${Number(it.quota || 1)}</span>
+    <span class="tiny muted nowrap">${t('额度')} ${Number(it.used || 0)}/${esc(ptQuotaText(it))}</span>
     <span class="row-gap">
       <button class="btn-ghost btn-sm" data-pt="get">${t('查看')}</button>
       <button class="btn btn-sm" data-pt="approve">${t('通过')}</button>
@@ -11468,7 +11477,9 @@ function ptRowHtml(it) {
       ${it.status === 'approved'
         ? `<button class="btn-ghost btn-sm" data-pt="feature">${Number(it.featured) === 1 ? esc(t('取消推荐')) : esc(t('推荐'))}</button>`
         : ''}
-      <button class="btn-ghost btn-sm" data-pt="quota" data-uid="${Number(it.uid || 0)}">${t('额度')}</button>
+      ${Number(it.author_gone) === 1
+        ? '<span class="tiny muted">' + esc(t('作者已注销')) + '</span>'
+        : `<button class="btn-ghost btn-sm" data-pt="quota" data-uid="${Number(it.uid || 0)}" data-quota="${Number(it.quota_inf) === 1 ? 'inf' : String(Number(it.quota || 0))}">${t('额度')}</button>`}
       <button class="btn-ghost btn-sm" data-pt="delete">${t('删除')}</button>
     </span>
   </div>`;
@@ -11548,11 +11559,19 @@ function bindPanelTheme(container) {
         toast(isFeat ? t('已取消推荐') : t('已推荐（目录里置顶并高亮）'));
       } else if (act === 'quota') {
         const uid = Number(b.dataset.uid || 0);
-        const cur = (b.closest('[data-tsid]').querySelector('.nowrap') || {}).textContent || '';
-        const v = await prompt_(t('投稿额度'), t('可填 1、2 或 3。当前：') + cur.trim(), '1');
+        if (!uid) { toast(t('这个投稿的作者账号已被删除，无法设置额度'), 'err'); return; }
+        const dq = String(b.dataset.quota || '0');
+        const cur = dq === 'inf' ? '∞' : dq;
+        const v = await prompt_(t('投稿额度'),
+          t('填 0 表示禁止投稿，填 ∞ 表示不限，也可填任意正整数。当前：') + cur,
+          t('保存'), dq === 'inf' ? '∞' : dq);
         if (v === null) { return; }
-        const n = Number(String(v).trim());
-        if (!(n >= 1 && n <= 3)) { toast(t('只能填 1~3'), 'err'); return; }
+        const raw = String(v).trim();
+        let n;
+        if (raw === '∞' || raw === 'inf' || raw.toLowerCase() === 'infinity') { n = TS_INF; }
+        else if (raw === '') { toast(t('请填 0、正整数，或填 ∞ 表示不限'), 'err'); return; }
+        else { n = Number(raw); }
+        if (!Number.isInteger(n) || n < 0) { toast(t('请填 0、正整数，或填 ∞ 表示不限'), 'err'); return; }
         await api('admin', 'theme_quota', { uid: uid, quota: n });
         toast(t('额度已更新'));
       }
@@ -12741,14 +12760,18 @@ async function renderTheme(container) {
   const subCard = container.querySelector('#thSubCard');
 
   function quotaLine(quota, used) {
-    const q = Number(quota || 1);
+    const q = (quota === null || quota === undefined) ? 1 : Number(quota);
     const u = Number(used || 0);
-    const left = Math.max(0, q - u);
+    const inf = q >= 999999;
+    const left = inf ? 0 : Math.max(0, q - u);
+    let tail;
+    if (inf) { tail = t('不限提交份数'); }
+    else if (q <= 0) { tail = t('当前账号暂不能投稿主题'); }
+    else if (left > 0) { tail = t('还可以提交 ') + left + t(' 个'); }
+    else { tail = t('额度已用完，撤回一份后可再提交'); }
     return '<div class="th-qbar">'
-      + '<span>' + t('投稿额度') + ' <b>' + u + ' / ' + q + '</b></span>'
-      + '<span class="tiny muted">' + (left > 0
-        ? t('还可以提交 ') + left + t(' 个')
-        : t('额度已用完，撤回一份后可再提交')) + '</span>'
+      + '<span>' + t('投稿额度') + ' <b>' + u + ' / ' + (inf ? '∞' : q) + '</b></span>'
+      + '<span class="tiny muted">' + tail + '</span>'
       + '</div>';
   }
 

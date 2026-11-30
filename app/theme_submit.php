@@ -4,14 +4,17 @@
  * ------------------------------------------------------------
  * 规则：
  *   ① 每人默认 1 个投稿额度；在审与已通过都占额度，被拒的不算。
- *   ② 管理员可在控制面板把某个账号的额度提到 3（上限 3）。
+ *   ② 管理员可按人设额度：0 = 禁止投稿，正整数 = 可投几份，TS_QUOTA_INF = 不限。
  *   ③ 目录里同一 theme_id 只能出现一次，避免两份同名主题互相覆盖。
  *   ④ 投稿走与云同步相同的 theme_json_check 校验，危险模式一律拒收。
  * 页面：#/theme（独立页，从菜单进入）
  */
 declare(strict_types=1);
 
-/** 该账号的投稿额度（1~3） */
+/** 「不限」的存储值：额度达到它即不再设上限 */
+if (!defined('TS_QUOTA_INF')) { define('TS_QUOTA_INF', 999999); }
+
+/** 该账号的投稿额度：0 = 禁止投稿，正整数 = 可投份数，TS_QUOTA_INF = 不限 */
 function ts_quota(int $uid): int
 {
     $q = 1;
@@ -19,9 +22,16 @@ function ts_quota(int $uid): int
         $v = db_val('SELECT theme_quota FROM `users` WHERE id = ?', array($uid));
         if ($v !== null) { $q = (int)$v; }
     }
-    if ($q < 1) { $q = 1; }
-    if ($q > 3) { $q = 3; }
+    if ($q < 0) { $q = 0; }
+    if ($q > TS_QUOTA_INF) { $q = TS_QUOTA_INF; }
     return $q;
+}
+
+/** 额度给人看的写法：0 → 禁止投稿；达到上限值 → ∞ */
+function ts_quota_text(int $q): string
+{
+    if ($q <= 0) { return '禁止投稿'; }
+    return $q >= TS_QUOTA_INF ? '不限' : (string)$q;
 }
 
 /** 已占用的额度（在审 + 已通过） */
@@ -88,9 +98,8 @@ function ts_create(array $ident, string $raw): array
     $left = ts_remaining($uid);
     if ($left <= 0) {
         $q = ts_quota($uid);
-        fail(429, $q > 1
-            ? '你的投稿额度已用完（' . ts_used($uid) . '/' . $q . '），撤回一份后可再提交'
-            : '每个账号只能提交 1 个主题，撤回后可再提交');
+        if ($q <= 0) { fail(429, '当前账号暂不能投稿主题，如需投稿请联系站长'); }
+        fail(429, '你的投稿额度已用完（' . ts_used($uid) . '/' . $q . '），撤回一份后可再提交');
     }
 
     $tid = (string)$meta['id'];
@@ -236,12 +245,13 @@ function ts_admin_list(string $status, string $q, int $page, int $size): array
     $ids = array_keys($uids);
     $quotaMap = array();
     $usedMap = array();
+    $hasCol = col_ok('users', 'theme_quota');
     if ($ids) {
         $ph = implode(',', array_fill(0, count($ids), '?'));
-        if (col_ok('users', 'theme_quota')) {
+        if ($hasCol) {
             foreach (db_all('SELECT id, theme_quota FROM `users` WHERE id IN (' . $ph . ')', $ids) as $u) {
                 $q = (int)$u['theme_quota'];
-                $quotaMap[(int)$u['id']] = ($q < 1 ? 1 : ($q > 3 ? 3 : $q));
+                $quotaMap[(int)$u['id']] = ($q < 0 ? 0 : ($q > TS_QUOTA_INF ? TS_QUOTA_INF : $q));
             }
         }
         foreach (db_all("SELECT user_id, COUNT(*) AS c FROM `theme_submissions`
@@ -256,7 +266,11 @@ function ts_admin_list(string $status, string $q, int $page, int $size): array
         $x = ts_row($r);
         $uid = (int)$r['user_id'];
         $x['uid'] = $uid;
-        $x['quota'] = isset($quotaMap[$uid]) ? $quotaMap[$uid] : 1;
+        $hasUser = isset($quotaMap[$uid]);
+        $x['quota'] = $hasUser ? $quotaMap[$uid] : 0;
+        $x['quota_inf'] = ($hasUser && $quotaMap[$uid] >= TS_QUOTA_INF) ? 1 : 0;
+        /* 作者已注销：users 里没有这一行，额度无从设置，前端据此禁用「额度」按钮 */
+        $x['author_gone'] = ($hasCol && $uid > 0 && !$hasUser) ? 1 : 0;
         $x['used'] = isset($usedMap[$uid]) ? $usedMap[$uid] : 0;
         $items[] = $x;
     }
@@ -290,13 +304,15 @@ function ts_review(int $id, string $verdict, string $reason, int $by): array
     return array('id' => $id, 'status' => $status);
 }
 
-/** 设置某账号的投稿额度（1~3） */
+/** 设置某账号的投稿额度：0 = 禁止，正整数 = 份数，>= TS_QUOTA_INF = 不限 */
 function ts_set_quota(int $uid, int $q): array
 {
     if (!col_ok('users', 'theme_quota')) { fail(503, '额度功能暂不可用（需要先完成数据库升级）'); }
-    $q = $q < 1 ? 1 : ($q > 3 ? 3 : $q);
+    if ($uid <= 0) { fail(400, '缺少要设置额度的账号'); }
+    $q = $q < 0 ? 0 : ($q > TS_QUOTA_INF ? TS_QUOTA_INF : $q);
     $exists = db_val('SELECT id FROM `users` WHERE id = ? LIMIT 1', array($uid));
-    if ($exists === null) { fail(404, '用户不存在'); }
+    if ($exists === null) { fail(404, '这个投稿的作者账号已被删除，无法设置额度'); }
     db_exec('UPDATE `users` SET theme_quota = ? WHERE id = ?', array($q, $uid));
-    return array('uid' => $uid, 'quota' => $q, 'used' => ts_used($uid));
+    return array('uid' => $uid, 'quota' => $q, 'quota_text' => ts_quota_text($q),
+                 'quota_inf' => $q >= TS_QUOTA_INF ? 1 : 0, 'used' => ts_used($uid));
 }

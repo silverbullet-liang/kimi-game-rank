@@ -23,7 +23,7 @@ CREATE TABLE IF NOT EXISTS `users` (
   `settings`        TEXT         NULL COMMENT 'JSON：notify/ip_record/glass_mode/theme/accent',
   `last_login_at`   DATETIME     NULL,
   `created_at`      DATETIME     NOT NULL COMMENT '系统写入时间 UTC',
-  `theme_quota`     TINYINT      NOT NULL DEFAULT 1 COMMENT '主题投稿额度（默认 1，管理员可提到 3）',
+  `theme_quota`     INT          NOT NULL DEFAULT 1 COMMENT '主题投稿额度（0=禁止，正整数=份数，999999=不限）',
   PRIMARY KEY (`id`),
   UNIQUE KEY `uk_username_norm` (`username_norm`),
   UNIQUE KEY `uk_uid8` (`uid8`),

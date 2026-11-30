@@ -7,6 +7,26 @@ This site keeps evolving. Every version is recorded here — **what was added, w
 
 ---
 
+## 26.12.01 · 2026-12-01 (Shaped by What It Meets)
+
+### Fixed: "user not found" when adjusting someone's submission slots
+
+If an author's account had been deleted, their old submission stayed in the review list, and clicking "Slots" on that row only returned "user not found" with nothing you could do about it.
+
+Such submissions are now marked "Author deleted" and the row no longer shows a "Slots" button. Deleting an account also removes the submissions it left behind, so no unreachable rows remain.
+
+### Submission slots are now freely settable per account
+
+It used to accept only 1, 2 or 3. Three forms are now accepted:
+
+- **0**: no submissions allowed. That account sees "This account cannot submit themes right now" on the submission page.
+- **A positive integer**: how many more can be submitted — 10 means 10, with no cap.
+- **∞**: unlimited.
+
+The slot line on the submission page follows suit: the single-digit limit is gone, ∞ is shown for unlimited, and the "cannot submit" notice appears when submissions are disabled.
+
+---
+
 ## 26.11.29 · 2026-11-29 (A Peach for a Quince)
 
 ### A new way to write the version number

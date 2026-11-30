@@ -965,7 +965,7 @@
   "可填 1、2 或 3。当前：": "Enter 1, 2 or 3. Current: ",
   "大小": "Size",
   "存为我的": "Save as mine",
-  "审核提交到「主题目录」的主题：通过后所有人可一键应用，被拒的可以填原因退回；推荐的主题在目录里置顶并高亮。每个账号默认 1 个投稿额度，可按人提到 2 或 3。": "Review themes submitted to the gallery: approved ones become available to everyone, rejected ones can be returned with a reason; featured themes are pinned and highlighted. Each account has 1 submission slot by default, adjustable to 2 or 3 per user.",
+  "审核提交到「主题目录」的主题：通过后所有人可一键应用，被拒的可以填原因退回；推荐的主题在目录里置顶并高亮。每个账号默认 1 个投稿额度；可按人设 0（禁止投稿）、正整数（可投几份）或 ∞（不限）。": "Review themes submitted to the gallery: approved ones become available to everyone with one click; rejected ones are returned with a reason; featured themes are pinned and highlighted. Each account gets 1 submission slot by default; per account you can set 0 (no submissions), a positive number (how many), or ∞ (unlimited).",
   "密钥验证已失效（长时间没有操作，或已超过 12 小时），请重新输入管理员密钥。": "Key verification expired (long idle, or over 12 hours). Please re-enter the admin key.",
   "密钥验证已超过 12 小时，请重新输入。": "Key verification is over 12 hours old. Please re-enter.",
   "导入主题": "Import theme",
@@ -1173,5 +1173,12 @@
   "分数怎么来的": "How the score works",
   "质询与待定": "Questions & pending",
   "每人把条目权重相加；最高的那位固定 100 分，其余 = 自己的权重 ÷ 最高权重 × 100，保留一位小数。站长本人自提的条目不进榜。": "Each person sums the weights of their reports; the highest sums to 100, and everyone else = own weight ÷ top weight × 100, rounded to one decimal. Items raised by the maintainer are not listed.",
-  "数据加载中…": "Loading…"
+  "数据加载中…": "Loading…",
+  "作者已注销": "Author deleted",
+  "禁止": "Blocked",
+  "这个投稿的作者账号已被删除，无法设置额度": "The author account of this submission has been deleted, so its slots cannot be changed.",
+  "填 0 表示禁止投稿，填 ∞ 表示不限，也可填任意正整数。当前：": "Enter 0 to block submissions, ∞ for unlimited, or any positive integer. Current: ",
+  "请填 0、正整数，或填 ∞ 表示不限": "Enter 0, a positive integer, or ∞ for unlimited",
+  "不限提交份数": "Unlimited submissions",
+  "当前账号暂不能投稿主题": "This account cannot submit themes right now"
 }

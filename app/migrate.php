@@ -7,7 +7,7 @@
  */
 declare(strict_types=1);
 
-define('SCHEMA_VERSION', 56);
+define('SCHEMA_VERSION', 57);
 
 /**
  * 表的全部列名（按表名缓存）。
@@ -2871,6 +2871,19 @@ INCDOC36;
             app_log('schema migrated to v56（反馈类型与证据链接）');
         } catch (Throwable $e) {
             app_log('migrate v56 failed: ' . $e->getMessage());
+        }
+    }
+
+    /* ---------- v57：主题投稿额度放开到 0~不限（TINYINT 上限 127 撑不住不限） ---------- */
+    if ($cur < 57) {
+        try {
+            if (column_exists('users', 'theme_quota')) {
+                db_exec("ALTER TABLE `users` MODIFY COLUMN `theme_quota` INT NOT NULL DEFAULT 1 COMMENT '主题投稿额度（0=禁止，正整数=份数，999999=不限）'");
+            }
+            setting_set('schema_version', '57');
+            app_log('schema migrated to v57（主题投稿额度改为 INT，支持 0~不限）');
+        } catch (Throwable $e) {
+            app_log('migrate v57 failed: ' . $e->getMessage());
         }
     }
 

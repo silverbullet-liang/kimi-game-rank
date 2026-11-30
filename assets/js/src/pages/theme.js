@@ -187,14 +187,18 @@ export async function renderTheme(container) {
   const subCard = container.querySelector('#thSubCard');
 
   function quotaLine(quota, used) {
-    const q = Number(quota || 1);
+    const q = (quota === null || quota === undefined) ? 1 : Number(quota);
     const u = Number(used || 0);
-    const left = Math.max(0, q - u);
+    const inf = q >= 999999;
+    const left = inf ? 0 : Math.max(0, q - u);
+    let tail;
+    if (inf) { tail = t('不限提交份数'); }
+    else if (q <= 0) { tail = t('当前账号暂不能投稿主题'); }
+    else if (left > 0) { tail = t('还可以提交 ') + left + t(' 个'); }
+    else { tail = t('额度已用完，撤回一份后可再提交'); }
     return '<div class="th-qbar">'
-      + '<span>' + t('投稿额度') + ' <b>' + u + ' / ' + q + '</b></span>'
-      + '<span class="tiny muted">' + (left > 0
-        ? t('还可以提交 ') + left + t(' 个')
-        : t('额度已用完，撤回一份后可再提交')) + '</span>'
+      + '<span>' + t('投稿额度') + ' <b>' + u + ' / ' + (inf ? '∞' : q) + '</b></span>'
+      + '<span class="tiny muted">' + tail + '</span>'
       + '</div>';
   }
 
