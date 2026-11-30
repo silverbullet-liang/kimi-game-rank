@@ -11469,7 +11469,9 @@ function ptRowHtml(it) {
     </span>
     <span class="th-tag ${tg[0]}">${esc(tgText)}</span>
     ${Number(it.featured) === 1 ? '<span class="th-feat">' + esc(t('推荐')) + '</span>' : ''}
-    <span class="tiny muted nowrap">${t('额度')} ${Number(it.used || 0)}/${esc(ptQuotaText(it))}</span>
+    <span class="tiny muted nowrap">${Number(it.author_gone) === 1
+      ? t('额度') + ' —'
+      : t('额度') + ' ' + Number(it.used || 0) + '/' + esc(ptQuotaText(it))}</span>
     <span class="row-gap">
       <button class="btn-ghost btn-sm" data-pt="get">${t('查看')}</button>
       <button class="btn btn-sm" data-pt="approve">${t('通过')}</button>
