@@ -92,7 +92,7 @@
     "author": "Kimi 游戏榜",
     "version": "1.0.0",
     "license": "AGPL-3.0",
-    "homepage": "https://kimi-game-rank.wuaze.com"
+    "homepage": "https://kimi-game-rank.de5.net"
   },
   "borders": {
     "card": "border:1px solid rgba(255,255,255,.72);box-shadow:0 10px 30px rgba(30,25,80,.10);border-radius:var(--radius-lg)",

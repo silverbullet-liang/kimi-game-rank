@@ -7,6 +7,19 @@ This site keeps evolving. Every version is recorded here — **what was added, w
 
 ---
 
+## 26.12.01.2 · 2026-12-01 (Kindred Spirits)
+
+### New: World AIDS Day notice and theme
+
+Opening the site on 1 December now switches to a limited-time World AIDS Day theme: a warm white ground, a red ribbon as the only accent, and decorations kept at the edges of the viewport so they never cover the text. The next day it returns to whatever skin you selected.
+
+The "Today" entry in the drawer explains the day in Chinese, English and Japanese, with five sections each: overview, history, observance, story and theme.
+
+### Site address
+
+The website field in the repository settings and the site URL in the built-in theme now point to the current `kimi-game-rank.de5.net`. They agree with `url.txt` at the repository root, the site configuration and all seven READMEs.
+
+---
 ## 26.12.01 · 2026-12-01 (Shaped by What It Meets)
 
 ### Fixed: "user not found" when adjusting someone's submission slots

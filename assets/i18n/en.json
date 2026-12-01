@@ -1180,5 +1180,7 @@
   "填 0 表示禁止投稿，填 ∞ 表示不限，也可填任意正整数。当前：": "Enter 0 to block submissions, ∞ for unlimited, or any positive integer. Current: ",
   "请填 0、正整数，或填 ∞ 表示不限": "Enter 0, a positive integer, or ∞ for unlimited",
   "不限提交份数": "Unlimited submissions",
-  "当前账号暂不能投稿主题": "This account cannot submit themes right now"
+  "当前账号暂不能投稿主题": "This account cannot submit themes right now",
+  "世界艾滋病日": "World AIDS Day",
+  "红丝带与相扣的手 · 12 月 1 日": "Red ribbon and linked hands · December 1"
 }

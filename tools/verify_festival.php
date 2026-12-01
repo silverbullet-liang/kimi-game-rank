@@ -22,6 +22,8 @@ $cases = array(
     '2026-10-25' => 'kmyc',        // 抗美援朝纪念日
     '2026-10-31' => 'halloween',   // 万圣夜
     '2026-11-01' => '',
+    '2026-12-01' => 'aids',      // 世界艾滋病日
+    '2026-12-02' => '',
     '2026-12-31' => '',
     /* 重阳节：农历九月初九，公历日期逐年变化 */
     '2024-10-11' => 'chongyang',
@@ -178,7 +180,7 @@ foreach (array_keys(festival_catalog()) as $k) {
         if (preg_match('/<script|\.css|class="/i', $t)) { $dirty[] = $lg . '/' . $k; }
     }
 }
-if (!$missing) { $pass++; echo "  ok   节日文档齐全：$count 份（48 套 × 3 语言）\n"; }
+if (!$missing) { $pass++; echo "  ok   节日文档齐全：$count 份（49 套 × 3 语言）\n"; }
 else { $fail++; echo "  FAIL 缺少节日文档 " . count($missing) . " 份：" . implode(',', array_slice($missing, 0, 5)) . "\n"; }
 if (!$badSec) { $pass++; echo "  ok   每份文档均为 5 节（简介/由来/习俗/故事/主题）\n"; }
 else { $fail++; echo "  FAIL 节数异常：" . implode(',', array_slice($badSec, 0, 5)) . "\n"; }

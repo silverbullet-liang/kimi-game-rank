@@ -323,6 +323,13 @@ function festival_catalog(): array
             'dark' => false,
             'lunar' => array(10, 1),
         ),
+        /* 世界艾滋病日：红丝带，不做喜庆装饰 */
+        'aids' => array(
+            'name' => '世界艾滋病日',
+            'desc' => '红丝带与相扣的手 · 12 月 1 日',
+            'dark' => false,
+            'day' => array(12, 1),
+        ),
     );
 }
 /**
