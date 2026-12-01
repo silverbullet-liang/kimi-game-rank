@@ -769,7 +769,9 @@ async function main() {
       want = VALID.indexOf(prefs.skin) >= 0 ? prefs.skin : '';
     }
     const cur = document.documentElement.dataset.skin || '';
-    if (want && cur !== want) {
+    /* 节日层生效期间不改皮肤 cookie：此时 data-skin 是节日 key，
+       写回去会在节日结束后留下一套用户没选过的皮肤 */
+    if (want && cur !== want && document.documentElement.dataset.festival !== '1') {
       document.cookie = 'kimgr_skin=' + encodeURIComponent(want) + '; path=/; max-age=31536000; SameSite=Lax';
     }
   } catch (e) {}
@@ -811,6 +813,8 @@ async function loadHonours() {
 /** 云端主题：随账号同步，过期或未登录时什么也不做 */
 async function syncCloudTheme() {
   if (state.role === 'guest') { return; }
+  /* 节日层生效时不叠加云端主题：当天由服务端注入的那一层独占 */
+  if (document.documentElement.dataset.festival === '1') { return; }
   try {
     const d = await api('theme', 'get', null, { silent: true, tries: 1 });
     const text = (d && d.json) ? String(d.json) : '';

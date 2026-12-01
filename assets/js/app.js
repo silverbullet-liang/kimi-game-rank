@@ -2014,10 +2014,13 @@ function applyTheme(opts = {}) {
 
   const a = accent === 'custom' ? custom : (ACCENTS[accent] ? ACCENTS[accent].accent : '#7C3AED');
   const { h, s, l } = hexToHsl(a);
-  root.style.setProperty('--accent', a);
-  root.style.setProperty('--accent-2', hsl(h, Math.min(100, s + 6), Math.min(78, l + 12)));
-  root.style.setProperty('--toggle-on', a);
-  root.style.setProperty('--slider-fill', a);
+  /* 服务端已注入当天节日主题时，这几个变量归那一层所有：这里再写就会串色 */
+  if (root.dataset.festival !== '1') {
+    root.style.setProperty('--accent', a);
+    root.style.setProperty('--accent-2', hsl(h, Math.min(100, s + 6), Math.min(78, l + 12)));
+    root.style.setProperty('--toggle-on', a);
+    root.style.setProperty('--slider-fill', a);
+  }
 
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.setAttribute('content', a);
@@ -2875,6 +2878,28 @@ function applyVars(theme) {
   }
 }
 
+/* ---------- 服务端首屏层（节日 / 内置主题）与前端 JSON 主题互斥 ----------
+ * 服务端把当天节日主题内联进 :root，并把背景层与装饰层渲染进 DOM。
+ * 前端若再应用一次用户主题，两套背景、装饰与变量会同时存在，视觉上叠成三层、
+ * 颜色互相串。规则：任一时刻只允许一层主题 —— 服务端层在时不叠加；
+ * 用户主动应用主题时先清掉服务端层，由新主题独占。 */
+function serverLayerActive() {
+  var h = document.documentElement;
+  return h.dataset.festival === '1' || h.dataset.tjbg === '1' || !!document.getElementById('theme-json');
+}
+
+function clearServerLayer() {
+  var h = document.documentElement;
+  var st = document.getElementById('theme-json');
+  if (st) { st.remove(); }
+  var bg = document.querySelector('.tj-bg');
+  if (bg && bg.parentNode) { bg.parentNode.removeChild(bg); }
+  var dc = document.querySelector('.festival-deco');
+  if (dc) { dc.innerHTML = ''; }
+  h.removeAttribute('data-festival');
+  h.removeAttribute('data-tjbg');
+}
+
 function apply(theme) {
   clear();
   document.documentElement.setAttribute('data-tjson', theme.id);
@@ -2903,6 +2928,7 @@ function apply(theme) {
 }
 
 function clear() {
+  clearServerLayer();
   writtenVars.forEach(function (k) { document.documentElement.style.removeProperty(k); });
   writtenVars = [];
   delete document.documentElement.dataset.tjson;
@@ -2980,6 +3006,8 @@ function current() {
 /** 启动时恢复本机保存的主题；数据来自 localStorage，同样要过校验（可被篡改） */
 function restoreThemeJson() {
   var text = '';
+  /* 服务端已注入当天节日主题：不再恢复本机主题，一层就够 */
+  if (serverLayerActive()) { return; }
   try {
     /* 用户选了内置皮肤就把开关关掉：文件仍留着，但不该在刷新后又盖回来 */
     if (localStorage.getItem('kimgr_tjson_on') !== '1') { return; }
@@ -6420,7 +6448,7 @@ async function renderMine(container) {
       <div class="profile-head">
         <span class="av" data-ic="user.avatar">${avatarImg(d.username, d.avatar)}</span>
         <div>
-          <div class="name">${userName(d.username, d.role)}</div>
+          <div class="name">${userName(d.username, d.role)}<button class="link name-edit" id="renameBtn" title="${t('改名')}" aria-label="${t('改名')}">${IC('action.edit', 'ico-xs')}</button></div>
           <div class="tiny">${isAdmin ? IC('user.verified', 'ico-xs') + (d.role === 'subadmin' ? '副管理员账号' : t('管理员账号')) : (t('注册于 ') + esc(d.registered_at || ''))}</div>
         </div>
       </div>
@@ -6570,6 +6598,42 @@ async function renderMine(container) {
     if (monBtn) { monBtn.addEventListener('click', () => navigate('#/monitor')); }
     const scanBtn = container.querySelector('#scanBtn');
     if (scanBtn) { scanBtn.addEventListener('click', () => scanQrLogin()); }
+
+    /* 改名（内测）：先改名，遇到邀请码门槛再补输入。
+       这样「用户名不合规的历史账号」走引导时不会先被邀请码拦住（后端对这类账号免码）。 */
+    const renBtn = container.querySelector('#renameBtn');
+    if (renBtn) {
+      renBtn.addEventListener('click', async () => {
+        const v = await prompt_(t('改名'),
+          t('2~64 个字符，不能含换行或装饰字符；改名后立刻生效。'),
+          t('保存'), d.username);
+        if (v === null) { return; }
+        const name = String(v).trim();
+        if (!name) { toast(t('用户名不能为空'), 'err'); return; }
+        if (name === d.username) { toast(t('名字没有变化')); return; }
+        let r = null;
+        try {
+          r = await api('auth', 'rename', { username: name });
+        } catch (e) {
+          const msg = String((e && e.message) || '');
+          /* 内测门槛：后端要求邀请码时会明确提示；此时再要一次码重试 */
+          if (msg.indexOf('邀请码') < 0) { toast(msg || t('改名失败'), 'err'); return; }
+          const code = await prompt_(t('内测功能'),
+            t('改名还在内测，需要 12 位邀请码。可用次数会在这条码上扣一次。'),
+            t('确认改装'), '');
+          if (code === null) { return; }
+          const c = String(code).trim();
+          if (!c) { toast(t('请填写邀请码'), 'err'); return; }
+          try {
+            r = await api('auth', 'rename', { username: name, code: c });
+          } catch (e2) { toast((e2 && e2.message) || t('改名失败'), 'err'); return; }
+        }
+        if (!r) { return; }
+        state.username = r.username || name;
+        toast(t('已改名为「') + state.username + '」');
+        setTimeout(() => location.reload(), 500);
+      });
+    }
     const copyBtn = container.querySelector('#copyUid');
     if (copyBtn) copyBtn.addEventListener('click', async () => {
       const v = String(d.uid8 || '');
@@ -8768,6 +8832,7 @@ async function renderPanel(container) {
   bindScore(container);
   bindLink(container);
   bindAiRank(container);
+  bindBeta(container);
   loadWorks(container, '', isSub);
   container.querySelector('#wSearch').addEventListener('click', () => loadWorks(container, container.querySelector('#wq').value.trim(), isSub, 1));
   const sizeSeg = container.querySelector('#wSizeSeg');
@@ -8854,6 +8919,8 @@ function adminLayout() {
 
     ${panelThemeBlock()}
 
+    ${betaBlock()}
+
     <div class="panel-plain">
       <h3>公告设置</h3>
       <div class="field"><textarea class="input" id="annInput" placeholder="首页横幅公告内容"></textarea></div>
@@ -8879,6 +8946,125 @@ function panelThemeBlock() {
       </div>
       <div id="ptList"><div class="skeleton" style="height:80px"></div></div>
     </div>`;
+}
+
+/** 内测邀请码板块（管理员与副管理员共用） */
+function betaRow(it) {
+  const left = Number(it.left || 0);
+  const total = Number(it.uses_total || 0);
+  const used = Number(it.uses_used || 0);
+  const who = Number(it.uid) > 0
+    ? esc(it.username || '') + (Number(it.user_gone) === 1
+      ? ' <span class="tiny muted">(' + esc(t('已注销')) + ')</span>' : '')
+    : '<span class="tiny muted">' + esc(t('任何账号')) + '</span>';
+  const ops = left > 0
+    ? '<button class="btn-ghost btn-sm" data-del="' + it.id + '">' + esc(t('撤销')) + '</button>'
+    : '<span class="tiny muted">' + esc(t('已用完')) + '</span>';
+  return '<tr data-bid="' + it.id + '">'
+    + '<td><code style="font-size:12px">' + esc(it.code) + '</code></td>'
+    + '<td>' + esc(it.kind_name || it.kind) + '</td>'
+    + '<td>' + left + ' <span class="tiny muted">(' + used + '/' + total + ')</span></td>'
+    + '<td>' + who + '</td>'
+    + '<td class="tiny">' + esc(it.created || '') + '</td>'
+    + '<td>' + ops + '</td></tr>';
+}
+
+function betaBlock() {
+  return `
+    <div class="panel-plain">
+      <h3>内测邀请码</h3>
+      <p class="tiny muted">给还没开放的功能发准入码。码共 12 位，前 2 位是项目识别码（改名 = RN），后 10 位随机；剩余次数用完即不可再用。</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0">
+        <span class="seg" id="betaKindSeg">
+          <button data-k="rename" class="on">改名</button>
+        </span>
+        <input class="input" id="betaUses" type="text" inputmode="numeric" value="1" style="max-width:120px" placeholder="${t('可用次数')}" autocomplete="off">
+        <input class="input" id="betaUser" type="text" style="max-width:240px" placeholder="${t('分配给用户名（留空 = 任何账号）')}" autocomplete="off">
+        <button class="btn btn-sm" id="betaCreate">${t('生成邀请码')}</button>
+      </div>
+      <div id="betaList"><div class="skeleton" style="height:80px"></div></div>
+      <div class="pager" id="betaPager"></div>
+    </div>`;
+}
+
+function bindBeta(container) {
+  const box = container.querySelector('#betaList');
+  if (!box || box.dataset.betaBound) { return; }
+  box.dataset.betaBound = '1';
+  const segEl = container.querySelector('#betaKindSeg');
+  const usesEl = container.querySelector('#betaUses');
+  const userEl = container.querySelector('#betaUser');
+  const pager = container.querySelector('#betaPager');
+  const PG = 20;
+  let kind = 'rename';
+  let page = 1;
+
+  if (segEl) {
+    segEl.addEventListener('click', e => {
+      const b = e.target.closest('[data-k]'); if (!b) return;
+      kind = b.dataset.k;
+      segEl.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+    });
+  }
+
+  async function load() {
+    box.innerHTML = '<div class="skeleton" style="height:80px"></div>';
+    try {
+      const r = await api('admin', 'beta_list', { page: page, size: PG });
+      const items = r.items || [];
+      box.innerHTML = items.length
+        ? '<table class="table"><thead><tr><th>邀请码</th><th>项目</th><th>剩余次数</th><th>分配给</th><th>生成时间</th><th>操作</th></tr></thead><tbody>'
+          + items.map(betaRow).join('') + '</tbody></table>'
+        : '<div class="tiny muted">' + esc(t('还没有邀请码')) + '</div>';
+      if (pager) {
+        const pages = Math.max(1, Number(r.pages || 0));
+        let h = '';
+        if (page > 1) { h += '<button class="btn-ghost btn-sm" data-pg="' + (page - 1) + '">' + esc(t('上一页')) + '</button> '; }
+        h += '<span class="tiny muted">' + page + ' / ' + pages + '</span>';
+        if (page < pages) { h += ' <button class="btn-ghost btn-sm" data-pg="' + (page + 1) + '">' + esc(t('下一页')) + '</button>'; }
+        pager.innerHTML = h;
+        pager.querySelectorAll('[data-pg]').forEach(b => b.addEventListener('click', () => {
+          page = Number(b.dataset.pg) || 1;
+          load();
+        }));
+      }
+    } catch (e) {
+      box.innerHTML = '<div class="tiny muted">' + esc(e.message || t('读取失败')) + '</div>';
+    }
+  }
+
+  const createBtn = container.querySelector('#betaCreate');
+  if (createBtn) {
+    createBtn.addEventListener('click', async () => {
+      const uses = Number(String((usesEl && usesEl.value) || '').trim());
+      if (!Number.isInteger(uses) || uses < 1 || uses > 9999) { toast(t('可用次数需为 1~9999'), 'err'); return; }
+      const uname = String((userEl && userEl.value) || '').trim();
+      let uid = 0;
+      try {
+        if (uname) {
+          const d = await api('admin', 'users', { q: uname, page: 1 });
+          const hit = (d.items || []).filter(u => String(u.username) === uname)[0];
+          if (!hit) { toast(t('找不到这个用户'), 'err'); return; }
+          uid = Number(hit.id || 0);
+        }
+        const r = await api('admin', 'beta_create', { kind: kind, uses: uses, uid: uid });
+        toast(t('邀请码已生成：') + r.code);
+        if (userEl) { userEl.value = ''; }
+        page = 1;
+        load();
+      } catch (e) { toast(e.message || t('生成失败'), 'err'); }
+    });
+  }
+
+  box.addEventListener('click', async e => {
+    const b = e.target.closest('[data-del]'); if (!b) return;
+    const yes = await dialog(t('撤销邀请码'), t('撤销后这个码不能再使用，已经用掉的次数不受影响。'), t('撤销'), { danger: 1 });
+    if (!yes) { return; }
+    try { await api('admin', 'beta_del', { id: Number(b.dataset.del) }); toast(t('已撤销')); load(); }
+    catch (err) { toast(err.message || t('操作失败'), 'err'); }
+  });
+
+  load();
 }
 
 /** 访问排行板块（管理员与副管理员共用） */
@@ -8991,6 +9177,7 @@ function subLayout() {
     ${workListBlock(false)}
     ${visitsBlock()}
     ${aiRankBlock()}
+    ${betaBlock()}
 
     <div class="panel-plain">
       <h3>用户列表（只读）</h3>
@@ -13788,7 +13975,9 @@ async function main() {
       want = VALID.indexOf(prefs.skin) >= 0 ? prefs.skin : '';
     }
     const cur = document.documentElement.dataset.skin || '';
-    if (want && cur !== want) {
+    /* 节日层生效期间不改皮肤 cookie：此时 data-skin 是节日 key，
+       写回去会在节日结束后留下一套用户没选过的皮肤 */
+    if (want && cur !== want && document.documentElement.dataset.festival !== '1') {
       document.cookie = 'kimgr_skin=' + encodeURIComponent(want) + '; path=/; max-age=31536000; SameSite=Lax';
     }
   } catch (e) {}
@@ -13830,6 +14019,8 @@ async function loadHonours() {
 /** 云端主题：随账号同步，过期或未登录时什么也不做 */
 async function syncCloudTheme() {
   if (state.role === 'guest') { return; }
+  /* 节日层生效时不叠加云端主题：当天由服务端注入的那一层独占 */
+  if (document.documentElement.dataset.festival === '1') { return; }
   try {
     const d = await api('theme', 'get', null, { silent: true, tries: 1 });
     const text = (d && d.json) ? String(d.json) : '';

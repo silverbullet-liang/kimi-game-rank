@@ -367,14 +367,17 @@ function user_register(string $username, string $password, string $email = '', s
 }
 
 /**
- * 用户自行更新用户名。只用于修正不符合当前规范的历史用户名 ——
- * 校验口径与管理员改名完全一致（字符、长度、保留名、唯一性、内容审核），
+ * 用户名自改：只校验、不落库。
+ * 口径与管理员改名完全一致（字符、长度、保留名、唯一性、内容审核），
  * 「可能有恶意」的审核结论不拦截。
+ * 拆成「校验 / 落库」两步，是为了让调用方能在两步之间插入内测邀请码核销 ——
+ * 校验不过就不该扣次数。
  */
-function user_rename_self(int $uid, string $raw): array
+function user_rename_check(int $uid, string $raw): array
 {
-    $u = db_one('SELECT id, username, role FROM users WHERE id = ?', array($uid));
+    $u = db_one('SELECT id, username, role FROM `users` WHERE id = ? LIMIT 1', array($uid));
     if ($u === null) { fail(401, '账号不可用'); }
+    $old = (string)$u['username'];
     $clean = strip_invisible(nfc_normalize($raw));
     $norm  = norm_username($clean);
     $len = mb_strlen($clean, 'UTF-8');
@@ -384,18 +387,37 @@ function user_rename_self(int $uid, string $raw): array
     if (is_reserved_name($norm)) { fail(400, '该用户名为系统保留名'); }
     $dup = db_val('SELECT id FROM users WHERE username_norm = ? AND id <> ? LIMIT 1', array($norm, $uid));
     if ($dup) { fail(409, '该用户名已被使用'); }
-    if ($clean === (string)$u['username']) {
-        return array('username' => $clean, 'old' => $clean, 'changed' => false);
+    $changed = $clean !== $old;
+    if ($changed) {
+        $mv = moderate_text($clean, 'username', $uid);
+        if (empty($mv['ok'])) { fail(400, '该用户名未通过内容审核，请更换'); }
     }
-    $mv = moderate_text($clean, 'username', $uid);
-    if (empty($mv['ok'])) { fail(400, '该用户名未通过内容审核，请更换'); }
+    return array('clean' => $clean, 'norm' => $norm, 'old' => $old,
+                 'changed' => $changed, 'role' => (string)$u['role']);
+}
+
+/** 落库（调用前必须已通过 user_rename_check 且 changed 为真） */
+function user_rename_apply(int $uid, array $chk): array
+{
+    $clean = (string)$chk['clean'];
+    $norm  = (string)$chk['norm'];
     db_exec('UPDATE users SET username = ?, username_norm = ? WHERE id = ?', array($clean, $norm, $uid));
-    if ((string)$u['role'] === 'subadmin') {
+    if ((string)$chk['role'] === 'subadmin') {
         try { db_admin_exec('UPDATE sub_admins SET username = ?, username_norm = ? WHERE user_id = ?',
                             array($clean, $norm, $uid)); } catch (Throwable $e) { /* 失败即降级：主表已改，副本下轮同步 */ }
     }
     app_log('user renamed (self): #' . $uid . ' -> ' . $clean);
-    return array('username' => $clean, 'old' => (string)$u['username'], 'changed' => true);
+    return array('username' => $clean, 'old' => (string)$chk['old'], 'changed' => true);
+}
+
+/** 自改用户名的便捷包装：校验 + 落库 */
+function user_rename_self(int $uid, string $raw): array
+{
+    $chk = user_rename_check($uid, $raw);
+    if (!$chk['changed']) {
+        return array('username' => (string)$chk['clean'], 'old' => (string)$chk['old'], 'changed' => false);
+    }
+    return user_rename_apply($uid, $chk);
 }
 
 /**

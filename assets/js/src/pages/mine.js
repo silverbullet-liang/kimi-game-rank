@@ -1,7 +1,7 @@
 /**
  * 我的页：个人信息 / AI 用量 / IP 与访问记录 / 设置 / 控制面板入口
  */
-import { api, state, esc, toast, dialog, btnLoading, setToken, claimSwitchNow, ensureGuestSession, askNotifyPermission, userName, isAdminish, getPrefs, setPrefs } from '../core.js';
+import { api, state, esc, toast, dialog, prompt_, btnLoading, setToken, claimSwitchNow, ensureGuestSession, askNotifyPermission, userName, isAdminish, getPrefs, setPrefs } from '../core.js';
 import { LANGS, I18N, setLang, festName } from '../i18n.js';
 import { navigate } from '../router.js';
 import { saveTheme, ACCENTS, SKINS, hexToHsl, FESTIVAL_KEYS, festivalNow } from '../theme.js';
@@ -62,7 +62,7 @@ export async function renderMine(container) {
       <div class="profile-head">
         <span class="av" data-ic="user.avatar">${avatarImg(d.username, d.avatar)}</span>
         <div>
-          <div class="name">${userName(d.username, d.role)}</div>
+          <div class="name">${userName(d.username, d.role)}<button class="link name-edit" id="renameBtn" title="${t('改名')}" aria-label="${t('改名')}">${IC('action.edit', 'ico-xs')}</button></div>
           <div class="tiny">${isAdmin ? IC('user.verified', 'ico-xs') + (d.role === 'subadmin' ? '副管理员账号' : t('管理员账号')) : (t('注册于 ') + esc(d.registered_at || ''))}</div>
         </div>
       </div>
@@ -212,6 +212,42 @@ export async function renderMine(container) {
     if (monBtn) { monBtn.addEventListener('click', () => navigate('#/monitor')); }
     const scanBtn = container.querySelector('#scanBtn');
     if (scanBtn) { scanBtn.addEventListener('click', () => scanQrLogin()); }
+
+    /* 改名（内测）：先改名，遇到邀请码门槛再补输入。
+       这样「用户名不合规的历史账号」走引导时不会先被邀请码拦住（后端对这类账号免码）。 */
+    const renBtn = container.querySelector('#renameBtn');
+    if (renBtn) {
+      renBtn.addEventListener('click', async () => {
+        const v = await prompt_(t('改名'),
+          t('2~64 个字符，不能含换行或装饰字符；改名后立刻生效。'),
+          t('保存'), d.username);
+        if (v === null) { return; }
+        const name = String(v).trim();
+        if (!name) { toast(t('用户名不能为空'), 'err'); return; }
+        if (name === d.username) { toast(t('名字没有变化')); return; }
+        let r = null;
+        try {
+          r = await api('auth', 'rename', { username: name });
+        } catch (e) {
+          const msg = String((e && e.message) || '');
+          /* 内测门槛：后端要求邀请码时会明确提示；此时再要一次码重试 */
+          if (msg.indexOf('邀请码') < 0) { toast(msg || t('改名失败'), 'err'); return; }
+          const code = await prompt_(t('内测功能'),
+            t('改名还在内测，需要 12 位邀请码。可用次数会在这条码上扣一次。'),
+            t('确认改装'), '');
+          if (code === null) { return; }
+          const c = String(code).trim();
+          if (!c) { toast(t('请填写邀请码'), 'err'); return; }
+          try {
+            r = await api('auth', 'rename', { username: name, code: c });
+          } catch (e2) { toast((e2 && e2.message) || t('改名失败'), 'err'); return; }
+        }
+        if (!r) { return; }
+        state.username = r.username || name;
+        toast(t('已改名为「') + state.username + '」');
+        setTimeout(() => location.reload(), 500);
+      });
+    }
     const copyBtn = container.querySelector('#copyUid');
     if (copyBtn) copyBtn.addEventListener('click', async () => {
       const v = String(d.uid8 || '');

@@ -113,6 +113,7 @@ export async function renderPanel(container) {
   bindScore(container);
   bindLink(container);
   bindAiRank(container);
+  bindBeta(container);
   loadWorks(container, '', isSub);
   container.querySelector('#wSearch').addEventListener('click', () => loadWorks(container, container.querySelector('#wq').value.trim(), isSub, 1));
   const sizeSeg = container.querySelector('#wSizeSeg');
@@ -199,6 +200,8 @@ function adminLayout() {
 
     ${panelThemeBlock()}
 
+    ${betaBlock()}
+
     <div class="panel-plain">
       <h3>公告设置</h3>
       <div class="field"><textarea class="input" id="annInput" placeholder="首页横幅公告内容"></textarea></div>
@@ -224,6 +227,125 @@ function panelThemeBlock() {
       </div>
       <div id="ptList"><div class="skeleton" style="height:80px"></div></div>
     </div>`;
+}
+
+/** 内测邀请码板块（管理员与副管理员共用） */
+function betaRow(it) {
+  const left = Number(it.left || 0);
+  const total = Number(it.uses_total || 0);
+  const used = Number(it.uses_used || 0);
+  const who = Number(it.uid) > 0
+    ? esc(it.username || '') + (Number(it.user_gone) === 1
+      ? ' <span class="tiny muted">(' + esc(t('已注销')) + ')</span>' : '')
+    : '<span class="tiny muted">' + esc(t('任何账号')) + '</span>';
+  const ops = left > 0
+    ? '<button class="btn-ghost btn-sm" data-del="' + it.id + '">' + esc(t('撤销')) + '</button>'
+    : '<span class="tiny muted">' + esc(t('已用完')) + '</span>';
+  return '<tr data-bid="' + it.id + '">'
+    + '<td><code style="font-size:12px">' + esc(it.code) + '</code></td>'
+    + '<td>' + esc(it.kind_name || it.kind) + '</td>'
+    + '<td>' + left + ' <span class="tiny muted">(' + used + '/' + total + ')</span></td>'
+    + '<td>' + who + '</td>'
+    + '<td class="tiny">' + esc(it.created || '') + '</td>'
+    + '<td>' + ops + '</td></tr>';
+}
+
+function betaBlock() {
+  return `
+    <div class="panel-plain">
+      <h3>内测邀请码</h3>
+      <p class="tiny muted">给还没开放的功能发准入码。码共 12 位，前 2 位是项目识别码（改名 = RN），后 10 位随机；剩余次数用完即不可再用。</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0">
+        <span class="seg" id="betaKindSeg">
+          <button data-k="rename" class="on">改名</button>
+        </span>
+        <input class="input" id="betaUses" type="text" inputmode="numeric" value="1" style="max-width:120px" placeholder="${t('可用次数')}" autocomplete="off">
+        <input class="input" id="betaUser" type="text" style="max-width:240px" placeholder="${t('分配给用户名（留空 = 任何账号）')}" autocomplete="off">
+        <button class="btn btn-sm" id="betaCreate">${t('生成邀请码')}</button>
+      </div>
+      <div id="betaList"><div class="skeleton" style="height:80px"></div></div>
+      <div class="pager" id="betaPager"></div>
+    </div>`;
+}
+
+function bindBeta(container) {
+  const box = container.querySelector('#betaList');
+  if (!box || box.dataset.betaBound) { return; }
+  box.dataset.betaBound = '1';
+  const segEl = container.querySelector('#betaKindSeg');
+  const usesEl = container.querySelector('#betaUses');
+  const userEl = container.querySelector('#betaUser');
+  const pager = container.querySelector('#betaPager');
+  const PG = 20;
+  let kind = 'rename';
+  let page = 1;
+
+  if (segEl) {
+    segEl.addEventListener('click', e => {
+      const b = e.target.closest('[data-k]'); if (!b) return;
+      kind = b.dataset.k;
+      segEl.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+    });
+  }
+
+  async function load() {
+    box.innerHTML = '<div class="skeleton" style="height:80px"></div>';
+    try {
+      const r = await api('admin', 'beta_list', { page: page, size: PG });
+      const items = r.items || [];
+      box.innerHTML = items.length
+        ? '<table class="table"><thead><tr><th>邀请码</th><th>项目</th><th>剩余次数</th><th>分配给</th><th>生成时间</th><th>操作</th></tr></thead><tbody>'
+          + items.map(betaRow).join('') + '</tbody></table>'
+        : '<div class="tiny muted">' + esc(t('还没有邀请码')) + '</div>';
+      if (pager) {
+        const pages = Math.max(1, Number(r.pages || 0));
+        let h = '';
+        if (page > 1) { h += '<button class="btn-ghost btn-sm" data-pg="' + (page - 1) + '">' + esc(t('上一页')) + '</button> '; }
+        h += '<span class="tiny muted">' + page + ' / ' + pages + '</span>';
+        if (page < pages) { h += ' <button class="btn-ghost btn-sm" data-pg="' + (page + 1) + '">' + esc(t('下一页')) + '</button>'; }
+        pager.innerHTML = h;
+        pager.querySelectorAll('[data-pg]').forEach(b => b.addEventListener('click', () => {
+          page = Number(b.dataset.pg) || 1;
+          load();
+        }));
+      }
+    } catch (e) {
+      box.innerHTML = '<div class="tiny muted">' + esc(e.message || t('读取失败')) + '</div>';
+    }
+  }
+
+  const createBtn = container.querySelector('#betaCreate');
+  if (createBtn) {
+    createBtn.addEventListener('click', async () => {
+      const uses = Number(String((usesEl && usesEl.value) || '').trim());
+      if (!Number.isInteger(uses) || uses < 1 || uses > 9999) { toast(t('可用次数需为 1~9999'), 'err'); return; }
+      const uname = String((userEl && userEl.value) || '').trim();
+      let uid = 0;
+      try {
+        if (uname) {
+          const d = await api('admin', 'users', { q: uname, page: 1 });
+          const hit = (d.items || []).filter(u => String(u.username) === uname)[0];
+          if (!hit) { toast(t('找不到这个用户'), 'err'); return; }
+          uid = Number(hit.id || 0);
+        }
+        const r = await api('admin', 'beta_create', { kind: kind, uses: uses, uid: uid });
+        toast(t('邀请码已生成：') + r.code);
+        if (userEl) { userEl.value = ''; }
+        page = 1;
+        load();
+      } catch (e) { toast(e.message || t('生成失败'), 'err'); }
+    });
+  }
+
+  box.addEventListener('click', async e => {
+    const b = e.target.closest('[data-del]'); if (!b) return;
+    const yes = await dialog(t('撤销邀请码'), t('撤销后这个码不能再使用，已经用掉的次数不受影响。'), t('撤销'), { danger: 1 });
+    if (!yes) { return; }
+    try { await api('admin', 'beta_del', { id: Number(b.dataset.del) }); toast(t('已撤销')); load(); }
+    catch (err) { toast(err.message || t('操作失败'), 'err'); }
+  });
+
+  load();
 }
 
 /** 访问排行板块（管理员与副管理员共用） */
@@ -336,6 +458,7 @@ function subLayout() {
     ${workListBlock(false)}
     ${visitsBlock()}
     ${aiRankBlock()}
+    ${betaBlock()}
 
     <div class="panel-plain">
       <h3>用户列表（只读）</h3>

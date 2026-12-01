@@ -7,6 +7,28 @@ This site keeps evolving. Every version is recorded here — **what was added, w
 
 ---
 
+## 26.12.01.3 · 2026-12-01 (Pruned to the Bare Essence)
+
+### Fixed: themes no longer stack
+
+Previously, if a custom theme was in use and a festival theme kicked in, both applied at once: colours, backgrounds and decorations mixed, with card and text colours bleeding into each other.
+
+Now exactly one theme layer exists at a time. On a festival day the festival theme owns it; otherwise your own choice does. Switching to a built-in design style (Liquid Glass and so on) removes the theme layer entirely, leaving only that style — no stale theme hiding underneath.
+
+### New: beta invite codes
+
+The control panel has a new "Beta invite codes" section: pick the project, set how many uses (1-9999), optionally restrict the code to one account, then generate.
+
+The table lists every code with its remaining uses, used/total, who it is assigned to and when it was created. A code with no uses left shows "Used up" and can be revoked at any time. Codes are 12 characters: the first two identify the project (rename = RN), the rest is random.
+
+### New: renaming (beta)
+
+A small pencil icon now sits next to your name on the "Mine" page. Renaming requires 2-64 characters, no line breaks or decorative characters, no duplicate or reserved name, and it must pass content review — exactly the same rules as registration.
+
+Renaming is a beta feature and needs a 12-character invite code; each successful rename consumes one use. Codes are created by an administrator or sub-admin in the control panel and can be restricted to one account. Administrators renaming themselves, and older usernames flagged as non-compliant at sign-in, need no code.
+
+---
+
 ## 26.12.01.2 · 2026-12-01 (Kindred Spirits)
 
 ### New: World AIDS Day notice and theme

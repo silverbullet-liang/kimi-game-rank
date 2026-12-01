@@ -49,7 +49,8 @@ if (in_array($action, $WRITE_ACTIONS, true)) { register_shutdown_function('cache
 /* 副管理员可用操作白名单：作品搜索 / 上传 / 同步 + 只读数据（访问排行、用户列表）
    + 自备社区凭证（token_set / userscript —— 副管理员抓取依赖自己的 Token，各存各的） */
 $SUB_ALLOWED = array('works', 'search_works', 'add_work', 'community_search', 'sync', 'visits_top', 'users', 'token_set', 'userscript',
-                     'score_mode', 'link_mode', 'link_mode_set');
+                     'score_mode', 'link_mode', 'link_mode_set',
+                     /* 内测邀请码：管理员与副管理员都可以发 */ 'beta_list', 'beta_create', 'beta_del');
 if ($IS_SUB && !in_array($action, $SUB_ALLOWED, true)) {
     fail(403, '副管理员无权执行该操作');
 }
@@ -989,6 +990,36 @@ switch ($action) {
         $r = ts_set_quota(param_int('uid', 0), param_int('quota', 1));
         app_log('theme quota uid=' . $r['uid'] . ' → ' . $r['quota'] . ' by ' . $ACTOR['username']);
         ok($r, '额度已更新');
+        break;
+    }
+
+    /* ---------- 内测邀请码：管理员与副管理员都可管理 ---------- */
+
+    case 'beta_list': {
+        require_panel();
+        ok(beta_invite_list(param_int('page', 1), param_int('size', 20)));
+        break;
+    }
+
+    case 'beta_create': {
+        require_panel();
+        csrf_verify();
+        $kind = (string)param_str('kind', 'rename');
+        $uses = param_int('uses', 1);
+        $uid  = param_int('uid', 0);
+        $r = beta_invite_create($kind, $uses, $uid, (int)$ACTOR['uid']);
+        app_log('beta invite created ' . $r['code'] . ' kind=' . $kind . ' uses=' . $uses
+                . ' uid=' . $uid . ' by ' . $ACTOR['username']);
+        ok($r, '邀请码已生成');
+        break;
+    }
+
+    case 'beta_del': {
+        require_panel();
+        csrf_verify();
+        $r = beta_invite_del(param_int('id', 0));
+        app_log('beta invite deleted ' . $r['code'] . ' by ' . $ACTOR['username']);
+        ok($r, '已撤销');
         break;
     }
 

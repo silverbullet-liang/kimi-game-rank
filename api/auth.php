@@ -123,15 +123,28 @@ switch ($action) {
         ok(null, '已退出');
         break;
 
-    /* 用户自行更新用户名（仅用于修正不符合当前规范的历史用户名） */
+    /* 用户自行更新用户名：内测功能，需要邀请码。
+       免码的两种情况：管理员（对自己的账号负责）；当前用户名本身不合规
+       （属于必须修正的存量数据，不该因为没码而卡死在引导里）。 */
     case 'rename': {
         $id = require_token();
-        if ($id['role'] !== 'user' && $id['role'] !== 'subadmin') { fail(403, '请登录后再操作'); }
+        if (!in_array((string)$id['role'], array('user', 'subadmin', 'admin'), true)) { fail(403, '请登录后再操作'); }
         csrf_verify();
         if (!rate_limit('ren_' . (int)$id['uid'], 5, 3600)) { fail(429, '改名过于频繁，请稍后再试'); }
-        $r = user_rename_self((int)$id['uid'], param_str('username', ''));
-        ok(array('username' => $r['username'], 'old' => $r['old']),
-           $r['changed'] ? '用户名已更新' : '名字没有变化');
+        $uid = (int)$id['uid'];
+        $chk = user_rename_check($uid, param_str('username', ''));
+        if (!$chk['changed']) {
+            ok(array('username' => $chk['clean'], 'old' => $chk['old']), '名字没有变化');
+        }
+        $old = (string)$chk['old'];
+        $oldLen = mb_strlen($old, 'UTF-8');
+        $oldBad = username_has_bad_chars($old) || $oldLen < 2 || $oldLen > 64;
+        if ((string)$id['role'] !== 'admin' && !$oldBad) {
+            $used = beta_invite_consume((string)param_str('code', ''), 'rename', $uid);
+            app_log('rename via invite: uid=' . $uid . ' left=' . $used['left']);
+        }
+        $r = user_rename_apply($uid, $chk);
+        ok(array('username' => $r['username'], 'old' => $r['old']), '用户名已更新');
         break;
     }
 

@@ -90,10 +90,13 @@ export function applyTheme(opts = {}) {
 
   const a = accent === 'custom' ? custom : (ACCENTS[accent] ? ACCENTS[accent].accent : '#7C3AED');
   const { h, s, l } = hexToHsl(a);
-  root.style.setProperty('--accent', a);
-  root.style.setProperty('--accent-2', hsl(h, Math.min(100, s + 6), Math.min(78, l + 12)));
-  root.style.setProperty('--toggle-on', a);
-  root.style.setProperty('--slider-fill', a);
+  /* 服务端已注入当天节日主题时，这几个变量归那一层所有：这里再写就会串色 */
+  if (root.dataset.festival !== '1') {
+    root.style.setProperty('--accent', a);
+    root.style.setProperty('--accent-2', hsl(h, Math.min(100, s + 6), Math.min(78, l + 12)));
+    root.style.setProperty('--toggle-on', a);
+    root.style.setProperty('--slider-fill', a);
+  }
 
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.setAttribute('content', a);

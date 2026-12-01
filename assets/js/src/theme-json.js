@@ -801,6 +801,28 @@ function applyVars(theme) {
   }
 }
 
+/* ---------- 服务端首屏层（节日 / 内置主题）与前端 JSON 主题互斥 ----------
+ * 服务端把当天节日主题内联进 :root，并把背景层与装饰层渲染进 DOM。
+ * 前端若再应用一次用户主题，两套背景、装饰与变量会同时存在，视觉上叠成三层、
+ * 颜色互相串。规则：任一时刻只允许一层主题 —— 服务端层在时不叠加；
+ * 用户主动应用主题时先清掉服务端层，由新主题独占。 */
+function serverLayerActive() {
+  var h = document.documentElement;
+  return h.dataset.festival === '1' || h.dataset.tjbg === '1' || !!document.getElementById('theme-json');
+}
+
+function clearServerLayer() {
+  var h = document.documentElement;
+  var st = document.getElementById('theme-json');
+  if (st) { st.remove(); }
+  var bg = document.querySelector('.tj-bg');
+  if (bg && bg.parentNode) { bg.parentNode.removeChild(bg); }
+  var dc = document.querySelector('.festival-deco');
+  if (dc) { dc.innerHTML = ''; }
+  h.removeAttribute('data-festival');
+  h.removeAttribute('data-tjbg');
+}
+
 function apply(theme) {
   clear();
   document.documentElement.setAttribute('data-tjson', theme.id);
@@ -829,6 +851,7 @@ function apply(theme) {
 }
 
 function clear() {
+  clearServerLayer();
   writtenVars.forEach(function (k) { document.documentElement.style.removeProperty(k); });
   writtenVars = [];
   delete document.documentElement.dataset.tjson;
@@ -906,6 +929,8 @@ function current() {
 /** 启动时恢复本机保存的主题；数据来自 localStorage，同样要过校验（可被篡改） */
 function restoreThemeJson() {
   var text = '';
+  /* 服务端已注入当天节日主题：不再恢复本机主题，一层就够 */
+  if (serverLayerActive()) { return; }
   try {
     /* 用户选了内置皮肤就把开关关掉：文件仍留着，但不该在刷新后又盖回来 */
     if (localStorage.getItem('kimgr_tjson_on') !== '1') { return; }

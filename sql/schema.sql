@@ -349,3 +349,22 @@ CREATE TABLE IF NOT EXISTS `theme_honours` (
   UNIQUE KEY `uk_kind` (`kind`),
   KEY `idx_th_user` (`user_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='主题征集荣誉';
+
+-- ------------------------------------------------------------
+-- 内测邀请码：给还没开放的「内测功能」发准入码
+--   码 12 位：前 2 位是项目识别码（rename = RN），后 10 位随机
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `beta_invites` (
+  `id`          INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `code`        CHAR(12)     NOT NULL COMMENT '12 位：前 2 位项目码，后 10 位随机',
+  `kind`        VARCHAR(16)  NOT NULL DEFAULT 'rename' COMMENT '内测项目',
+  `uses_total`  INT          NOT NULL DEFAULT 1 COMMENT '可使用次数',
+  `uses_used`   INT          NOT NULL DEFAULT 0 COMMENT '已用次数',
+  `uid`         INT UNSIGNED NOT NULL DEFAULT 0 COMMENT '分配给谁；0=任意账号',
+  `created_by`  INT UNSIGNED NOT NULL DEFAULT 0,
+  `created_at`  DATETIME     NULL,
+  `last_used_at` DATETIME    NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_beta_code` (`code`),
+  KEY `idx_beta_uid` (`uid`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='内测邀请码';

@@ -7,7 +7,7 @@
  */
 declare(strict_types=1);
 
-define('SCHEMA_VERSION', 57);
+define('SCHEMA_VERSION', 58);
 
 /**
  * 表的全部列名（按表名缓存）。
@@ -2884,6 +2884,30 @@ INCDOC36;
             app_log('schema migrated to v57（主题投稿额度改为 INT，支持 0~不限）');
         } catch (Throwable $e) {
             app_log('migrate v57 failed: ' . $e->getMessage());
+        }
+    }
+
+    /* ---------- v58：内测邀请码 ---------- */
+    if ($cur < 58) {
+        try {
+            db_exec("CREATE TABLE IF NOT EXISTS `beta_invites` (
+                `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+                `code` CHAR(12) NOT NULL COMMENT '12 位：前 2 位项目码，后 10 位随机',
+                `kind` VARCHAR(16) NOT NULL DEFAULT 'rename' COMMENT '内测项目',
+                `uses_total` INT NOT NULL DEFAULT 1 COMMENT '可使用次数',
+                `uses_used` INT NOT NULL DEFAULT 0 COMMENT '已用次数',
+                `uid` INT UNSIGNED NOT NULL DEFAULT 0 COMMENT '分配给谁；0=任意账号',
+                `created_by` INT UNSIGNED NOT NULL DEFAULT 0,
+                `created_at` DATETIME NULL,
+                `last_used_at` DATETIME NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_beta_code` (`code`),
+                KEY `idx_beta_uid` (`uid`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='内测邀请码'");
+            setting_set('schema_version', '58');
+            app_log('schema migrated to v58（内测邀请码）');
+        } catch (Throwable $e) {
+            app_log('migrate v58 failed: ' . $e->getMessage());
         }
     }
 
