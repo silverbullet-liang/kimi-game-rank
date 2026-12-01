@@ -1,6 +1,6 @@
 {
-    "version": "26.12.01.3",
-    "at": "2026-12-01 11:45:59",
+    "version": "26.12.01.4",
+    "at": "2026-12-01 12:17:59",
     "algo": "sha256+md5",
     "files": {
         "index.php": {
@@ -14,9 +14,9 @@
             "size": 7325
         },
         "assets/js/app.js": {
-            "sha256": "1e54f52e31725f71d6ef126bd1ca11d380178de76779a558fdfa689b134fc54b",
-            "md5": "ccbc76985135cd8127459198f8f5b3ad",
-            "size": 652737
+            "sha256": "ea5d4d3565a79d28c3661234c4760a2448178db4254ecffa1e3558bbace01e45",
+            "md5": "b9170ff738f44d811a0c1857d3099b7b",
+            "size": 653775
         },
         "assets/js/monitor.js": {
             "sha256": "cbbc84afd9533a38cdb4b84a71c3621d3a1477ce8ed8e3afa366e3f8e890e81a",
@@ -29,8 +29,8 @@
             "size": 123010
         },
         "app/bootstrap.php": {
-            "sha256": "1e33b1bb6a2e5e86c9d6e6c4807ec320f46318831055ea24be06cdfc556b9448",
-            "md5": "76a118d617cf0ef643d703768066a139",
+            "sha256": "e6de43dcdbff341a999ac8dbd00d2ce53b8fa58f018985400a9315003c38a45a",
+            "md5": "3a6192c1da4aa8780ffad2213ae891ed",
             "size": 14977
         },
         "app/helpers.php": {
@@ -74,9 +74,9 @@
             "size": 31904
         },
         "api/auth.php": {
-            "sha256": "7746db8a4c5fb29b261481f00c5d9c1b982d1e365611c24e1007f1dc26197769",
-            "md5": "6ab2b83e3e491dfb2b3111bb75980630",
-            "size": 8090
+            "sha256": "926a925391b95fd1e3a94fe9a4e98b8fd3fca3495977181a837a8f6111c5785c",
+            "md5": "5503e873e8c6a48199ed4598166ad684",
+            "size": 8824
         },
         "api/works.php": {
             "sha256": "cac626c24107cfb291e07b5be1fdcbb2a6cbf15d81cad01374411d87c9896a29",
@@ -139,5 +139,5 @@
             "size": 12400
         }
     },
-    "sig": "add1a4f72102757238be423bc623fb8f81bd1909a9e337263aaab6c1459fb44a"
+    "sig": "87c791d2cd02d21dfc43b072b2830a23c71391f9fef6ad4f7c0336225d4bb167"
 }

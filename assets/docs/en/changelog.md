@@ -7,6 +7,26 @@ This site keeps evolving. Every version is recorded here — **what was added, w
 
 ---
 
+## 26.12.01.4 · 2026-12-01 (Melting Away)
+
+### Fixed: administrator rename failed and signing out followed
+
+Administrator sign-in carries an administrator identity, not a specific account, and the rename endpoint was looking up that empty account. It always failed, answered "session expired", and the front end treated that as a sign-out — so renaming failed and the session was lost.
+
+Renaming now always resolves to your real account row: administrators can rename themselves, and doing so no longer signs them out. Administrator identity is also pinned to the account, no longer depending on the name being "admin".
+
+### Fixed: the Gomoku check would not load on some networks
+
+When the primary challenge is blocked on a phone, the page switches to the Gomoku fallback. The server used to probe the channel from its own side first and refuse to issue a puzzle if the server could reach it — so the front end had already removed the widget, the server issued nothing, and the page sat on "please refresh".
+
+Fallback puzzles are now issued as normal: whether to degrade is decided by your browser, not by the server on your behalf.
+
+### Fixed: the challenge turned into a notice mid-verification
+
+If the widget was already displayed and being verified, the timeout replaced it with the fallback, which looked like it changed by itself. Now the automatic switch only happens when the widget never appeared; if it is there but slow, you get a "switch to the fallback" link instead.
+
+---
+
 ## 26.12.01.3 · 2026-12-01 (Pruned to the Bare Essence)
 
 ### Fixed: themes no longer stack

@@ -3437,11 +3437,36 @@ function mountCaptcha(host, onChange) {
   const hint = host.querySelector('#capHint');
   const slot = host.querySelector('.cap-slot');
 
-  /* 超时兜底：网络或浏览器把组件拦下时 callback 永不触发，别让用户干等 */
+  /* 超时兜底：组件被网络/浏览器拦下时 callback 永不触发，不能让用户干等。
+     但「已经渲染出来」和「根本没起来」要区别对待：
+     前者可能只是用户正在点、challenge 还在跑，这时自动换掉会打断验证
+     （表现为「验证验到一半突然变成五子棋提示」）。 */
   host.__capTimer = setTimeout(function () {
     if (CH.token) { return; }
-    /* 主通道没动静：换五子棋补位题。Turnstile 自己可能还在后台转，
-       所以先把它的组件销毁，避免两套验证同时挂在页面上。 */
+    const mounted = !!host.__cfWidget;
+    if (mounted) {
+      /* 组件在、只是慢：只给提示与手动切换入口，不动当前组件 */
+      if (hint) {
+        hint.innerHTML = '<span>' + t('验证组件没有响应') + '</span> '
+          + '<a href="javascript:void(0)" id="capSwitch" style="text-decoration:underline">'
+          + t('换成补位题') + '</a>';
+        const a = hint.querySelector('#capSwitch');
+        if (a) {
+          a.addEventListener('click', function (e) {
+            e.preventDefault();
+            if (host.__capTimer) { clearTimeout(host.__capTimer); host.__capTimer = null; }
+            killWidget(host);
+            mountChess(host, function (pass) {
+              CH.token = pass;
+              CH.channel = 'chess';
+              if (host.__onCfToken) { host.__onCfToken(pass, 'chess'); }
+            });
+          });
+        }
+      }
+      return;
+    }
+    /* 组件压根没起来：直接给补位题 */
     killWidget(host);
     mountChess(host, function (pass) {
       CH.token = pass;

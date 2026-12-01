@@ -52,6 +52,15 @@ if m_case:
     ck('rename 核销后才落库', body.index('beta_invite_consume') < body.index('user_rename_apply'))
     ck('rename 对存量不合规用户名免码', 'oldBad' in body and 'username_has_bad_chars' in body)
     ck('rename 管理员免码', "!== 'admin'" in body)
+ck('rename 的 uid 取自真实用户行（管理员令牌里是 0）', 'current_user_row()' in body)
+ck('rename 固化 admin_user_id', "setting_set('admin_user_id'" in body)
+
+chess = read('api/chess.php')
+ck('五子棋不再用探活否决降级', "fail(409, '人机验证通道正常" not in chess)
+
+cap = read('assets/js/src/captcha.js')
+ck('超时区分「组件已渲染」与「没起来」', 'const mounted = !!host.__cfWidget;' in cap)
+ck('已渲染时只给手动切换入口', '换成补位题' in cap)
 
 auth = read('app/auth.php')
 ck('auth.php 拆出 user_rename_check', 'function user_rename_check(' in auth)
