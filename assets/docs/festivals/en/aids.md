@@ -4,11 +4,11 @@
 
 World AIDS Day falls on 1 December every year. It draws attention to prevention, testing and treatment, stands against discrimination, and remembers those who have died of AIDS. The red ribbon is its most widely recognised symbol.
 
-## History
+## Origins
 
 In 1988 the World Health Organization designated 1 December as World AIDS Day. Since 1996, UNAIDS has coordinated the annual observance. The red ribbon first appeared publicly at a televised awards ceremony in 1991 and later became an international symbol of care and support. China has held public education campaigns on this day since 1988.
 
-## Observance
+## Customs
 
 1. **Annual theme**: UNAIDS publishes a theme each year and events are organised around it.
 2. **Testing and counselling**: clinics offer voluntary counselling and testing, with information on treatment.

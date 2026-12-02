@@ -7,6 +7,23 @@ This site keeps evolving. Every version is recorded here — **what was added, w
 
 ---
 
+## 26.12.02 · 2026-12-02 (Ten Thousand Miles of Sky)
+
+### New: four more themes for early December
+
+December is no longer just World AIDS Day:
+
+- **3 December, Int'l Day of Persons with Disabilities**: UN blue with warm yellow, rings left open.
+- **4 December, National Constitution Day**: ceremonial red with a gilt hairline, a page outline only.
+- **5 December, Int'l Volunteer Day**: volunteer orange with warm light, two offset hearts.
+- **7 December, Int'l Civil Aviation Day**: high-altitude blue with cloud white, a tilted wing and a flat cloud.
+
+Each has its own palette, background and edge decoration, switches on for the day and returns to your chosen skin the next day. The "Today" page carries the explanation in Chinese, English and Japanese, five sections each: overview, origins, customs, story, theme.
+
+The English and Japanese section headings for World AIDS Day were also aligned with the other festivals.
+
+---
+
 ## 26.12.01.4 · 2026-12-01 (Melting Away)
 
 ### Fixed: administrator rename failed and signing out followed

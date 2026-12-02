@@ -24,6 +24,12 @@ $cases = array(
     '2026-11-01' => '',
     '2026-12-01' => 'aids',      // 世界艾滋病日
     '2026-12-02' => '',
+    '2026-12-03' => 'disability',   // 国际残疾人日
+    '2026-12-04' => 'constitution', // 国家宪法日
+    '2026-12-05' => 'volunteer',    // 国际志愿人员日
+    '2026-12-06' => '',
+    '2026-12-07' => 'aviation',     // 国际民航日
+    '2026-12-08' => '',
     '2026-12-31' => '',
     /* 重阳节：农历九月初九，公历日期逐年变化 */
     '2024-10-11' => 'chongyang',
@@ -164,7 +170,7 @@ if ($todayOk) { $pass++; echo "  ok   today 每项含 key/name/desc\n"; }
 else { $fail++; echo "  FAIL today 项缺少字段\n"; }
 
 /* ============================================================
- * 「关于今天」文档：48 套 × 中英日 = 144 份，每份 5 节
+ * 「关于今天」文档：54 套 × 中英日 = 162 份，每份 5 节
  * ============================================================ */
 $docRoot = dirname(__DIR__) . '/assets/docs/festivals';
 $langs = array('zh', 'en', 'ja');
@@ -180,7 +186,7 @@ foreach (array_keys(festival_catalog()) as $k) {
         if (preg_match('/<script|\.css|class="/i', $t)) { $dirty[] = $lg . '/' . $k; }
     }
 }
-if (!$missing) { $pass++; echo "  ok   节日文档齐全：$count 份（49 套 × 3 语言）\n"; }
+if (!$missing) { $pass++; echo "  ok   节日文档齐全：$count 份（54 套 × 3 语言）\n"; }
 else { $fail++; echo "  FAIL 缺少节日文档 " . count($missing) . " 份：" . implode(',', array_slice($missing, 0, 5)) . "\n"; }
 if (!$badSec) { $pass++; echo "  ok   每份文档均为 5 节（简介/由来/习俗/故事/主题）\n"; }
 else { $fail++; echo "  FAIL 节数异常：" . implode(',', array_slice($badSec, 0, 5)) . "\n"; }

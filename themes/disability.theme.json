@@ -1,0 +1,120 @@
+{
+  "schema": "theme/1",
+  "id": "disability-v261202",
+  "name": {
+    "zh": "国际残疾人日",
+    "en": "Int'l Day of Disabilities",
+    "ja": "国際障害者デー"
+  },
+  "colour": {
+    "accent": "#009EDB",
+    "accent2": "#F5C518",
+    "ink": "#FFFFFF"
+  },
+  "colourDesc": {
+    "zh": "联合国蓝 · 暖黄点缀",
+    "en": "UN blue · warm yellow accent",
+    "ja": "国連ブルー · 暖かい黄色の差し色"
+  },
+  "radius": 8,
+  "background": [
+    {
+      "type": "css",
+      "css": "linear-gradient(160deg, #F6FBFE 0%, #E7F3FB 58%, #DCEDF8 100%)"
+    },
+    {
+      "type": "svg",
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120' fill='none' stroke='%23009EDB' stroke-width='7' stroke-linecap='round'%3E%3Ccircle cx='72' cy='86' r='26'/%3E%3Ccircle cx='42' cy='30' r='10'/%3E%3Cpath d='M42 42v30h26'/%3E%3C/svg%3E",
+      "position": "top 72px right 40px",
+      "size": "96px 96px",
+      "repeat": "no-repeat",
+      "opacity": 0.34
+    },
+    {
+      "type": "svg",
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400'%3E%3Cdefs%3E%3CradialGradient id='g'%3E%3Cstop offset='0' stop-color='%23F5C518' stop-opacity='.5'/%3E%3Cstop offset='1' stop-color='%23F5C518' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='200' cy='200' r='200' fill='url(%23g)'/%3E%3C/svg%3E",
+      "position": "bottom -190px left -150px",
+      "size": "540px 540px",
+      "repeat": "no-repeat",
+      "opacity": 0.4,
+      "animate": "float"
+    }
+  ],
+  "force": "auto",
+  "tokens": {
+    "light": {
+      "--bg-1": "#F6FCFE",
+      "--bg-2": "#E3F4FB",
+      "--surface": "rgba(255,255,255,.94)",
+      "--surface-solid": "#FFFFFF",
+      "--border": "rgba(0,158,219,.18)",
+      "--border-soft": "rgba(0,158,219,.09)",
+      "--text": "#1F2328",
+      "--text-2": "#4A5159",
+      "--text-3": "#6E767F",
+      "--accent": "#009EDB",
+      "--accent-2": "#F5C518",
+      "--accent-ink": "#FFFFFF",
+      "--msg-bg": "#E6F5FB",
+      "--msg-fg": "#1F2328",
+      "--msg-mine-bg": "#009EDB",
+      "--msg-mine-fg": "#FFFFFF",
+      "--tab-active-bg": "#009EDB",
+      "--tab-active-fg": "#FFFFFF",
+      "--toast-bg": "#1F2328",
+      "--toast-fg": "#F7F9FB",
+      "--toggle-on": "#009EDB",
+      "--slider-fill": "#F5C518",
+      "--shadow": "0 8px 22px rgba(0,158,219,.14)",
+      "--shadow-sm": "0 3px 9px rgba(0,158,219,.08)"
+    },
+    "dark": {
+      "--bg-1": "#092330",
+      "--bg-2": "#08374C",
+      "--surface": "rgba(24,30,38,.88)",
+      "--surface-solid": "#18202A",
+      "--border": "rgba(245,197,24,.26)",
+      "--border-soft": "rgba(245,197,24,.13)",
+      "--text": "#F2F6FA",
+      "--text-2": "#C6D2DE",
+      "--text-3": "#93A3B3",
+      "--accent": "#47B9E5",
+      "--accent-2": "#F5C518",
+      "--accent-ink": "#141A20",
+      "--msg-bg": "#212B36",
+      "--msg-fg": "#F2F6FA",
+      "--msg-mine-bg": "#008BC1",
+      "--msg-mine-fg": "#FFFFFF",
+      "--tab-active-bg": "#008BC1",
+      "--tab-active-fg": "#FFFFFF",
+      "--toast-bg": "#0A0E13",
+      "--toast-fg": "#F2F6FA",
+      "--toggle-on": "#47B9E5",
+      "--slider-fill": "#006F99",
+      "--shadow": "0 10px 26px rgba(0,0,0,.5)",
+      "--shadow-sm": "0 3px 10px rgba(0,0,0,.4)"
+    }
+  },
+  "meta": {
+    "author": "Kimi 游戏榜",
+    "version": "1.0.0",
+    "license": "AGPL-3.0",
+    "homepage": "https://kimi-game-rank.de5.net"
+  },
+  "icons": {
+    "nav.total": "M7.2 2.6h9.6v4.8a4.8 4.8 0 0 1-9.6 0zM7.2 3.9H4.3v2.2a3.4 3.4 0 0 0 3 3.4M16.8 3.9h2.9v2.2a3.4 3.4 0 0 1-3 3.4M11 12.2h2v2.9h-2zM7.7 15.5h8.6v3.1H7.7zM17.4 1.2a2 2 0 0 1 2 2M21.2 1.2a2 2 0 0 1-2 2",
+    "action.star": "M12 2.4l2.5 5.1 5.6.8-4.1 4 1 5.6-5-2.7-5 2.7 1-5.6-4.1-4 5.6-.8zM18.4 16.8a2 2 0 0 1 2 2M20.4 20.8a2 2 0 0 1-2-2",
+    "action.send": "M2.4 20.2L21.4 12 2.4 3.8v6.4l12.8 1.8-12.8 1.8zM14.8 17.2a2 2 0 0 1 2 2M18.8 19.2a2 2 0 0 1-2 2",
+    "action.report": "M12 2.2l8 2.7v6.4c0 4.4-3.2 7.7-8 9.5-4.8-1.8-8-5.1-8-9.5V4.9zM2.8 18.4a2 2 0 0 1 2 2M6.8 20.4a2 2 0 0 1-2 2",
+    "state.warn": "M12 2.4l10.1 18.8H1.9zM12 .6a1.9 1.9 0 0 1 1.9 1.9M12 4.4a1.9 1.9 0 0 1-1.9-1.9",
+    "state.success": "M3.6 12.4l4.9 5 11.9-11.7-2.6-2.6-9.3 9.3-2.3-2.4zM18.4 16.8a2 2 0 0 1 2 2M20.4 20.8a2 2 0 0 1-2-2",
+    "field.search": "M10.2 3.4a6.6 6.6 0 1 0 3.9 11.9l4.7 4.7 1.5-1.5-4.7-4.7A6.6 6.6 0 0 0 10.2 3.4zm0 2.1a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zM17.4 1a2.1 2.1 0 0 1 2.1 2.1M21.6 1a2.1 2.1 0 0 1-2.1 2.1",
+    "nav.help": "M9.4 8.6a2.7 2.7 0 1 1 4 2.6c-.9.5-1.3 1.1-1.3 2.1v1.1h-2.3v-1.4c0-1.7.8-2.5 1.9-3.1.7-.4 1-1 1-1.6a1.3 1.3 0 0 0-2.6 0zM10.15 17h2.4v2.4h-2.4zM18.4 14.6a2 2 0 0 1 2 2M20.4 18.6a2 2 0 0 1-2-2",
+    "doc.criteria": "M6.2 2.4h8L20 7.9v13.7H6.2zM18.4 18.2a2 2 0 0 1 2 2M18.4 22.2a2 2 0 0 1 2-2",
+    "user.verified": "M12 2.2a9.4 9.4 0 1 1-3.9 18l-3.4 2 1.2-3.5A9.4 9.4 0 0 1 12 2.2zM18.6 .9a2 2 0 0 1 2 2M20.6 4.9a2 2 0 0 1-2-2"
+  },
+  "deco": {
+    "html": "<i class=\"fd-ring\"></i><i class=\"fd-ring2\"></i>",
+    "css": ".fd-ring{position:fixed;top:6vh;right:4vw;width:64px;height:64px;border:8px solid rgba(0,158,219,.20);border-radius:50%;pointer-events:none;z-index:0}.fd-ring2{position:fixed;bottom:7vh;left:4vw;width:86px;height:86px;border:6px solid rgba(245,197,24,.26);border-radius:50%;pointer-events:none;z-index:0}@media(max-width:900px){.fd-ring{width:46px;height:46px;border-width:6px}.fd-ring2{width:60px;height:60px;border-width:5px}}@media(prefers-reduced-motion:reduce){.fd-ring,.fd-ring2{animation:none!important}}"
+  }
+}

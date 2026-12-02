@@ -330,6 +330,30 @@ function festival_catalog(): array
             'dark' => false,
             'day' => array(12, 1),
         ),
+        'disability' => array(
+            'name' => '国际残疾人日',
+            'desc' => '无障碍的圆环 · 12 月 3 日',
+            'dark' => false,
+            'day' => array(12, 3),
+        ),
+        'constitution' => array(
+            'name' => '国家宪法日',
+            'desc' => '宪法文本与国徽红 · 12 月 4 日',
+            'dark' => false,
+            'day' => array(12, 4),
+        ),
+        'volunteer' => array(
+            'name' => '国际志愿人员日',
+            'desc' => '两只手托起一颗心 · 12 月 5 日',
+            'dark' => false,
+            'day' => array(12, 5),
+        ),
+        'aviation' => array(
+            'name' => '国际民航日',
+            'desc' => '机翼划过天空 · 12 月 7 日',
+            'dark' => false,
+            'day' => array(12, 7),
+        ),
     );
 }
 /**
