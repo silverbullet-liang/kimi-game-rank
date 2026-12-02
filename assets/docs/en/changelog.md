@@ -7,6 +7,24 @@ This site keeps evolving. Every version is recorded here — **what was added, w
 
 ---
 
+## 26.12.02.2 · 2026-12-02 (Late, and the Snow Looks Likely)
+
+### New: five more themes for late December
+
+- **9 December, December 9th Movement**: faded red with paper yellow, a curled leaflet.
+- **10 December, Human Rights Day**: declaration blue with gold, the thin beam of a balance.
+- **13 December, National Memorial Day**: quiet grey with one dark red line, a single stem.
+- **20 December, Macao Handover Day**: flag green with lotus gold, two simplified petals.
+- **25 December, Christmas Day**: Christmas red with holly green, two rotated squares like unlit lights on a tree.
+
+The site now carries **59** festival themes. Each has an explanation in Chinese, English and Japanese (overview, origins, customs, story, theme), switches on for the day and returns to your chosen skin afterwards.
+
+### A note on the memorial theme
+
+It is deliberately the plainest of the set: no patterns, no animated decoration, only grey and a single dark red line. That day does not need decoration; it needs quiet.
+
+---
+
 ## 26.12.02 · 2026-12-02 (Ten Thousand Miles of Sky)
 
 ### New: four more themes for early December

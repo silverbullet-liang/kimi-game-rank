@@ -354,6 +354,36 @@ function festival_catalog(): array
             'dark' => false,
             'day' => array(12, 7),
         ),
+        'december9' => array(
+            'name' => '一二·九运动纪念日',
+            'desc' => '传单与横幅 · 12 月 9 日',
+            'dark' => false,
+            'day' => array(12, 9),
+        ),
+        'humanrights' => array(
+            'name' => '世界人权日',
+            'desc' => '一支火炬与天平 · 12 月 10 日',
+            'dark' => false,
+            'day' => array(12, 10),
+        ),
+        'memorial' => array(
+            'name' => '国家公祭日',
+            'desc' => '素白与一枝紫金草 · 12 月 13 日',
+            'dark' => false,
+            'day' => array(12, 13),
+        ),
+        'macau' => array(
+            'name' => '澳门回归纪念日',
+            'desc' => '一朵莲花开在绿底 · 12 月 20 日',
+            'dark' => false,
+            'day' => array(12, 20),
+        ),
+        'christmas' => array(
+            'name' => '圣诞节',
+            'desc' => '冬青与一团暖红 · 12 月 25 日',
+            'dark' => false,
+            'day' => array(12, 25),
+        ),
     );
 }
 /**

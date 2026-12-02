@@ -1,6 +1,6 @@
 {
-    "version": "26.12.02",
-    "at": "2026-12-02 10:35:55",
+    "version": "26.12.02.2",
+    "at": "2026-12-02 12:13:42",
     "algo": "sha256+md5",
     "files": {
         "index.php": {
@@ -29,9 +29,9 @@
             "size": 123010
         },
         "app/bootstrap.php": {
-            "sha256": "c46882a3010d9f73caca9fed933c7cf3082c2f5e124b0b9660ae2ae13fb48aa7",
-            "md5": "cd5a063296fbfa22eea722e31707bf3f",
-            "size": 14975
+            "sha256": "b6dc35f39cb29415d6ca4d875783607cd702e32c16c8232252b6e4b886aa2c17",
+            "md5": "e05b58eca2f1da0dd7e8d4223cefaa32",
+            "size": 14977
         },
         "app/helpers.php": {
             "sha256": "1367b2ba1142c4aa9c88816db887b1e7c714c95b5d0c1acbebebdd7ce59be6ba",
@@ -139,5 +139,5 @@
             "size": 12400
         }
     },
-    "sig": "f6f7b38349a18015a88d6f5ceeaa9a52e57d675c5da3b0f70fa3492ff1abcc09"
+    "sig": "77613499456e5cadbaaa63cd0e03bcb0a9f233592999854fb40fa7ee45d39216"
 }

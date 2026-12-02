@@ -30,6 +30,17 @@ $cases = array(
     '2026-12-06' => '',
     '2026-12-07' => 'aviation',     // 国际民航日
     '2026-12-08' => '',
+    '2026-12-09' => 'december9',    // 一二·九运动纪念日
+    '2026-12-10' => 'humanrights',  // 世界人权日
+    '2026-12-11' => '',
+    '2026-12-13' => 'memorial',     // 国家公祭日
+    '2026-12-14' => '',
+    '2026-12-19' => '',
+    '2026-12-20' => 'macau',        // 澳门回归纪念日
+    '2026-12-21' => '',
+    '2026-12-24' => '',
+    '2026-12-25' => 'christmas',    // 圣诞节
+    '2026-12-26' => '',
     '2026-12-31' => '',
     /* 重阳节：农历九月初九，公历日期逐年变化 */
     '2024-10-11' => 'chongyang',
@@ -170,7 +181,7 @@ if ($todayOk) { $pass++; echo "  ok   today 每项含 key/name/desc\n"; }
 else { $fail++; echo "  FAIL today 项缺少字段\n"; }
 
 /* ============================================================
- * 「关于今天」文档：54 套 × 中英日 = 162 份，每份 5 节
+ * 「关于今天」文档：59 套 × 中英日 = 177 份，每份 5 节
  * ============================================================ */
 $docRoot = dirname(__DIR__) . '/assets/docs/festivals';
 $langs = array('zh', 'en', 'ja');
@@ -186,7 +197,7 @@ foreach (array_keys(festival_catalog()) as $k) {
         if (preg_match('/<script|\.css|class="/i', $t)) { $dirty[] = $lg . '/' . $k; }
     }
 }
-if (!$missing) { $pass++; echo "  ok   节日文档齐全：$count 份（54 套 × 3 语言）\n"; }
+if (!$missing) { $pass++; echo "  ok   节日文档齐全：$count 份（59 套 × 3 语言）\n"; }
 else { $fail++; echo "  FAIL 缺少节日文档 " . count($missing) . " 份：" . implode(',', array_slice($missing, 0, 5)) . "\n"; }
 if (!$badSec) { $pass++; echo "  ok   每份文档均为 5 节（简介/由来/习俗/故事/主题）\n"; }
 else { $fail++; echo "  FAIL 节数异常：" . implode(',', array_slice($badSec, 0, 5)) . "\n"; }
