@@ -7,7 +7,7 @@
  */
 declare(strict_types=1);
 
-define('SCHEMA_VERSION', 58);
+define('SCHEMA_VERSION', 59);
 
 /**
  * 表的全部列名（按表名缓存）。
@@ -2908,6 +2908,29 @@ INCDOC36;
             app_log('schema migrated to v58（内测邀请码）');
         } catch (Throwable $e) {
             app_log('migrate v58 failed: ' . $e->getMessage());
+        }
+    }
+
+    /* ---------- v59：临时节日主题（仅管理员，单日生效，不占投稿额度） ---------- */
+    if ($cur < 59) {
+        try {
+            db_exec("CREATE TABLE IF NOT EXISTS `temp_festivals` (
+                `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+                `fkey` VARCHAR(24) NOT NULL COMMENT 'tmp_ 前缀 + 随机十六进制',
+                `name` VARCHAR(64) NOT NULL COMMENT '站长起的展示名',
+                `active_date` DATE NOT NULL COMMENT '生效日期（北京时间，单日）',
+                `body` MEDIUMTEXT NOT NULL COMMENT 'theme/1 JSON 原文',
+                `dark` TINYINT(1) NOT NULL DEFAULT 0,
+                `created_by` INT UNSIGNED NOT NULL DEFAULT 0,
+                `created_at` DATETIME NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_tf_key` (`fkey`),
+                KEY `idx_tf_date` (`active_date`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='临时节日主题'");
+            setting_set('schema_version', '59');
+            app_log('schema migrated to v59（临时节日主题）');
+        } catch (Throwable $e) {
+            app_log('migrate v59 failed: ' . $e->getMessage());
         }
     }
 

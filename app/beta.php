@@ -173,3 +173,25 @@ function beta_invite_consume(string $code, string $kind, int $uid): array
     app_log('beta invite used: ' . substr($code, 0, 2) . '… kind=' . $kind . ' uid=' . $uid . ' left=' . $left);
     return array('code' => $code, 'left' => $left, 'uses_total' => (int)$row['uses_total']);
 }
+
+/**
+ * 改名是否需要邀请码。
+ * 前后端共用这一份口径：弹不弹输入框、提交时扣不扣次数，都看它，
+ * 不再靠错误文案里有没有「邀请码」三个字来猜。
+ * 免码两种：管理员；当前用户名本身不合规（存量账号走引导时不能卡在码上）。
+ */
+function beta_rename_need(array $ident): array
+{
+    if ((string)($ident['role'] ?? '') === 'admin') {
+        return array('need' => false, 'why' => 'admin');
+    }
+    $uid = (int)($ident['uid'] ?? 0);
+    $u = $uid > 0 ? db_one('SELECT username FROM `users` WHERE id = ? LIMIT 1', array($uid)) : null;
+    if ($u === null) { fail(401, '账号不可用'); }
+    $old = (string)$u['username'];
+    $len = mb_strlen($old, 'UTF-8');
+    if (username_has_bad_chars($old) || $len < 2 || $len > 64) {
+        return array('need' => false, 'why' => 'badname');
+    }
+    return array('need' => true, 'why' => 'invite');
+}

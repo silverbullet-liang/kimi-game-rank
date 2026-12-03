@@ -414,7 +414,13 @@ function festival_keys_for_date(int $y, int $m, int $d): array
         if ($isWindow) { $ranged[] = $key; } else { $single[] = $key; }
     }
     /* 单日节日优先于跨日窗口：9/30 显示烈士纪念而不是国庆首日 */
-    return $single ? $single : $ranged;
+    $out = $single ? $single : $ranged;
+    /* 站长临时指定的主题覆盖当天静态节日；函数不存在时（离线自检）静默跳过 */
+    if (function_exists('tf_keys_on')) {
+        $temp = tf_keys_on($y, $m, $d);
+        if ($temp) { return array_merge($temp, $out); }
+    }
+    return $out;
 }
 
 /** 皮肤用：一天只取一个（目录顺序第一个） */
@@ -506,9 +512,20 @@ function festival_client(): array
     $y    = (int)gmdate('Y', $t); $m = (int)gmdate('n', $t); $d = (int)gmdate('j', $t);
     $keys = festival_keys_for_date($y, $m, $d);
     $cat  = festival_catalog();
+    $temp = function_exists('tf_rows_on') ? tf_rows_on(gmdate('Y-m-d', $t)) : array();
+    $tempByKey = array();
+    foreach ($temp as $tr) { $tempByKey[$tr['key']] = $tr; }
     $today = array();
     foreach ($keys as $k) {
-        if (!isset($cat[$k])) { continue; }
+        if (!isset($cat[$k])) {
+            /* 临时主题不在静态目录里，单独补角标数据 */
+            if (isset($tempByKey[$k])) {
+                $today[] = array('key' => $k, 'name' => $tempByKey[$k]['name'],
+                                 'nameEn' => $tempByKey[$k]['name'], 'nameJa' => $tempByKey[$k]['name'],
+                                 'desc' => '管理员设置的临时节日主题', 'dark' => $tempByKey[$k]['dark']);
+            }
+            continue;
+        }
         $nm = festival_names($cat[$k], $y);
         $today[] = array(
             'key'    => $k,

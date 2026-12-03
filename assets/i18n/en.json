@@ -1225,5 +1225,19 @@
   "澳门回归纪念日": "Macao Handover Day",
   "一朵莲花开在绿底 · 12 月 20 日": "A lotus on green · December 20",
   "圣诞节": "Christmas Day",
-  "冬青与一团暖红 · 12 月 25 日": "Holly and warm red · December 25"
+  "冬青与一团暖红 · 12 月 25 日": "Holly and warm red · December 25",
+  "确认改名": "Confirm rename",
+  "临时节日主题": "Temporary festival theme",
+  "管理员专用：上传主题 JSON 并指定一天。当天全站自动启用，次日自动撤下，不占投稿额度、无需审核。": "Admins only: upload a theme JSON and pick one day. It applies site-wide for that day and is removed the next; no submission quota and no review.",
+  "主题名称": "Theme name",
+  "添加临时主题": "Add temporary theme",
+  "今天生效": "Live today",
+  "还没有临时节日主题。": "No temporary festival themes yet.",
+  "名称、日期和主题内容都要填写": "Fill in the name, date and theme content.",
+  "已添加，": "Added for ",
+  " 当天自动生效": " — applies automatically that day",
+  "删除临时主题": "Delete temporary theme",
+  "删除后当天不再自动启用。确认删除？": "Once deleted it will no longer apply that day. Delete it?",
+  "添加失败": "Could not add",
+  "文件超过 1 MB": "The file is over 1 MB"
 }

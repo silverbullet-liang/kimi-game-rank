@@ -7,6 +7,22 @@ This site keeps evolving. Every version is recorded here — **what was added, w
 
 ---
 
+## 26.12.03 · 2026-12-03 (The Yang Returns)
+
+### Fixed: the invite-code box now opens when a regular user renames
+
+Renaming used to submit once first and decide whether to open the code box by looking for the word "invite code" in the error text. Any change to that text — or another check failing first — meant no box, only an error message.
+
+Now renaming asks first whether a code is needed for this account. If it is, the box opens immediately and one submission completes the change. Administrators and accounts whose existing name is already invalid remain exempt.
+
+### New: temporary festival themes (administrators only)
+
+The theme gallery has an admin-only upload area: pick a JSON file or paste one, give it a name, and choose a day (today by default).
+
+It applies across the site on that day and is removed the next. It uses no submission slot, skips review, and never appears in the submission list. Deputy administrators cannot use it. Schedule up to 60 days ahead; keep up to 60 entries.
+
+---
+
 ## 26.12.02.2 · 2026-12-02 (Late, and the Snow Looks Likely)
 
 ### New: five more themes for late December

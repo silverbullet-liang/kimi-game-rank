@@ -1932,7 +1932,7 @@ i.ic[class*='ti-'] { background-repeat: no-repeat; background-position: center; 
 .th-tag.wait { background: color-mix(in srgb, #f59e0b 18%, transparent); color: #b45309; }
 .th-reason { display: block; color: #dc2626; margin-top: 2px; }
 .th-del { flex: none; font-size: 12px; }
-.th-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.tf-form{display:grid;gap:8px}.tf-form .th-actions{margin-top:0}.th-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .th-search { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
 .th-search .ic-slot { color: var(--text-3); flex: none; }
 .th-search .input { flex: 1; }

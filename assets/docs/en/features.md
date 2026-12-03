@@ -112,7 +112,7 @@ How to use it:
    - **Check-in**: a daily check-in adds AI quota, and consecutive days give extra bonuses (the page shows the exact amounts);
    - **AI quota card**: available models, your calls today, site-wide remainder;
    - **Settings**: interface style (including festival themes), notification switches, visit-history switch, search AI summary switch;
-   - **Festival themes**: **49** separately designed themes, each with its own palette, icon accents and edge decoration. Each turns on automatically on the day and reverts afterwards (only Halloween forces a dark palette); switching the season's look off inside the window stops the automatic theme. Dates follow four calendar rules, all resolved server-side in Beijing time:
+   - **Festival themes**: **59** separately designed themes, each with its own palette, icon accents and edge decoration. Each turns on automatically on the day and reverts afterwards (only Halloween forces a dark palette); switching the season's look off inside the window stops the automatic theme. Dates follow four calendar rules, all resolved server-side in Beijing time:
      - **Fixed solar dates (41)**: New Year's Day (1/1), Chinese People's Police Day (1/10), Valentine's Day (2/14), April Fools' Day (4/1), Qingming (4/5), Earth Day (4/22), World Book Day (4/23), International Labour Day (5/1), Chinese Youth Day (5/4), World Smile Day (5/8), May 12 Commemoration (5/12), International Museum Day (5/18), International Children's Day (6/1), World Environment Day (6/5), International Olympic Day (6/23), International Day Against Drug Abuse (6/26), CPC Founding Day (7/1), July 7 Incident (7/7), PLA Day (8/1), Surrender of Japan (8/15), Chinese Doctors' Day (8/19), Victory over Japan Day (9/3), Chinese Teachers' Day (9/10), September 18 Incident (9/18), Martyrs' Day (9/30), 1911 Revolution (10/10), 1024 Programmer's Day (10/24), Korean War (10/25), Halloween (10/31), Journalists' Day (11/8), World AIDS Day (12/1), Int'l Day of Persons with Disabilities (12/3), National Constitution Day (12/4), Int'l Volunteer Day (12/5), Int'l Civil Aviation Day (12/7), December 9th Movement (12/9), Human Rights Day (12/10), National Memorial Day (12/13), Macao Handover Day (12/20), Christmas Day (12/25);
      - **Lunar dates (14)**: Laba Festival, Weiya, Northern and Southern Xiaonian, Chinese New Year's Eve, Spring Festival (nine days), Lantern Festival, Shangsi Festival, Dragon Boat Festival, Qixi Festival, Zhongyuan Festival, Mid-Autumn Festival, Double Ninth Festival, Winter Clothing Festival — dates in the 12th and 1st lunar months can fall in January or February, so the server matches both candidate lunar years;
      - **Weekday rules (3)**: Mother's Day (2nd Sunday of May), Father's Day (3rd Sunday of June), Thanksgiving (4th Thursday of November);
@@ -129,7 +129,7 @@ How to use it:
    - more than **24 hours after signing in there has been no activity at all**.
 8. **Privacy**: you can **turn visit history off at any time** in settings, and request deletion of what has already been recorded. See the [Privacy Policy](/docs/privacy).
 9. **Renaming (beta)**: the pencil icon next to your name opens it (2-64 characters, no line breaks or decorative special characters, must not duplicate an existing username or a reserved name, and must pass content review).
-   Renaming is currently a **beta feature** and needs a **12-character invite code**: it takes effect only if the code is valid, and each successful rename consumes one use. Codes are created by an administrator or sub-admin in the control panel and can be restricted to a single account.
+   Renaming is currently a **beta feature** and needs a **12-character invite code**: it takes effect only if the code is valid, and each successful rename consumes one use. Codes are created by an administrator or sub-admin in the control panel and can be restricted to a single account. Renaming first asks whether a code is needed; if it is, the code box opens immediately and one submission completes the change.
    Two cases need no code: an administrator renaming themselves, and older usernames that break the current rules (the sign-in prompt) — those must be fixed anyway and should not be blocked for lack of a code.
 
 ---
@@ -214,6 +214,13 @@ The login is used only to read this one work. It is not stored and not displayed
 - Two ways to submit: choose a `.json` file, or paste the JSON directly. Files must stay under 1 MB.
 - A theme id can appear only once; if it is taken, pick another id.
 - Submissions wait for review; until approved, only you can see them.
+
+**Temporary festival themes (administrators only)**
+
+- An admin-only upload area sits above the gallery: choose a `.json` file or paste JSON, give it a name, and pick a date (today by default).
+- On that day the theme applies site-wide; the next day everything returns to normal without any manual step.
+- These themes do not use a submission slot, skip review, and never appear in the submission list. Deputy administrators cannot use them.
+- You can schedule up to 60 days ahead and keep up to 60 of them.
 
 **Browsing and applying**
 

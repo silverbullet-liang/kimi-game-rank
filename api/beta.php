@@ -20,6 +20,12 @@ if ($action === 'kinds') {
     ok(array('kinds' => $out));
 }
 
+/* 改名前置询问：只回「要不要码」，不核销。前端据此先弹输入框，一次提交。 */
+if ($action === 'need') {
+    csrf_verify();
+    ok(beta_rename_need($ident));
+}
+
 csrf_verify();
 $kind = (string)param_str('kind', 'rename');
 $code = (string)param_str('code', '');

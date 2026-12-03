@@ -368,3 +368,18 @@ CREATE TABLE IF NOT EXISTS `beta_invites` (
   UNIQUE KEY `uk_beta_code` (`code`),
   KEY `idx_beta_uid` (`uid`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='内测邀请码';
+
+-- 临时节日主题：管理员专用，指定一天，自动生效与撤下，不占投稿额度
+CREATE TABLE IF NOT EXISTS `temp_festivals` (
+  `id`          INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `fkey`        VARCHAR(24)  NOT NULL COMMENT 'tmp_ 前缀 + 随机十六进制',
+  `name`        VARCHAR(64)  NOT NULL COMMENT '站长起的展示名',
+  `active_date` DATE         NOT NULL COMMENT '生效日期（北京时间，单日）',
+  `body`        MEDIUMTEXT   NOT NULL COMMENT 'theme/1 JSON 原文',
+  `dark`        TINYINT(1)   NOT NULL DEFAULT 0,
+  `created_by`  INT UNSIGNED NOT NULL DEFAULT 0,
+  `created_at`  DATETIME     NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_tf_key` (`fkey`),
+  KEY `idx_tf_date` (`active_date`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='临时节日主题';

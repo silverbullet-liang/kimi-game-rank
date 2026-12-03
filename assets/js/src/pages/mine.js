@@ -213,8 +213,8 @@ export async function renderMine(container) {
     const scanBtn = container.querySelector('#scanBtn');
     if (scanBtn) { scanBtn.addEventListener('click', () => scanQrLogin()); }
 
-    /* 改名（内测）：先改名，遇到邀请码门槛再补输入。
-       这样「用户名不合规的历史账号」走引导时不会先被邀请码拦住（后端对这类账号免码）。 */
+    /* 改名（内测）：先问要不要码，再一次性提交。
+       免码口径由后端 beta_rename_need 统一给出，前端不猜。 */
     const renBtn = container.querySelector('#renameBtn');
     if (renBtn) {
       renBtn.addEventListener('click', async () => {
@@ -225,19 +225,40 @@ export async function renderMine(container) {
         const name = String(v).trim();
         if (!name) { toast(t('用户名不能为空'), 'err'); return; }
         if (name === d.username) { toast(t('名字没有变化')); return; }
-        let r = null;
-        try {
-          r = await api('auth', 'rename', { username: name });
-        } catch (e) {
-          const msg = String((e && e.message) || '');
-          /* 内测门槛：后端要求邀请码时会明确提示；此时再要一次码重试 */
-          if (msg.indexOf('邀请码') < 0) { toast(msg || t('改名失败'), 'err'); return; }
+
+        /* 邀请码输入框只在这里弹：先问后端要不要码，要码就先填再提交。
+           旧版靠第一次提交的报错文案猜，文案一变就不弹了。 */
+        async function askCode() {
           const code = await prompt_(t('内测功能'),
             t('改名还在内测，需要 12 位邀请码。可用次数会在这条码上扣一次。'),
-            t('确认改装'), '');
-          if (code === null) { return; }
+            t('确认改名'), '');
+          if (code === null) { return null; }
           const c = String(code).trim();
-          if (!c) { toast(t('请填写邀请码'), 'err'); return; }
+          if (!c) { toast(t('请填写邀请码'), 'err'); return null; }
+          return c;
+        }
+
+        let code = '';
+        try {
+          const gate = await api('beta', 'need', { kind: 'rename' });
+          if (gate && gate.need) {
+            const c = await askCode();
+            if (c === null) { return; }
+            code = c;
+          }
+        } catch (e) { toast(String((e && e.message) || t('改名失败')), 'err'); return; }
+
+        let r = null;
+        try {
+          r = await api('auth', 'rename', { username: name, code: code });
+        } catch (e) {
+          const msg = String((e && e.message) || '');
+          /* 竞态兜底：改名期间规则变了、第一次没问到码，再补一次 */
+          if (Number(e && e.code) !== 428 && msg.indexOf('邀请码') < 0) {
+            toast(msg || t('改名失败'), 'err'); return;
+          }
+          const c = await askCode();
+          if (c === null) { return; }
           try {
             r = await api('auth', 'rename', { username: name, code: c });
           } catch (e2) { toast((e2 && e2.message) || t('改名失败'), 'err'); return; }

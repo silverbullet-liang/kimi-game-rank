@@ -60,7 +60,26 @@ export async function renderTheme(container) {
         <button class="btn btn-sm" id="thSend" style="margin-top:8px">${IC('action.send', 'ico-sm')}<span>${t('提交审核')}</span></button>
       </div>
       <div class="tiny muted" style="margin-top:8px">${t('文件最大 1 MB，需符合主题 JSON 规范；同名的 id 只能出现一次。')}</div>
-    </div>` : `
+    </div>
+
+    ${state.role === 'admin' ? `
+    <div class="card" id="tfCard">
+      <div class="card-title">${IC('theme.palette')}${t('临时节日主题')}</div>
+      <div class="tiny muted">${t('管理员专用：上传主题 JSON 并指定一天。当天全站自动启用，次日自动撤下，不占投稿额度、无需审核。')}</div>
+      <div class="tf-form">
+        <input class="input" id="tfName" type="text" placeholder="${t('主题名称')}" maxlength="32" autocomplete="off">
+        <input class="input" id="tfDate" type="text" placeholder="YYYY-MM-DD" autocomplete="off">
+        <div class="th-actions">
+          <button class="btn btn-sm" id="tfPick">${IC('field.upload', 'ico-sm')}<span>${t('选择 JSON 文件')}</span></button>
+          <button class="btn-ghost btn-sm" id="tfPasteToggle">${IC('action.edit', 'ico-sm')}<span>${t('粘贴 JSON')}</span></button>
+        </div>
+        <input type="file" id="tfFile" accept=".json,application/json" hidden>
+      </div>
+      <div id="tfPasteWrap" hidden><textarea class="input" id="tfText" rows="6" placeholder='{"schema": "theme/1", "id": "my-fest", "name": "我的节日"}'></textarea></div>
+      <button class="btn btn-sm" id="tfSend" style="margin-top:8px">${IC('action.send', 'ico-sm')}<span>${t('添加临时主题')}</span></button>
+      <div id="tfList" class="th-mine"></div>
+    </div>` : ''}
+    ` : `
     <div class="card">
       <p class="muted tiny">${t('登录后可以提交自己的主题。游客也能浏览目录并直接应用别人的主题。')}</p>
       <button class="btn btn-sm" id="thLogin">${IC('user.login', 'ico-sm')}<span>${t('去登录')}</span></button>
@@ -179,6 +198,84 @@ export async function renderTheme(container) {
   load(true);
 
   if (!logged) { return; }
+
+  /* ---------- 管理员：临时节日主题 ---------- */
+
+  if (state.role === 'admin') {
+    const tfName = container.querySelector('#tfName');
+    const tfDate = container.querySelector('#tfDate');
+    const tfText = container.querySelector('#tfText');
+    const tfWrap = container.querySelector('#tfPasteWrap');
+    const tfListBox = container.querySelector('#tfList');
+    const tfSend = container.querySelector('#tfSend');
+    if (tfDate) { tfDate.value = new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10); }
+
+    function tfRow(it) {
+      return '<div class="th-mrow">'
+        + '<span class="th-body"><b>' + esc(it.name) + (it.today ? ' <span class="th-tag ok">' + esc(t('今天生效')) + '</span>' : '') + '</b>'
+        + '<span class="tiny muted">' + esc(it.date) + ' · ' + esc(it.key) + '</span></span>'
+        + '<button class="link th-del" data-tfdel="' + it.id + '">' + IC('action.delete', 'ico-xs') + '<span>' + t('删除') + '</span></button>'
+        + '</div>';
+    }
+
+    async function loadTemp() {
+      try {
+        const r = await api('admin', 'temp_list');
+        const items = r.items || [];
+        tfListBox.innerHTML = items.length ? items.map(tfRow).join('')
+          : '<div class="tiny muted th-none">' + t('还没有临时节日主题。') + '</div>';
+      } catch (e) {
+        tfListBox.innerHTML = '<div class="tiny muted th-none">' + esc(e.message || t('读取失败')) + '</div>';
+      }
+    }
+
+    const tfPick = container.querySelector('#tfPick');
+    if (tfPick) {
+      tfPick.addEventListener('click', () => container.querySelector('#tfFile').click());
+      container.querySelector('#tfFile').addEventListener('change', (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) { return; }
+        if (f.size > 1048576) { toast(t('文件超过 1 MB'), 'err'); return; }
+        const rd = new FileReader();
+        rd.onload = () => {
+          tfText.value = String(rd.result || '');
+          tfWrap.hidden = false;
+          if (!tfName.value) {
+            try { const j = JSON.parse(tfText.value); const n = j && j.name; tfName.value = typeof n === 'string' ? n : ((n && n.zh) || ''); } catch (err) {}
+          }
+        };
+        rd.readAsText(f);
+      });
+    }
+    const tfToggle = container.querySelector('#tfPasteToggle');
+    if (tfToggle) { tfToggle.addEventListener('click', () => { tfWrap.hidden = !tfWrap.hidden; }); }
+
+    tfSend.addEventListener('click', async () => {
+      const name = tfName.value.trim();
+      const date = tfDate.value.trim();
+      const raw = tfText.value.trim();
+      if (!name || !date || !raw) { toast(t('名称、日期和主题内容都要填写'), 'err'); return; }
+      btnLoading(tfSend, true);
+      try {
+        const r = await api('admin', 'temp_add', { name: name, date: date, json: raw });
+        toast(t('已添加，') + r.date + t(' 当天自动生效'));
+        tfText.value = ''; tfWrap.hidden = true;
+        loadTemp();
+      } catch (e) { toast(e.message || t('添加失败'), 'err'); }
+      finally { btnLoading(tfSend, false); }
+    });
+
+    tfListBox.addEventListener('click', async (e) => {
+      const b = e.target.closest ? e.target.closest('[data-tfdel]') : null;
+      if (!b) { return; }
+      const yes = await dialog(t('删除临时主题'), t('删除后当天不再自动启用。确认删除？'), t('删除'), { danger: 1 });
+      if (!yes) { return; }
+      try { await api('admin', 'temp_del', { id: Number(b.dataset.tfdel) }); toast(t('已删除')); loadTemp(); }
+      catch (err) { toast(err.message || t('删除失败'), 'err'); }
+    });
+
+    loadTemp();
+  }
 
   /* ---------- 我的投稿与额度 ---------- */
 

@@ -6,7 +6,7 @@
 declare(strict_types=1);
 
 define('APP_ROOT', dirname(__DIR__));
-define('APP_VERSION', '26.12.02.2');
+define('APP_VERSION', '26.12.03');
 
 if (!file_exists(APP_ROOT . '/config/config.php')) {
     http_response_code(500);
@@ -81,6 +81,7 @@ require_once APP_ROOT . '/app/theme.php';   /* 内置主题 JSON 的服务端首
 require_once APP_ROOT . '/app/theme_json.php';
 require_once APP_ROOT . '/app/theme_submit.php';
 require_once APP_ROOT . '/app/beta.php';   /* 内测邀请码 */
+require_once APP_ROOT . '/app/temp_festival.php';   /* 临时节日主题：仅管理员，单日生效 */
 require_once APP_ROOT . '/app/theme_honour.php';
 require_once APP_ROOT . '/app/crypto.php';
 require_once APP_ROOT . '/app/scoring.php';

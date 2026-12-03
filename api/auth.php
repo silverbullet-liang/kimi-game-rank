@@ -144,11 +144,11 @@ switch ($action) {
         if (!$chk['changed']) {
             ok(array('username' => $chk['clean'], 'old' => $chk['old']), '名字没有变化');
         }
-        $old = (string)$chk['old'];
-        $oldLen = mb_strlen($old, 'UTF-8');
-        $oldBad = username_has_bad_chars($old) || $oldLen < 2 || $oldLen > 64;
-        if ((string)$id['role'] !== 'admin' && !$oldBad) {
-            $used = beta_invite_consume((string)param_str('code', ''), 'rename', $uid);
+        $need = beta_rename_need($id);
+        if ($need['need']) {
+            $code = (string)param_str('code', '');
+            if ($code === '') { fail(428, '请先填写邀请码'); }
+            $used = beta_invite_consume($code, 'rename', $uid);
             app_log('rename via invite: uid=' . $uid . ' left=' . $used['left']);
         }
         $r = user_rename_apply($uid, $chk);

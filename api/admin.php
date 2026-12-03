@@ -993,6 +993,32 @@ switch ($action) {
         break;
     }
 
+    /* ---------- 临时节日主题：仅总管理员，单日生效 ---------- */
+    case 'temp_list': {
+        require_admin();
+        require_panel();
+        ok(array('items' => tf_list(), 'today' => tf_today(), 'max' => TF_MAX_ROWS));
+        break;
+    }
+
+    case 'temp_add': {
+        $ident = require_admin();
+        require_panel();
+        csrf_verify();
+        $date = (string)param_str('date', tf_today());
+        $r = tf_add($ident, (string)param_str('name', ''), $date, (string)param_str('json', ''));
+        ok($r, '已添加，' . $date . ' 当天自动生效');
+        break;
+    }
+
+    case 'temp_del': {
+        require_admin();
+        require_panel();
+        csrf_verify();
+        ok(tf_del(param_int('id', 0)), '已删除该临时主题');
+        break;
+    }
+
     /* ---------- 内测邀请码：管理员与副管理员都可管理 ---------- */
 
     case 'beta_list': {

@@ -50,8 +50,8 @@ if m_case:
     body = m_case.group(1)
     ck('rename 先校验后核销', body.index('user_rename_check') < body.index('beta_invite_consume'))
     ck('rename 核销后才落库', body.index('beta_invite_consume') < body.index('user_rename_apply'))
-    ck('rename 对存量不合规用户名免码', 'oldBad' in body and 'username_has_bad_chars' in body)
-    ck('rename 管理员免码', "!== 'admin'" in body)
+    ck('rename 对存量不合规用户名免码', 'beta_rename_need' in body and 'badname' in read('app/beta.php'))
+    ck('rename 管理员免码', "fail(428, '请先填写邀请码')" in body and 'admin' in read('app/beta.php'))
 ck('rename 的 uid 取自真实用户行（管理员令牌里是 0）', 'current_user_row()' in body)
 ck('rename 固化 admin_user_id', "setting_set('admin_user_id'" in body)
 
@@ -73,7 +73,7 @@ for act in ('beta_list', 'beta_create', 'beta_del'):
 ck('副管理员可用邀请码动作', "'beta_list', 'beta_create', 'beta_del'" in adm)
 
 mig = read('app/migrate.php')
-ck('SCHEMA_VERSION = 58', "define('SCHEMA_VERSION', 58)" in mig)
+ck('SCHEMA_VERSION = 59', "define('SCHEMA_VERSION', 59)" in mig)
 ck('v58 建 beta_invites', "CREATE TABLE IF NOT EXISTS `beta_invites`" in mig)
 
 ck('schema.sql 含 beta_invites', 'CREATE TABLE IF NOT EXISTS `beta_invites`' in read('sql/schema.sql'))

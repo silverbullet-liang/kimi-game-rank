@@ -30,6 +30,9 @@ function theme_load($key)
     if (!theme_key_ok($key) || $key === 'default' || in_array($key, theme_style_keys(), true)) {
         return null;   /* default 就是 app.css 默认样式，无需注入 */
     }
+    if (strpos($key, 'tmp_') === 0) {
+        return function_exists('tf_load') ? tf_load($key) : null;
+    }
     $path = THEME_DIR . '/' . $key . '.theme.json';
     if (!is_file($path)) {
         return null;
