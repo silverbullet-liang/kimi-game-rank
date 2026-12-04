@@ -87,6 +87,13 @@
     return str(v, 40);
   })();
 
+  /* 会话追踪要认出「谁」，但 sendBeacon 不能设自定义头、XHR 先前也没带令牌，
+     服务端 current_identity() 恒为 null —— 所以会话列表里全是游客。
+     这里每次上报都现读一次令牌（登录后页面可能没刷新）。 */
+  function tokenNow() {
+    try { return str(localStorage.getItem('kimgr_token') || '', 512); } catch (e) { return ''; }
+  }
+
   /* ---------- 队列 + 去重 ---------- */
   var queue = [], seen = {};
   function push(kind, ev) {
@@ -112,7 +119,7 @@
     if (!queue.length || sending) { return; }
     sending = true;
     var batch = queue.splice(0, queue.length); seen = {};
-    var payload = { sid: SID, page: ENV.page, version: ENV.ver, browser: ENV.browser, os: ENV.os, screen: ENV.screen, net: ENV.net, uid: ENV.uid, events: batch };
+    var payload = { sid: SID, page: ENV.page, version: ENV.ver, browser: ENV.browser, os: ENV.os, screen: ENV.screen, net: ENV.net, uid: ENV.uid, tk: tokenNow(), events: batch };
     var url = END + '?action=collect';
     var json;
     try { json = JSON.stringify(payload); } catch (e) { sending = false; return; }
@@ -129,7 +136,11 @@
               : (window.ActiveXObject ? new ActiveXObject('Microsoft.XMLHTTP') : null);
       if (xhr) {
         xhr.open('POST', url, true);
-        if (xhr.setRequestHeader) { xhr.setRequestHeader('Content-Type', 'application/json'); }
+        if (xhr.setRequestHeader) {
+          xhr.setRequestHeader('Content-Type', 'application/json');
+          var _tk = tokenNow();
+          if (_tk) { xhr.setRequestHeader('Authorization', 'Bearer ' + _tk); }
+        }
         xhr.onreadystatechange = function () { if (xhr.readyState === 4) { sending = false; } };
         xhr.send(json);
         return;

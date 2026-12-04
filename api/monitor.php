@@ -40,11 +40,27 @@ if ($action === 'collect') {
         $net     = mb_substr(mon_clean((string)($p['net'] ?? '')), 0, 16, 'UTF-8');
         /* 账户一律由服务端从令牌推导：前端上报的 uid 不可信（token 过期、
            多标签串号时前端报不准），而且服务端本来就知道真实身份。 */
+        /* 上报走 sendBeacon / XHR，都不带站点常规请求头，current_identity()
+           通常拿不到身份；SDK 随报文附上同一枚登录令牌（tk），这里解出来。
+           前端自报的 uid 一律不采信——只认服务端解出的令牌。 */
+        $ident = function_exists('current_identity') ? current_identity() : null;
+        if (!is_array($ident)) {
+            $tk = (string)($p['tk'] ?? '');
+            if ($tk !== '' && function_exists('token_decode')) {
+                try {
+                    $dec = token_decode($tk);
+                    if (is_array($dec) && isset($dec['role'], $dec['iat'], $dec['ttl'])
+                        && (int)$dec['iat'] + (int)$dec['ttl'] >= time()) {
+                        $ident = $dec;
+                    }
+                } catch (Throwable $e) { $ident = null; }
+            }
+        }
+        /* 管理员令牌里的 uid 恒为 0（身份走 role），actor_uid() 换成真实用户行 */
         $uid = 0;
-        try {
-            $ident = function_exists('current_identity') ? current_identity() : null;
-            if (is_array($ident)) { $uid = max(0, (int)($ident['uid'] ?? 0)); }
-        } catch (Throwable $e) { $uid = 0; }
+        if (is_array($ident)) {
+            $uid = function_exists('actor_uid') ? max(0, actor_uid($ident)) : max(0, (int)($ident['uid'] ?? 0));
+        }
         $ipHash  = ip_hash(client_ip());
         $now     = now_utc();
         $allowed = array('js' => 1, 'api' => 1, 'resource' => 1, 'perf' => 1, 'pv' => 1, 'custom' => 1, 'error' => 1);

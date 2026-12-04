@@ -774,7 +774,8 @@ function mountBlockList(box, isGuest) {
 function skinKeys() {
   const now = festivalNow();
   const keys = Object.keys(SKINS).filter(k => FESTIVAL_KEYS.indexOf(k) < 0);
-  return (now ? [now] : []).concat(keys).concat(['__tj']);
+  /* 服务端下发尚未同步时 now 可能不在 SKINS 里：不认识就不加，避免取 desc 抛错 */
+  return (now && SKINS[now] ? [now] : []).concat(keys).concat(['__tj']);
 }
 
 function mountAppearance(box) {
@@ -808,7 +809,7 @@ function mountAppearance(box) {
           return `<button class="skin-card ${skin === k ? 'on' : ''}" data-s="${k}">
           <span class="skin-prev p-${k}" aria-hidden="true"></span>
           <b>${esc(festName(SKINS[k]))}</b>
-          <span class="tiny">${esc(t(SKINS[k].desc))}</span>
+          <span class="tiny">${esc(t(SKINS[k] && SKINS[k].desc ? SKINS[k].desc : ''))}</span>
         </button>`;
         }).join('')}
       </div>

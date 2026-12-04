@@ -1239,5 +1239,6 @@
   "删除临时主题": "Delete temporary theme",
   "删除后当天不再自动启用。确认删除？": "Once deleted it will no longer apply that day. Delete it?",
   "添加失败": "Could not add",
-  "文件超过 1 MB": "The file is over 1 MB"
+  "文件超过 1 MB": "The file is over 1 MB",
+  "管理员设置的临时节日主题": "Temporary festival theme set by the administrator"
 }

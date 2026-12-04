@@ -58,6 +58,8 @@ html[data-accent="ios-colorful"] {
 html[data-accent="blue-purple"] {
   --toggle-on: #7C3AED;
   --slider-fill: #7C3AED;
+  --card: rgba(255, 255, 255, .6);
+  --line: rgba(0, 0, 0, .08);
   --cc-a: #7C3AED; --cc-b: #A855F7; --cc-c: #6366F1; --cc-d: #8B5CF6;
 }
 
@@ -74,6 +76,8 @@ html[data-theme="dark"] {
   --text-3: #7c8194;
   --shadow: 0 10px 30px rgba(0, 0, 0, .45);
   --shadow-sm: 0 4px 14px rgba(0, 0, 0, .35);
+  --card: rgba(38, 38, 48, .62);
+  --line: rgba(255, 255, 255, .12);
 }
 /* 节日皮肤只定义了一套浅色变量：深色模式下统一压暗表面与文字，
    否则会出现「深色界面里一张白卡片」。皮肤若自带暗色变体可再覆盖回去。 */

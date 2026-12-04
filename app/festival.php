@@ -538,6 +538,17 @@ function festival_client(): array
     }
     /* 皮肤列表同样补上三种名称（外观设置里显示的是这一份） */
     $list = array();
+    /* 临时主题只在生效当天出现在外观设置里；缺了它，前端 SKINS[now] 就是 undefined，
+       「我的 → 外观设置」读 .desc 会直接抛错。 */
+    foreach ($temp as $tr) {
+        $list[$tr['key']] = array(
+            'name'   => $tr['name'],
+            'nameEn' => $tr['name'],
+            'nameJa' => $tr['name'],
+            'desc'   => '管理员设置的临时节日主题',
+            'dark'   => $tr['dark'],
+        );
+    }
     foreach ($cat as $k => $f) {
         $nm = festival_names($f, $y);
         $f['name']   = $nm['name'];

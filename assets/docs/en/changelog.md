@@ -7,6 +7,26 @@ This site keeps evolving. Every version is recorded here — **what was added, w
 
 ---
 
+## 26.12.04 · 2026-12-04 (Many a Frost and Winter)
+
+### Fixed: every session showed as a guest
+
+Session tracking covers all sessions, not only the ones with errors. The reporting channels (sendBeacon and XHR) carried no sign-in credential, so the server could not tell who was behind a session and recorded every one as a guest — administrators included.
+
+Reports now carry the same sign-in token, which the server decodes to show the real account; the placeholder id in administrator tokens is resolved to the actual user row. Names supplied by the page itself are never trusted.
+
+This applies to new reports; sessions already recorded remain guests.
+
+### Fixed: temporary themes caused an error on the Mine page
+
+When a temporary theme was live, Appearance tried to read the description of a skin that did not exist and the Mine page threw an error. Temporary themes now ship their description with the day's festival data, and the UI has a fallback as well.
+
+### Fixed: force-dark JSON themes still left some cards light
+
+With a theme set to force dark, some cards and components used variables that did not follow the colour mode and stayed white; the first paint also rendered light before switching. Those components now follow theme variables, and the first paint uses the theme's chosen mode straight away.
+
+---
+
 ## 26.12.03 · 2026-12-03 (The Yang Returns)
 
 ### Fixed: the invite-code box now opens when a regular user renames

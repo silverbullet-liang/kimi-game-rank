@@ -65,6 +65,7 @@ function theme_token_keys()
         '--bg-1', '--bg-2', '--surface', '--surface-solid', '--border', '--border-soft',
         '--text', '--text-2', '--text-3', '--accent', '--accent-2', '--accent-ink',
         '--shadow', '--shadow-sm', '--radius-lg', '--radius-md', '--radius-sm',
+        '--card', '--line',
         '--msg-bg', '--msg-fg', '--msg-mine-bg', '--msg-mine-fg',
         '--tab-active-bg', '--tab-active-fg', '--toast-bg', '--toast-fg',
         '--toggle-on', '--slider-fill',

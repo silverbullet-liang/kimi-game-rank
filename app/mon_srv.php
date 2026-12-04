@@ -123,16 +123,27 @@ function mon_srv_note_err(string $msg)
 }
 
 /** 请求结束落库 + 阈值告警（shutdown 时执行） */
-/** 当前请求的登录用户（服务端从令牌推导，不采信前端上报） */
-function mon_srv_uid()
+/**
+ * 当前请求的真实账号 id（服务端从令牌推导，不采信前端上报）。
+ * 管理员令牌里的 uid 恒为 0（身份走 role），直接读它会把站长的全部请求
+ * 记成「游客」；这里统一走 actor_uid()——管理员换成 admin_uid()，其余用令牌 uid。
+ */
+function mon_uid_current(): int
 {
     try {
         if (!function_exists('current_identity')) { return 0; }
         $ident = current_identity();
-        return is_array($ident) ? max(0, (int)($ident['uid'] ?? 0)) : 0;
+        if (!is_array($ident)) { return 0; }
+        if (function_exists('actor_uid')) { return max(0, actor_uid($ident)); }
+        return max(0, (int)($ident['uid'] ?? 0));
     } catch (Throwable $e) {
         return 0;
     }
+}
+
+function mon_srv_uid()
+{
+    return mon_uid_current();
 }
 
 function mon_srv_flush()
