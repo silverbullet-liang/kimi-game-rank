@@ -7,7 +7,7 @@ This site keeps evolving. Every version is recorded here — **what was added, w
 
 ---
 
-## 26.12.05 · 2026-12-04 (Iron Walls and Boiling Moats)
+## 26.12.04.2 · 2026-12-04 (Iron Walls and Boiling Moats)
 
 ### New: origin and replay protection for writes
 
