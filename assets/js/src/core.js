@@ -392,6 +392,11 @@ async function apiOnce(file, action, data = null, opts = {}) {
   const init = { method, headers, credentials: 'same-origin' };
   if (method === 'POST') {
     headers['Content-Type'] = 'application/json';
+    /* 幂等键：服务端对同一 id 只认一次，挡住双击与旧报文重放。
+       每次请求都新生成——正常重试不受影响，只有真正的重复提交才会被拒。 */
+    headers['X-Req-Id'] = (window.crypto && typeof crypto.randomUUID === 'function')
+      ? crypto.randomUUID().replace(/-/g, '')
+      : (Date.now().toString(36) + Math.random().toString(36).slice(2, 12));
     init.body = JSON.stringify(data || {});
   } else if (data) {
     Object.keys(data).forEach(k => url.searchParams.set(k, data[k]));

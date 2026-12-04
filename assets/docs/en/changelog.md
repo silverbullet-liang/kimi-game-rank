@@ -7,6 +7,24 @@ This site keeps evolving. Every version is recorded here — **what was added, w
 
 ---
 
+## 26.12.05 · 2026-12-04 (Iron Walls and Boiling Moats)
+
+### New: origin and replay protection for writes
+
+- Write requests forged from another site are rejected; normal use inside this site is unaffected. When origin information is missing (for example an in-app browser), the request is allowed so nothing breaks.
+- The same submission counts once within a few minutes: on a slow network, repeated taps receive "already submitted" instead of running twice — no double quota use and no duplicate posts.
+- New security response headers stop these pages from being embedded elsewhere, block base-tag hijacking, and disallow plugin objects.
+
+### New: injected-script detection
+
+On startup the page checks for foreign scripts. If any are found it records and warns, without blocking the page — a false positive would cost more than it gains.
+
+### Note
+
+None of this changes normal use. If a legitimate write is ever blocked, the site owner can turn the checks off temporarily.
+
+---
+
 ## 26.12.04 · 2026-12-04 (Many a Frost and Winter)
 
 ### Fixed: every session showed as a guest

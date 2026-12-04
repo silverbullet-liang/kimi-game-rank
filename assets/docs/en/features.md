@@ -293,6 +293,15 @@ When the site receives an extreme burst of traffic it switches to **static mode*
 
 ---
 
+## 16. Security
+
+1. **Other sites cannot act on your behalf.** Writes forged from another origin are rejected; normal use inside this site is unaffected. When origin information is missing (for example an in-app browser) the request is allowed, so nothing breaks.
+2. **A double click counts once.** If you tap submit several times on a slow network, the server runs it once and the rest receive "already submitted" — no duplicate quota use, no duplicate posts.
+3. **These pages cannot be embedded elsewhere**, so nobody can wrap the interface in a fake page to harvest clicks.
+4. **Extensions can change the page, not the verdict.** A browser extension or userscript can alter what you see, but authorship, permissions, quotas and scores are all re-checked on the server, which never trusts values reported by the page. On startup the page also looks for foreign scripts; if it finds any it records and warns, without blocking the site.
+
+---
+
 **Related documents**: [AI Guide](/docs/ai) · [Community Guidelines](/docs/community) · [Scoring Standard](/docs/scoring) · [Admission Rules](/docs/admission) · [Terms of Service](/docs/terms) · [Privacy Policy](/docs/privacy) · [Data Transfer Notice](/docs/transfer) · [Changelog](/docs/changelog)
 
-> Last updated: 2026-11-14
+> Last updated: 2026-12-04

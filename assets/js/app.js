@@ -587,6 +587,11 @@ async function apiOnce(file, action, data = null, opts = {}) {
   const init = { method, headers, credentials: 'same-origin' };
   if (method === 'POST') {
     headers['Content-Type'] = 'application/json';
+    /* 幂等键：服务端对同一 id 只认一次，挡住双击与旧报文重放。
+       每次请求都新生成——正常重试不受影响，只有真正的重复提交才会被拒。 */
+    headers['X-Req-Id'] = (window.crypto && typeof crypto.randomUUID === 'function')
+      ? crypto.randomUUID().replace(/-/g, '')
+      : (Date.now().toString(36) + Math.random().toString(36).slice(2, 12));
     init.body = JSON.stringify(data || {});
   } else if (data) {
     Object.keys(data).forEach(k => url.searchParams.set(k, data[k]));
@@ -14061,6 +14066,32 @@ async function refreshDiscState(force) {
 /* ============================================================
  * 启动
  * ============================================================ */
+/**
+ * 扩展注入检测：浏览器扩展/油猴脚本可能往页面里塞外部脚本。
+ * 只做「发现并上报」，不阻断——误判的代价（白屏）远高于收益。
+ * 允许列表只含站点自身与已知 CDN/验证通道；命中的域名进监测的自定义事件。
+ */
+function scanInjectedScripts() {
+  try {
+    const allow = ['gcore.jsdelivr.net', 'cdn.jsdelivr.net', 'captcha.gurl.eu.org', 'cap-pow.wuw.li'];
+    const seen = {};
+    const list = document.querySelectorAll('script[src]');
+    for (let i = 0; i < list.length; i++) {
+      const u = String(list[i].src || '');
+      if (!u) { continue; }
+      if (/^(chrome|moz|safari)-extension:\/\//i.test(u)) { seen['extension'] = 1; continue; }
+      let h = '';
+      try { h = new URL(u, location.href).hostname; } catch (e) { h = ''; }
+      if (!h || h === location.hostname || allow.indexOf(h) >= 0) { continue; }
+      seen[h] = 1;
+    }
+    const keys = Object.keys(seen);
+    if (!keys.length) { return; }
+    try { window.__mon && window.__mon.track && window.__mon.track('ext_script:' + keys.join(',').slice(0, 160), 1); } catch (e) {}
+    try { console.warn('[security] 页面里出现了非本站脚本：' + keys.join(', ')); } catch (e) {}
+  } catch (e) {}
+}
+
 async function main() {
   // 单例守卫：模块被重复加载时只初始化一次（防止双份事件绑定导致的重复提交）
   if (window.__KIMI_BOOTED__) { return; }
@@ -14097,6 +14128,7 @@ async function main() {
   }
 
   await boot();
+  scanInjectedScripts();
   /* 已登录（含管理员）时补一次前端痕迹上报，用于登录设备的风险判据 */
   if (state.token && state.role !== 'guest') { reportDevice(); }
   await loadHonours();

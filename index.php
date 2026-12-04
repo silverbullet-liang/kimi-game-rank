@@ -25,6 +25,10 @@ try {
         . '</div></body></html>');
 }
 
+/* 安全响应头：禁嵌、禁 base 劫持、禁插件对象；不影响站内内联脚本与 CDN。
+   放在任何输出之前，输出之后再设就无效了。 */
+try { rg_page_headers(); } catch (Throwable $e) { app_log('page headers skipped: ' . $e->getMessage()); }
+
 /* 旧地址归一：/?p=detail&arg=12 与 ?chat 这类查询式地址一律 301 到普通路径，
    让同一内容只有一个地址（对收录与分享都更干净）。 */
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET') {

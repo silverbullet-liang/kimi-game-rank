@@ -42,6 +42,7 @@ function json_out(int $code, string $msg, $data = null)
     header('Referrer-Policy: strict-origin-when-cross-origin');
     header('X-Frame-Options: SAMEORIGIN');
     header('Permissions-Policy: geolocation=(), microphone=(), camera=()');
+    if (function_exists('rg_api_headers')) { rg_api_headers(); }
     echo json_encode(array('code' => $code, 'msg' => $msg, 'data' => $data), JSON_UNESCAPED_UNICODE);
     exit;
 }
@@ -465,6 +466,17 @@ function csrf_token(): string
 
 function csrf_verify()
 {
+    /* 写操作统一先过两道闸：
+       ① 明确跨站的来源直接拒绝（别的页面伪造不了同源 Origin）；
+       ② 同一个幂等键只生效一次，挡住重复点击与旧报文重放。
+       两道闸都刻意宽松：来源/幂等键缺失时放行，不误伤 WebView 与扩展。 */
+    if (function_exists('rg_origin_ok') && !rg_origin_ok()) {
+        fail(403, '请求来源不被信任，请在本站页面内操作');
+    }
+    if (function_exists('rg_replay_ok') && !rg_replay_ok((string)($_SERVER['REQUEST_URI'] ?? ''))) {
+        fail(409, '这次操作已经提交过，请勿重复点击');
+    }
+
     $sent = isset($_SERVER['HTTP_X_CSRF_TOKEN']) ? $_SERVER['HTTP_X_CSRF_TOKEN'] : param_str('csrf_token');
     $have = isset($_SESSION['csrf']) ? $_SESSION['csrf'] : '';
     if ($have === '' || $sent === '' || !hash_equals($have, (string)$sent)) {
