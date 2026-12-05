@@ -1,25 +1,25 @@
-# International Children's Day
+# Children's Day
 
-## Overview
+June 1 — the one day in China when being childish is fully legitimate. Adults tag along to ask for gifts; children can skip homework with a clear conscience. (ﾉ◕ヮ◕)ﾉ
 
-Observed on 1 June and known in Chinese as the June First International Children's Day. In November 1949 the Women's International Democratic Federation held a council meeting in Moscow and designated 1 June as International Children's Day; on 23 December of the same year the Government Administration Council of the Central People's Government ruled that China's children's day should fall on the same date.
+## It began seriously
 
-## Origins
+International Children's Day was proposed in Geneva in 1925 to secure children's rights to survival, health and education. It was never about sweets; it was a promise.
 
-The day is linked to the Lidice tragedy of 1942. On 10 June 1942 Nazi German forces destroyed the village of Lidice in Czechoslovakia, killing the adult men and sending the women and children to camps. In November 1949 the Women's International Democratic Federation met in Moscow and, to mourn the children of Lidice and of the war and to oppose the killing and poisoning of children, designated 1 June as International Children's Day, with aims that include the right to survival, to health care and to education.
+## Chinese children first celebrated in April
 
-## Customs
+In 1931 the China Child Welfare Association suggested April 4 as Children's Day. Celebrations meant speeches, singing and health checks. After 1949, June 1 became the date in China.
 
-1. **Performances**: schools and kindergartens stage shows in which children sing, dance and act.
-2. **Pioneer ceremonies**: primary schools hold induction ceremonies for the Young Pioneers around the date.
-3. **Gifts and fairs**: parents give books, stationery and toys, and parks set up games and stalls.
-4. **Free entry**: libraries, science centres and zoos admit children free or at a reduced rate.
-5. **Care visits**: trips to welfare homes and school supplies for children in difficulty.
+## How the presents grew
 
-## Story
+The earliest gifts were probably a pencil, an eraser, a picture book. Then toys, clothes, amusement parks. Today some children receive gifts costing more than an adult's monthly salary. The intention has not changed; only the way of showing love has swollen.
 
-In May 1942 Reinhard Heydrich, the Nazi German governor of Bohemia and Moravia, was assassinated. On 10 June German forces surrounded Lidice outside Prague, shot the men over fifteen, sent the women and children to camps and burned the village. Post-war enquiries found that most of the village children did not survive. In November 1949, at its council meeting in Moscow, the Women's International Democratic Federation joined that memory to children's rights to survival, health care and education and resolved to establish International Children's Day; in the same month the Chinese Government Administration Council issued a corresponding ruling.
+## Adults celebrate too
 
-## Theme
+Social feeds fill with "grown-up children". What they want is not a gift but a legitimate excuse: today I am allowed to be immature. Not a bad thing — adults occasionally need someone to say "today you're in charge".
 
-Three building blocks stacked out of line, each a different colour, and in the upper right a paper plane flying diagonally upward. Blocks are made to be built up and knocked down; a paper plane is folded to be thrown away. Both are in the picture and both say the same thing: whatever is at hand is what you play with first.
+## A reminder
+
+What Children's Day should really fight for is not a few hours of joy but the promise that children can grow up safely tomorrow. That work is still unfinished.
+
+> Making a child laugh is the minimum. ✿

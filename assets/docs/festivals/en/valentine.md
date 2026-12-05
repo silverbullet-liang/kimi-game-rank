@@ -1,25 +1,25 @@
 # Valentine's Day
 
-## Overview
+February 14 — a day for cards, chocolate and roses, and the one occasion when telling someone you like them is publicly encouraged. (♡˙︶˙♡)
 
-14 February, also called Saint Valentine's Day. It is observed in many countries as a day for couples and for people in love. It is not a public holiday anywhere and has no single organiser; its practices have grown up through commerce and custom rather than by decree.
+## The name belongs to a rather unclear saint
 
-## Origins
+Who Saint Valentine was is disputed. One version says he was a third-century priest who defied an imperial ban and married young couples, and was martyred for it. A moving story; historians still argue over the details.
 
-The day carries the name of a Christian saint, Valentine, but which Valentine and what he did is told in more than one version, and what can be documented is limited, so usually only the name connection is asserted. The link between 14 February and romantic love is generally traced to fourteenth-century England: Chaucer's poem *The Parliament of Fowls* is considered among the earliest English works to present the date as the day birds choose their mates, and the idea of a lovers' day then settled in Europe. From the mid-nineteenth century printed cards became common, and the day turned from custom into something that could be bought; the pairing of roses, chocolate, cards and a dinner was assembled in layers after that.
+## Where did love letters come from
 
-## Customs
+One of the oldest surviving Valentine letters dates to the fifteenth century, written by a man imprisoned in the Tower of London. He calls the recipient "my right sweet heart". It sits in a museum now, more affecting than any greeting-card advertisement.
 
-1. **Roses**: red ones most often; the meanings attached to stem counts and colours are mostly later additions. Florists sell far more on this day than on any other.
-2. **Chocolate and sweets**: Japan developed its own system, distinguishing chocolate for a partner, for colleagues and for oneself, each with its own name and meaning.
-3. **Cards and messages**: signed or unsigned; the unsigned card was a common device in early English practice.
-4. **Dinner and proposals**: restaurants offer set menus for two, and many couples choose the day to propose or to register a marriage.
-5. **Public display**: hearts and red decorations appear in streets, malls and on campuses, and declarations of affection cluster on social platforms.
+## It took centuries to become a business
 
-## Story
+In nineteenth-century Britain, printing made cards cheap, and sending them became a social obligation under the Victorians — not sending was the rude choice. From "you may say it" to "you must say it", quietly done.
 
-The best-known version of the Valentine story runs like this: a Roman emperor forbade soldiers to marry, a priest named Valentine continued to marry young couples in secret, and was executed for it. Before his death he wrote to a blind girl he had come to know in prison, signing the letter "from your Valentine". The story exists in several versions with different details, and neither the date nor the identities can be confirmed; it belongs to legend. What is certain is that the signature survived, and became the English way of closing an anonymous love letter.
+## Chocolate arrived late
 
-## Theme
+Heart-shaped chocolates in a box were a twentieth-century merchant's idea. Roses are older, but pricing them by the dozen — ninety-nine stems, no less — is modern marketing too.
 
-The skin draws a rose on a white ground in a single continuous line, the petals left unfilled. No red, no shading — only one line travelling around and back to complete the flower. Valentine's Day is usually drawn full; this reverses it and leaves the flower at the stage before colour, because what it describes is not the warm part but the moment before anything has been said.
+## Some people skip it
+
+Some find it too commercial; others find it gives their feelings a legitimate exit. Both are right. A holiday is just an excuse to put a date on affection.
+
+> The sentence spoken aloud matters more than what is in the box. (♡˙︶˙♡)✿

@@ -1,25 +1,25 @@
 # Human Rights Day
 
-## Overview
+December 10. On this day in 1948 the UN General Assembly adopted the Universal Declaration of Human Rights. It has no binding force, yet almost every state has accepted it — which says something in itself. ✧
 
-10 December is Human Rights Day, marking the adoption of the Universal Declaration of Human Rights. It reaffirms the basic rights of every person and reminds states that rights written on paper still have to be delivered in daily life.
+## Who wrote it
 
-## Origins
+The drafting committee was chaired by Eleanor Roosevelt. She said the hardest part was not deciding which rights to include, but getting people from different legal traditions and religions to agree on one text.
 
-On 10 December 1948 the UN General Assembly adopted the Universal Declaration of Human Rights in Paris: 30 articles setting out, for the first time, the rights everyone is entitled to. The drafting committee was chaired by Eleanor Roosevelt. In 1950 the General Assembly invited all states and organisations to observe 10 December as Human Rights Day.
+## Thirty articles
 
-## Customs
+The Declaration has thirty articles, from the right to life and freedom of speech to education and rest. Article 1 is a single sentence: "All human beings are born free and equal in dignity and rights."
 
-1. **A yearly theme**: the United Nations sets a theme and events are organised around it.
-2. **Legal aid**: clinics offer consultations and explain where to turn when rights are violated.
-3. **School education**: discussing expression, education and labour rights through the articles.
-4. **Awards**: the UN Human Rights Prize is awarded every five years to individuals and organisations.
-5. **Public debate**: reports reviewing the year's progress and shortfalls.
+## It has no binding force
 
-## Story
+The Declaration is not a treaty and creates no legal obligation. Two binding covenants followed. Its importance lies elsewhere: for the first time there was a global sentence to quote when someone's rights were taken away.
 
-When the Declaration was drafted, the longest arguments were not about whether to list rights but about how to fit different legal traditions into one text. The answer was clause-by-clause negotiation and compromise — a document with no binding force that almost every state accepted. It did not prevent much that followed, but it gave people a sentence they could cite.
+## The date was set in 1950
 
-## Theme
+The General Assembly invited all states to observe December 10 as Human Rights Day. Each year since has had a theme — "human rights and peace", "human rights in the digital age", and others.
 
-This skin uses the blue of the Declaration with a single gold accent. The decoration is the thin beam of a balance with no pans — balance is something that has to be adjusted, bit by bit.
+## An unfinished document
+
+Some early drafters wanted only civil and political rights; other countries insisted on economic, social and cultural rights too. The argument never closed — which is precisely why the definition is still being discussed.
+
+> A sentence on paper that people can still quote seventy years later is no small thing. ✧

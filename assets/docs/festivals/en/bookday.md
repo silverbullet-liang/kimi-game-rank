@@ -1,25 +1,21 @@
-# World Book and Copyright Day
+# World Book Day
 
-## Overview
+April 23. UNESCO chose this date because several major writers' birthdays or death anniversaries fall here — Shakespeare and Cervantes among them. A kind of collective memorial for literature. ✦
 
-Observed on 23 April. The full name is World Book and Copyright Day; in Chinese it is usually shortened to World Reading Day. UNESCO established the date in 1995 to promote reading, publishing and the protection of copyright. It is the day Shakespeare died and the day Cervantes was buried, and it is also Saint George's Day in Catalonia, where books and roses are exchanged.
+## Books tucked into stockings
 
-## Origins
+In Catalonia an old Saint George's Day tradition had men give women roses and women give men books. It evolved into exchanging books on this date. A wry observation: Spaniards give books on Valentine's Day — refreshingly practical.
 
-In 1972 the General Conference of UNESCO raised the idea of books for all. In November 1995 the 28th session of the General Conference adopted a resolution proclaiming 23 April World Book and Copyright Day, first marked in 1996. The date was chosen because Shakespeare died on 23 April 1616, Cervantes died in April of the same year and was buried on the 23rd, and because it is Saint George's Day in Catalonia, where the custom is to give a book and a rose while street stalls sell both.
+## The official purpose
 
-## Customs
+In 1995 UNESCO designated April 23 as World Book Day to promote reading, publishing and copyright protection. The slogan changes yearly; the core is plain — make books easier to get hold of.
 
-1. **Books and roses**: in Catalonia, men give roses and women give books, with book stalls and flower stalls side by side in the street.
-2. **Library programmes**: readings, author conversations, story hours for children and membership drives.
-3. **Bookshops and book fairs**: signings, second-hand stalls, limited discounts and themed reading lists from publishers.
-4. **Book crossing**: leaving a finished book on a park bench or in a station with a note inside, waiting for the next reader.
-5. **Copyright awareness**: talks, exhibitions and public notices on piracy and the rights of authors.
+## Why copyright is part of it
 
-## Story
+This part is often forgotten. Writers need to live from their work for writing to continue. Book Day is not only about reading more, but about respecting those who write.
 
-In 1923 the Barcelona bookseller Vicente Clavel Andrés proposed a day for the book. It was first held in 1926 and moved to 23 April from 1930. On that same date Catalans went out to buy books and give roses in the old manner of Saint George's Day, so that paper and flowers were sold side by side. Decades later UNESCO took over a day begun by booksellers and kept alive by readers, naming it World Book and Copyright Day; the copyright half of the title is often dropped, and people simply say World Book Day.
+## What you read today hardly matters
 
-## Theme
+A novel, a cookbook, a manual — all count. What matters is those hours in which you hand your time to someone else's sentences and come back with something new.
 
-A desk lamp casts a triangular cone of light downward, and at the foot of the cone lies a single sheet of paper. Everything outside the cone is dark, and inside it only that patch of paper is lit, like the circle a reader occupies late at night. The edges of the cone are straight and the edges of the paper are soft, one hard and one yielding, exactly the relation between lamp and page.
+> Books may not change your fate, but they always change an afternoon. ✦

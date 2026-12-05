@@ -181,7 +181,7 @@ if ($todayOk) { $pass++; echo "  ok   today 每项含 key/name/desc\n"; }
 else { $fail++; echo "  FAIL today 项缺少字段\n"; }
 
 /* ============================================================
- * 「关于今天」文档：59 套 × 中英日 = 177 份，每份 5 节
+ * 「关于今天」文档：59 套 × 中英日 = 177 份，每份 4~8 节（版式不限）
  * ============================================================ */
 $docRoot = dirname(__DIR__) . '/assets/docs/festivals';
 $langs = array('zh', 'en', 'ja');
@@ -193,13 +193,13 @@ foreach (array_keys(festival_catalog()) as $k) {
         if (!is_file($f)) { $missing[] = $lg . '/' . $k; continue; }
         $count++;
         $t = (string)file_get_contents($f);
-        if (substr_count($t, "\n## ") !== 5) { $badSec[] = $lg . '/' . $k; }
+        $secN = substr_count($t, "\n## "); if ($secN < 4 || $secN > 8) { $badSec[] = $lg . '/' . $k . '(' . $secN . ')'; }
         if (preg_match('/<script|\.css|class="/i', $t)) { $dirty[] = $lg . '/' . $k; }
     }
 }
 if (!$missing) { $pass++; echo "  ok   节日文档齐全：$count 份（59 套 × 3 语言）\n"; }
 else { $fail++; echo "  FAIL 缺少节日文档 " . count($missing) . " 份：" . implode(',', array_slice($missing, 0, 5)) . "\n"; }
-if (!$badSec) { $pass++; echo "  ok   每份文档均为 5 节（简介/由来/习俗/故事/主题）\n"; }
+if (!$badSec) { $pass++; echo "  ok   每份文档 4~8 节，版式自由\n"; }
 else { $fail++; echo "  FAIL 节数异常：" . implode(',', array_slice($badSec, 0, 5)) . "\n"; }
 if (!$dirty) { $pass++; echo "  ok   文档内无脚本/样式/类名等实现细节\n"; }
 else { $fail++; echo "  FAIL 文档含实现细节：" . implode(',', array_slice($dirty, 0, 5)) . "\n"; }

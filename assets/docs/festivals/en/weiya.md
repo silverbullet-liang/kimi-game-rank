@@ -1,25 +1,23 @@
 # Weiya
 
-## Overview
+The last "tooth sacrifice" of the year, taken very seriously in southern Fujian and Taiwan. It falls on the sixteenth day of the twelfth lunar month, before New Year's Eve — the original office party. (๑•̀ㅂ•́)و
 
-The sixteenth day of the twelfth lunar month, observed in Fujian, Taiwan and Chinese communities in Southeast Asia with Minnan roots. *Ya* refers to the twice-monthly offerings made by shops on the second and sixteenth of each lunar month; the sixteenth of the twelfth month is the last of the year, hence *weiya*, the "tail ya".
+## What is a "ya"
 
-## Origins
+Merchants once worshipped the earth god on the second and sixteenth of every lunar month. The second month's was the first ya, the twelfth month's the last. Business at both ends of the year, duly acknowledged.
 
-The custom grew out of offerings to the earth god. In the old commercial year a shop set out meat, wine and incense for the earth deity on the second and sixteenth of every month, then divided the food among the staff — twenty-four times a year, the first called the "head ya" and the last the "tail ya". As the year closed, the owner feasted the staff for their work and used the occasion to settle wages and next year's staffing, so the meal was both thanks and negotiation. Commercial life changed, the offerings faded, the banquet stayed, and the word now names the year-end dinner of many companies.
+## The chicken head pointed at someone
 
-## Customs
+In the old days the boss turned the chicken head toward an employee — meaning "don't come back next year". The person at the receiving end went cold, and the whole table went quiet. More subtext than text at this dinner.
 
-1. **Offering to the earth god**: a table at the shop front with meat, wine and rice cakes, incense and firecrackers, in thanks for a year's protection.
-2. **The weiya banquet**: the employer hosts the whole staff, once in a courtyard and now usually in a restaurant, with raffles, red envelopes and long-service awards.
-3. **Popiah and gua bao**: in Fujian and Taiwan, thin pancakes rolled around vegetables and steamed buns folded around pork belly, shaped like a purse and read as holding wealth in.
-4. **The chicken's head**: a poached chicken stood on the table, and the direction its head pointed told the staff what the owner had decided; later, to avoid embarrassment, the head was turned down or removed.
-5. **Closing the books**: accounts collected, year-end pay issued and plans for the coming year written up; in the old saying, no debt was carried past weiya.
+## Now it points to good luck
 
-## Story
+Pointing the head at oneself, or quietly hiding it, evolved into "I keep the chicken head, the company keeps the luck". Nobody need panic — though the boss may still be doing arithmetic.
 
-What people most often recall about weiya is the head of that chicken. It is said that an employer who did not want to dismiss a worker to his face would point the poached chicken's head at him during the banquet, and the man would understand that he need not return. If the owner wanted to keep everyone, the head was turned toward himself or taken away. The signal came to be thought too blunt, and word was given privately instead. Whether the story is literally true can no longer be checked, but it records something real: in an old trading house, a meal was both a reward and a contract.
+## Who pays
 
-## Theme
+Traditionally the employer thanked the staff. Many companies now fold it into the annual dinner, but the older generation remembers the principle: the person who made the money picks up the bill.
 
-The skin shows a table at the moment a banquet breaks up: a lamp hanging low, one corner of the tablecloth slipping down, a pair of chopsticks set aside. The lamp is still lit, the cloth has come loose, the chopsticks lie flat and are not raised again. That is the instant weiya names — the year's business finished, the guests gone, only the emptiness of a table that has been eaten from.
+## A year-end summary served with rice
+
+Weiya is both a celebration and a preview: the books close here, wages and favours settled together. (๑•̀ㅂ•́)و✧

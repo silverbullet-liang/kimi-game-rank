@@ -1,25 +1,25 @@
 # Thanksgiving
 
-## Overview
+The fourth Thursday in November. The most interesting part of this holiday is not the turkey but a "misunderstanding" — the moment gratitude got tied to eating. (◕‿◕)
 
-Thanksgiving in the United States falls on the fourth Thursday of November; in Canada, where the harvest comes earlier, it falls on the second Monday of October. The American holiday usually runs from Thursday to Sunday, and the shopping day that follows is known as Black Friday. At the centre of it is a family meal and the giving of thanks, with a roast turkey as the main dish.
+## The Pilgrims' autumn
 
-## Origins
+In 1621 the Puritan settlers at Plymouth celebrated their first harvest. They invited the local Wampanoag people to join; the feast lasted three days, with venison, wild fowl and corn. This is what later came to be called the first Thanksgiving.
 
-In 1789 Washington proclaimed a national day of thanksgiving; for a long time after that the date was set by each state. In 1863, in the middle of the Civil War, Lincoln proclaimed the last Thursday of November a national Thanksgiving. In 1941 Congress passed a law fixing the date as the fourth Thursday of November, in force from 1942. In Canada, a proclamation of 31 January 1957 set the second Monday of October, a date tied mainly to the harvest.
+## How the turkey got on the menu
 
-## Customs
+There is no clear evidence turkey was served. Records mention venison and birds. Turkey became the centrepiece over the following centuries — large, cheap, and enough to feed a family.
 
-1. **The family dinner**: roast turkey, stuffing, cranberry sauce, mashed potatoes, squash and pumpkin pie, a menu that settled into shape during the nineteenth century.
-2. **The parade**: the Macy's parade in New York has run since 1924, with giant balloons, floats and bands passing in order.
-3. **Football**: games kick off in the afternoon and are broadcast, a fixed background noise in many households.
-4. **Pardoning the turkey**: two birds are spared at the White House shortly before the day, a practice that became customary in the later twentieth century.
-5. **Volunteering and giving**: food banks, community meals and collections are concentrated around the date.
+## Lincoln's proclamation
 
-## Story
+In 1863, during the Civil War, President Abraham Lincoln declared the last Thursday in November a national day of thanksgiving, hoping to "heal the wounds of the nation". The date shifted over time and was fixed in 1941 as the fourth Thursday.
 
-The familiar account is of 1621. The settlers who had arrived on the *Mayflower* the year before came through a hard winter in which nearly half of them died; the next year, taught by local Native people to grow corn and to fish, they brought in a harvest and held three days of celebration together with the Wampanoag. The account comes down through later local histories and memoirs, and its details can no longer be verified. Since 1970, descendants of the Wampanoag have held a National Day of Mourning at Plymouth on the same date, marking what colonisation cost. Two observances now run side by side, on the same day and in the same place, and that is what the date looks like today.
+## Black Friday
 
-## Theme
+The day after became the start of the shopping season. Retailers called it "black" because ledgers moved from red ink to black. So the day after giving thanks became the day of buying.
 
-The skin sets a cream paper ground against pumpkin orange: one pumpkin at the centre with a plain outline and no face cut into it, two maple leaves turning slowly down from above, and a pool of warm light along the bottom, like a lamp left on under a table. The picture is warm, but carefully so — one source of light and no second one.
+## What is worth doing
+
+The core gesture is simple: sit down and say who you thank. As an old saying has it, gratitude is not a holiday but a form of memory.
+
+> The turkey gets eaten; "thank you" stays. (◕‿◕)✿

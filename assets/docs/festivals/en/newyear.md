@@ -1,25 +1,21 @@
 # New Year's Day
 
-## Overview
+January 1 arrives quietly. Most people cross it asleep and notice the changed calendar only after they wake up. ✧
 
-1 January, the first day of the Gregorian year and a public holiday in most countries. In China it is kept separate from the Lunar New Year: 1 January is New Year's Day, while the first day of the first lunar month is the Spring Festival. The two are often merged in translation, so the names are kept apart here. New Year's Day is a statutory public holiday in China, with one day off.
+## Why this date
 
-## Origins
+The Romans put it on January 1 because January comes from Janus, the two-faced god — one face looking back, one looking forward. Rather human of them, really.
 
-In classical Chinese, *yuandan* meant the first day of the first lunar month. *Yuan* is "beginning" and *dan* is "the rising sun", so the word pictures the first morning of a year. In 1912 the Republic of China adopted the Gregorian calendar, and 1 January was called the "New Year". On 27 September 1949 the First Plenary Session of the Chinese People's Political Consultative Conference decided that the People's Republic would use the Gregorian calendar; 1 January was formally named New Year's Day, and the first day of the lunar first month was renamed the Spring Festival. Since then the word has referred to the solar new year rather than the lunar one.
+## The word used to mean something else
 
-## Customs
+In China, yuandan once meant the first day of the lunar year. When the Gregorian calendar was adopted in 1912, January 1 took the name and the lunar New Year became Spring Festival. The word was, in effect, borrowed.
 
-1. **Counting down**: staying up on 31 December to hear bells, watch fireworks or count the last seconds of the year.
-2. **A new calendar**: wall calendars, desk calendars and planners are replaced around this date, and many people write the year's plans on the first page.
-3. **A family meal**: dumplings in parts of the north, rice cakes or sweet glutinous rice balls in parts of the south, both carrying a wish for a rising, rounded year.
-4. **Greetings**: messages and cards to relatives and friends; in the past decade or so phone messages and short videos have replaced most paper cards.
-5. **Public events**: long-distance runs, hill climbs, flag ceremonies and concerts are held in many cities, and the holiday is often joined to a short trip.
+## Not everyone starts the year here
 
-## Story
+Nowruz falls on the spring equinox. Rosh Hashanah comes in autumn. The Chinese New Year follows the lunar calendar. One planet, several calendars, all perfectly reasonable.
 
-No legend is attached to 1 January in China; what surrounds the date is the story of the calendar itself. The Gregorian calendar descends from the Roman one, and January takes its name from Janus, the Roman god of gates, doorways and all beginnings, shown with two faces — one looking back, one looking forward. Romans made offerings to him at the start of the year. That double face later became the Western image of a month that looks both ways at once.
+## How it is spent now
 
-## Theme
+Some count down, some write resolutions, some just turn the page. The one that actually works might be the least glamorous: clear out last year's clutter and make room.
 
-The skin draws only a thin line lying along the horizon, a few short tick marks above it, and a faint band of morning light seeping from behind the line. Nothing in the picture is named. That is the point of the day: the old year has just closed, the new one has not happened yet, and only time itself has been measured again.
+> Modest resolutions survive longer. Make it to February and you are winning. (｡･ω･｡)

@@ -1,25 +1,25 @@
-# May 12 Remembrance
+# May 12 Memorial
 
-## Overview
+At 14:28 on May 12, 2008, an 8.0-magnitude earthquake struck Wenchuan, Sichuan. This is not a festival; it is a date that cannot be skipped. ✧
 
-At 14:28 on 12 May 2008 an earthquake of magnitude 8.0 struck Wenchuan in Sichuan. Every year since, the date has been kept with silence, commemorative gatherings and disaster drills. With the approval of the State Council, 12 May has been the National Disaster Prevention and Reduction Day since 2009.
+## That moment
 
-## Origins
+The building of Yingxiu Central Primary School collapsed. So did the teaching block at Yinghua Town Middle School in Shifang. Beichuan county town was almost levelled. The tremors reached Beijing and Shanghai, and were felt as far as Thailand and Vietnam.
 
-According to the China Earthquake Administration, an earthquake of magnitude 8.0 struck Wenchuan County, Sichuan Province, at 14:28 on 12 May 2008, with its epicentre near Yingxiu and a maximum intensity of XI. As of 12:00 on 18 September 2008, 69,227 people had died, 374,643 were injured and 17,923 were missing. The shock reached Sichuan, Gansu, Shaanxi and neighbouring provinces, with ten counties and cities in the worst-hit category and forty-one in the severely affected one. On 2 March 2009 the State Council approved 12 May as the National Disaster Prevention and Reduction Day, beginning that year.
+## A detail from the ruins
 
-## Customs
+Rescuers found a child in the rubble clutching a pen. He had been doing his homework when the quake came. There were too many such details to count — too many for anyone to want to count them.
 
-1. **Silence**: three minutes of silence from 14:28, with horns sounded by cars, trains and ships and air-raid sirens raised.
-2. **Commemoration**: flowers and remembrance at Wenchuan, the old town of Beichuan and Yingxiu.
-3. **Drills**: schools and neighbourhoods run earthquake shelter and evacuation drills, and the publicity week usually falls from 6 to 12 May.
-4. **Safety education**: the shelter position, the contents of an emergency kit and evacuation routes.
-5. **Visits and volunteering**: returning to rebuilt communities and taking part in public education on disaster preparedness.
+## The days of rescue
 
-## Story
+Soldiers walked into townships cut off by landslides. Volunteers arrived from every province. Blood donation vehicles lined up; in Chengdu the queue turned the corner of the street. Motorcyclists formed an improvised convoy, carrying supplies into the zone on their own bikes.
 
-At 14:28 on 12 May 2008 the Wenchuan earthquake struck; the magnitude was first reported as 7.8 and later revised to 8.0. Rescue teams moved into the affected areas from all over the country, and 19 to 21 May were declared national days of mourning, with three minutes of silence observed nationwide at 14:28 on 19 May. Relief work and paired reconstruction assistance continued for several years, and the new county town of Beichuan was completed and occupied in 2010.
+## What changed afterwards
 
-## Theme
+Seismic standards for school buildings were raised, and emergency drills became routine. Many cities' public-safety systems began catching up that year.
 
-On a grey-blue ground, one candle and two white chrysanthemums under a thin mist. A fine line starts at the left edge and stops at the middle of the frame, going no further. A line that ends halfway is the measure this day asks for: no pattern stretching outward, no extra colour, only room to be silent for a while.
+## What happens today
+
+Some cities sound air-raid sirens on this date. Pedestrians stop; vehicles sound their horns. In Nanjing, Chengdu and Mianyang, you can see a few seconds of stillness in the street.
+
+Not ceremony — memory. ✧

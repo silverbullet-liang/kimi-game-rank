@@ -1,25 +1,25 @@
 # National Constitution Day
 
-## Overview
+December 4. On December 4, 1982, the current constitution was promulgated; in 2014 the National People's Congress Standing Committee made the day National Constitution Day. ✦
 
-4 December is National Constitution Day in China, a day for public education about the Constitution. The date marks the adoption of the current Constitution in 1982.
+## What a constitution is
 
-## Origins
+It sets a country's fundamental system and tasks, and is the "mother law" — no other statute may contradict it. For ordinary people, the most practical part is simple: it lists the basic rights you have.
 
-In 1954 the first National People's Congress adopted the first Constitution of the People's Republic of China. On 4 December 1982 the fifth session of the Fifth National People's Congress adopted the current Constitution. It has since been amended five times, in 1988, 1993, 1999, 2004 and 2018. On 1 November 2014 the Standing Committee of the National People's Congress designated 4 December as National Constitution Day.
+## Where this constitution came from
 
-## Customs
+The 1982 document was the fourth constitution of the People's Republic, after those of 1954, 1975 and 1978. It moved "fundamental rights and duties of citizens" closer to the front and removed certain older political phrasing.
 
-1. **Oaths of office**: public officials swear an oath that begins "I swear to be loyal to the Constitution of the People's Republic of China".
-2. **Morning reading**: schools read the preamble and selected articles aloud.
-3. **Open days**: courts, procuratorates and judicial offices hold open days, talks and consultations.
-4. **Constitution in the community**: articles are explained through wages, contracts and renting.
-5. **Exhibitions**: venues such as the "May Fourth Constitution" historical exhibition in Hangzhou run special displays.
+## One concrete article
 
-## Story
+Article 33 states: "All citizens of the People's Republic of China are equal before the law." Easy to write on paper; it took generations to approach in life. The point of Constitution Day is that the words on paper get remembered.
 
-At the end of 1953 a drafting group worked for months in Hangzhou, going through the first draft clause by clause in a courtyard by West Lake. That 1954 text was revised repeatedly, and the current Constitution was rewritten on its basis in 1982. The wording changed many times; one thing did not — it is written for specific people, not for an abstract state.
+## What happens on the day
 
-## Theme
+Schools read articles aloud, government bodies hold oath ceremonies, communities run legal workshops. Some places organise "morning readings" — a passage recited in unison.
 
-This skin uses ceremonial red with a single gilt hairline. The page border is solid and the text inside is only suggested: articles have to be read line by line, not taken in at a glance. The decoration stays at the outline of a page, with no festive flourish — the day is closer to a quiet review.
+## Why it concerns you
+
+Unpaid wages, a refused school place, an unreasonable search — all eventually come back to law. Knowing the constitution does not make you a lawyer; it lets you know "I was entitled to this all along".
+
+> The constitution is not far away. It is about you. ✦

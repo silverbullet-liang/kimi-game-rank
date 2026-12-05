@@ -1,25 +1,27 @@
-# International Day against Drug Abuse and Illicit Trafficking
+# International Day against Drug Abuse
 
-## Overview
+June 26. Behind this date is a long line stretching from a beach more than a century ago to the present day. ✧
 
-26 June is the International Day against Drug Abuse and Illicit Trafficking, also called World Drug Day. The United Nations General Assembly established it to support action and cooperation against drug abuse and trafficking. Each year the UN Office on Drugs and Crime sets a theme, and governments, communities and schools hold campaigns around the date.
+## Humen beach, 1839
 
-## Origins
+In June 1839 Lin Zexu publicly destroyed seized opium on the beach at Humen, Guangdong — around 20,000 chests over twenty-three days. They did not burn it: burned opium soaks into soil and people dig it back up. They soaked it in seawater and lime, then washed it out to sea.
 
-From 12 to 26 June 1987 the United Nations held an International Conference on Drug Abuse and Illicit Trafficking in Vienna, with delegates from 138 countries, and the conference recommended an international day. On 7 December 1987 the General Assembly adopted resolution 42/112, designating 26 June as the International Day against Drug Abuse and Illicit Trafficking. The date matches the closing day of the Vienna conference. Themes have been attached to the observance since 1992. The first international conference on narcotics had met in Shanghai in 1909, and three drug control conventions were adopted in 1961, 1971 and 1988.
+The episode became a spark for the First Opium War.
 
-## Customs
+## Vienna, 1987
 
-1. **Themed campaigns**: UNODC issues a theme and the World Drug Report each year, and local events are built around them.
-2. **School education**: lectures, exhibitions and class sessions on the health risks of drug use.
-3. **Community advice and treatment services**: treatment centres hold open days and give out information on treatment, rehabilitation and family support.
-4. **Seizures and enforcement briefings**: some countries publish interception figures or destroy confiscated drugs on this date.
-5. **China's campaigns**: around 26 June, governments at each level run concentrated publicity through newspapers, broadcasting, television and online. The Anti-Drug Law of the People's Republic of China was adopted in December 2007 and took effect on 1 June 2008.
+A UN conference in Vienna adopted the slogan "Love life, not drugs" and designated June 26 as the International Day against Drug Abuse. The date was chosen to correspond with the start of the Humen destruction in June 1839.
 
-## Story
+## The image you see on posters
 
-A background fragment connected with this date. In the conference hall in Vienna in 1987 the delegates were dealing with trafficking routes, the movement of precursor chemicals and the gaps in treatment for people who are dependent. The meeting ran fifteen days, and the report it produced proposed that countries set aside one day a year to explain the matter. Half a year later the resolution passed in New York. For more than thirty years since, the World Drug Report issued around this date has recorded global use, seizure volumes and the number of new psychoactive substances appearing each year. The observance itself is simple: put a set of figures in front of the public.
+Poppies are quite beautiful. Posters put them next to skulls and needles precisely because beauty is part of the danger — it lowers your guard.
 
-## Theme
+## Attitudes are shifting
 
-This skin draws a broken chain: deep blue and silver, three whole links, and then a fourth that slips out of alignment, no longer joined. The first three still hold; the last one is only slightly off before it comes free, and the break is left as empty space, with no sparks and no shattering. A chain means binding and also continuity, and the link that has come loose is the one place where the chain can stop.
+The emphasis used to be punishment; increasingly it is treatment and return to society. A grim reason: lock people up and demand remains, so supply returns.
+
+## One practical thing
+
+If someone near you is caught in drugs, do not open with judgement. Let them know first that someone will pull, rather than wait for them to hit bottom.
+
+> The day says "no"; the answer is "stay alive". ✧

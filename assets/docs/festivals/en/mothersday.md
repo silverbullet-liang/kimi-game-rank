@@ -1,25 +1,27 @@
 # Mother's Day
 
-## Overview
+The second Sunday in May. The most moving part of this holiday is not the carnation — it is that its founder spent years trying to abolish it. ❀
 
-Mother's Day falls on the second Sunday of May and is observed in many countries. Flowers, cards and family meals are the usual ways of marking it. In China it is not a statutory holiday, and giving a carnation or a daylily is the common practice among families.
+## Anna Jarvis's mother
 
-## Origins
+Anna Reeves Jarvis, mother of Anna Jarvis, was a doctor's wife who raised ten children. She often said she hoped someone would create a day to thank mothers. She died in 1905.
 
-The modern holiday began in the United States. In May 1906 Anna Jarvis lost her mother in Philadelphia and began to press for a day in memory of mothers; on 10 May 1908 her home town held the first Mother's Day observance, and in 1914 the United States Congress passed a measure setting the second Sunday of May as Mother's Day. Two older strands lie behind it: the ancient Greeks made spring offerings to the mother of the gods, and in seventeenth-century England the fourth Sunday of Lent was Mothering Sunday, when servants were allowed home to visit their mothers.
+## A thousand letters
 
-## Customs
+In 1908 her daughter organised a commemoration in Philadelphia, handing a white carnation to every mother present. She wrote over a thousand letters to legislators, newspapers and churches. In 1914 President Wilson signed a proclamation making the second Sunday in May Mother's Day.
 
-1. **Carnations**: red or pink for a mother still living, white in memory of one who has died, a usage that goes back to Anna Jarvis.
-2. **Daylilies**: in Chinese tradition the daylily stands for a mother's rooms, and it is sometimes given as a mother's flower.
-3. **Cards and handmade gifts**: children write cards and make presents, and schools organise activities.
-4. **Family meals**: sons and daughters cook or book a table, and take over the housework for the day.
-5. **Calls and company**: telephoning, video calling or sending gifts to a mother who lives far away.
+## Why the carnation was white
 
-## Story
+Anna chose white carnations because they were her mother's favourite. White stood for purity. Florists later added pink — pink for "thank you", white reserved for a mother who has died.
 
-On 9 May 1906 Anna Jarvis's mother died in Philadelphia. On the anniversary the following year she held a memorial with friends and wrote to a church in Grafton, West Virginia, asking for a special service for her mother, who had taught in its Sunday school for more than twenty years. On 10 May 1908 the church held a service in her mother's memory that honoured all mothers as well, and the occasion is regarded as the first modern Mother's Day. She went on writing letters and giving talks in support of a national day.
+## Why the founder turned against it
 
-## Theme
+Anna came to hate the commercialisation: expensive cards, inflated flower prices, restaurants cashing in. She publicly boycotted it and was even arrested in the 1920s while protesting florists charging at a church door.
 
-A single carnation with three petals, soft pink against an off-white ground, on a thin straight stem with two strokes for leaves. The petals are not filled in completely and a little blank space is left at the centre, as in a stem just cut and set in water. The colour is held very light, the kind of pink that does not raise its voice.
+"I made this day for remembrance, not for people to buy things."
+
+## When China started
+
+It arrived around the 1980s, first popular in Hong Kong and Taiwan, then on the mainland. Today people send a message or buy flowers. Anna would probably frown — though perhaps not entirely: her mother raised ten children, and Anna never married.
+
+> A flower means something because you remembered. ❀

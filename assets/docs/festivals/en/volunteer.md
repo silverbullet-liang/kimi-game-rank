@@ -1,25 +1,25 @@
 # International Volunteer Day
 
-## Overview
+December 5. In 1970 the UN Volunteers programme began; in 1985 this day was designated International Volunteer Day. ✿
 
-5 December is International Volunteer Day, a day to thank volunteers and to encourage more people to take part. It was established by the United Nations General Assembly.
+## Work without pay
 
-## Origins
+A volunteer acts voluntarily, without payment, for others or for society. "Unpaid" does not mean "worthless". After a disaster, the hours volunteers give, converted to wages, would be an astronomical figure.
 
-The United Nations Volunteers programme was founded in 1970 and places volunteers in developing countries. On 17 December 1985 the General Assembly adopted a resolution designating 5 December as International Volunteer Day. 2001 was observed as the International Year of Volunteers, which pushed many countries to build proper systems and statistics for volunteering.
+## One concrete scene
 
-## Customs
+After floodwaters recede, residents return to clear mud from their homes. Someone places a bucket of clean water by the doorway so anyone passing can wash their hands. The person who put it there knows nobody and does not come back the next day. That is what volunteers most often look like — no name left, no thanks expected.
 
-1. **Awards and thanks**: teams and individuals who have served for years are recognised publicly.
-2. **Recruitment drives**: organisations open sign-ups and list their open roles in one place.
-3. **Community service**: visits to older people, library sorting, repairs and clean-ups are scheduled for the day.
-4. **Blood donation and first aid**: many cities put donation buses and first-aid classes on the same date.
-5. **Volunteer fairs**: stalls present projects so people can pick one and join on the spot.
+## Where the spirit came from
 
-## Story
+In many countries volunteering grew out of religious charity and mutual-aid groups. Modern service stresses "citizen participation": not the rich giving alms, but everyone contributing what they can.
 
-A volunteer's ledger is hard to balance. A two-hour visit takes an hour on the road and half an hour of preparation; the person helped receives two hours, the volunteer spends three and a half. Nobody pays for that extra time and nobody records it. What the day does is simple: once a year, it opens the books nobody keeps.
+## Volunteers in China
 
-## Theme
+The Chinese Young Volunteers Action began in 1993. Today registered volunteers are counted in the hundreds of millions — at major events, in community service, at disaster sites, in their distinctive vests.
 
-This skin uses volunteer orange with a warm yellow light. The decoration is two rounded hearts, one large and one small, offset like a parent's hand and a child's — or two strangers who met over the same task.
+## Volunteering has boundaries
+
+Enthusiasm is not the same as training. Rushing untrained into a disaster zone creates more work. Real volunteer spirit includes knowing what you can do — and when to step aside.
+
+> No name left, because the act was never about a name. ✿

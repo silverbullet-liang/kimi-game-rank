@@ -7,6 +7,24 @@ This site keeps evolving. Every version is recorded here — **what was added, w
 
 ---
 
+## 26.12.05 · 2026-12-05 (Many a Frost and Winter, Continued)
+
+### Rewritten: all 59 festival descriptions in three languages
+
+Every one of the 177 descriptions in "About Today" (59 festivals × Chinese, English, Japanese) has been rewritten. This release changes content only — dates and appearances are untouched.
+
+- Each description now centres on one concrete story: why sugar is smeared on the Kitchen God's lips, what happened after Mulan ate the offerings, who drew the Milky Way at Qixi, the eight things in Laba porridge, how turkey ended up on Thanksgiving.
+- Missing detail has been filled in: lunar festivals explain their origins and season, memorials give specific years, people and scenes, international days explain how they began and one example worth remembering.
+- The layout is no longer uniform: chronological, object-led, question-and-answer, or observed from the sidelines. Between four and seven sections each.
+- A small kaomoji decoration sits in each description, placed to suit the tone rather than stamped on by template.
+- Passages repeated across several descriptions are gone; each one now belongs to its own day.
+
+### A factual correction
+
+The National Memorial Day description now includes the news of December 3, 2026: Nanjing Massacre survivor Ruan Dingdong died aged 89, leaving 19 registered survivors alive, according to the Memorial Hall.
+
+---
+
 ## 26.12.04.2 · 2026-12-04 (Iron Walls and Boiling Moats)
 
 ### New: origin and replay protection for writes

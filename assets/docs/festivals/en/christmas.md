@@ -1,25 +1,25 @@
 # Christmas Day
 
-## Overview
+December 25. The most interesting part of this story is not Santa Claus, but how a habit of dropping coins turned into the world's biggest shopping season. ✦
 
-25 December is Christmas, the Christian celebration of the birth of Jesus and one of the most important year-end holidays in many regions. For many people it is more about family, gifts and time off than about religious ritual.
+## Coins in the stockings
 
-## Origins
+Saint Nicholas, a bishop, secretly helped the poor. Hearing that a family's three daughters had no dowry, he dropped three bags of gold through the window at night; they landed in stockings hung by the fireplace to dry. Hence the Christmas stocking.
 
-The exact origin of the date is uncertain; the Gospels do not record it. From the 4th century the Roman church celebrated on 25 December, possibly connected to midwinter festivals of the time. Christmas then spread with Christianity and merged with local customs: the Nordic tree, the Dutch Saint Nicholas and English carols all have their own histories.
+## Who fixed the date
 
-## Customs
+The Gospels do not give a date for Jesus' birth. In the fourth century the Roman church chose December 25, possibly absorbing midwinter festivals. As the day spread, it mixed with local customs.
 
-1. **The tree**: an evergreen decorated with lights and baubles, associated with Germany and popularised in Britain and America in the 19th century.
-2. **Gifts and Santa Claus**: from the legend of Saint Nicholas, shaped into the red-and-white figure by commerce and literature.
-3. **Carols and mass**: midnight mass on Christmas Eve, carols in churches, streets and homes.
-4. **Family meals**: menus vary — turkey, roast goose, gingerbread and mulled wine are all common.
-5. **Decorations**: lights and wreaths in streets, shops and homes; holly with red berries is the classic pairing.
+## Where Santa came from
 
-## Story
+Nicholas was a fourth-century bishop; Dutch people called him Sinterklaas. Dutch immigrants carried the name to America, where it became Santa Claus. The red-and-white figure was shaped by nineteenth-century artists and twentieth-century advertising.
 
-In the legend a bishop dropped gold coins through a window at night; they landed in stockings hung by the fireplace to dry. The story has been retold so often that the details drifted, but the action did not: put something down and leave before anyone knows. Most Christmas customs are variations on that action.
+## Trees and lights
 
-## Theme
+Germans first decorated evergreen trees at Christmas. In the nineteenth century Queen Victoria and Prince Albert brought the tree into the British court, and it spread across Europe. Before electric lights, real candles burned on the branches.
 
-This skin uses Christmas red and holly green. The decoration is two rotated squares, like small lights hung on a tree and not yet switched on. No snow and no reindeer — those are left to places where it actually snows.
+## Today
+
+Religious observance and commercial spectacle coexist. Some go to church; others only care about the sales. Both belong to the day — it has always absorbed new things.
+
+> The bishop in the story dropped the coins and slipped away. That gesture matters more than the gifts. ✦
