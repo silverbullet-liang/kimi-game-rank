@@ -7,6 +7,20 @@ This site keeps evolving. Every version is recorded here — **what was added, w
 
 ---
 
+## 26.12.06.2 · 2026-12-06 (Seeing the Depths)
+
+### Three fixes from user reports
+
+- **"This page does not exist" after submitting a work**: after a successful submit the page jumped to the work's detail page, but it used the work's share code (a string of letters and digits) as if it were the page number, so the page could not find it. It now jumps with the real work id. The daily upload allowance was also raised from 2 to 5.
+- **Logging out one device logged the user out everywhere**: the check for "which device is this one" also matched the "online" and "recently active" labels, so logging out any device cleared the current session too. The current device is now marked separately, and the "log out" button appears only on the other devices; to end the current session, use the "log out" button at the bottom of the page.
+- **Rank number not centred in its circle**: the circle used two style rules, and the one centring the number was overridden by a later icon rule of the same name. The two are now separate, and the number sits in the centre.
+
+### Thanks
+
+These three came from Leaf (mc小叶) and OhShare, and are now on the acknowledgements board.
+
+---
+
 ## 26.12.06 · 2026-12-06 (Names Make It Clear)
 
 ### Rewritten: all 118 festival descriptions in English and Japanese

@@ -52,6 +52,10 @@ function thanks_issues(): array
         array('id' => 'Q-018', 'title' => '空捕获吞异常，排障无据可查', 'sev' => '质询', 'who' => array('小李v')),
         array('id' => 'REQ-019', 'title' => '增加登录排队与准入控制', 'sev' => 'P3', 'who' => array('Fiona')),
         array('id' => 'INF-001', 'title' => '会话伪造／权限提升／数据覆盖的疑点', 'sev' => '待定', 'who' => array('小李v')),
+        array('id' => 'BUG-020', 'title' => '提交作品后提示「页面不存在」，需刷新重新搜索才能看到', 'sev' => 'P2', 'who' => array('OhShare')),
+        array('id' => 'REQ-021', 'title' => '作品上传额度只有两次，希望扩充', 'sev' => 'P3', 'who' => array('OhShare')),
+        array('id' => 'BUG-022', 'title' => '远程登出其他设备时，本机也被一起登出', 'sev' => 'P1/P2', 'who' => array('Leaf')),
+        array('id' => 'BUG-023', 'title' => '榜单排名数字不在圆圈正中', 'sev' => 'P3', 'who' => array('Leaf')),
     );
 }
 
@@ -67,6 +71,7 @@ function thanks_display_names(): array
         'Fiona' => 'Fiona',
         'FPrsaeer-goto1891' => 'FPrsaeer-goto1891',
         '大型讨伐85367728' => '大型讨伐85367728',
+        'OhShare' => 'OhShare',
     );
 }
 

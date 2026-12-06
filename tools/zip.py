@@ -116,6 +116,15 @@ def ztime(ts):
 
 def main():
     guard_config()
+    # 鸣谢清单完整性：用户反馈修了就必须进榜，打包前强制校验一次
+    import subprocess
+    try:
+        r = subprocess.run(['php', 'tools/verify_thanks.php'], cwd=ROOT,
+                           capture_output=True, text=True, timeout=60)
+        if r.returncode != 0:
+            raise SystemExit('鸣谢清单校验未通过，先修 app/thanks.php：\n' + r.stdout + r.stderr)
+    except FileNotFoundError:
+        print('（跳过鸣谢校验：本机无 php）')
     if os.path.exists(OUT):
         os.remove(OUT)
     n = 0

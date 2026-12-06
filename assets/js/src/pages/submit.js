@@ -257,10 +257,12 @@ export async function renderSubmit(container) {
     btnLoading(btn, true);
     hint.textContent = t('正在抓取作品并计算评分，可能需要十几秒…');
     try {
-      await api('submit', 'submit', { name, work_id: wid, cover, token }, { silent: true });
+      const r = await api('submit', 'submit', { name, work_id: wid, cover, token }, { silent: true });
+      const newId = (r && r.id) ? Number(r.id) : 0;
       hint.textContent = t('已收录，正在跳转到作品页…');
       toast('提交成功');
-      setTimeout(() => navigate('#/detail/' + wid), 600);
+      /* 用后端返回的数字 id 跳转；community_id 是字符串，拿去当 id 会 404 */
+      setTimeout(() => navigate(newId > 0 ? '#/detail/' + newId : '#/rank'), 600);
     } catch (e) {
       hint.textContent = e.message || t('提交失败');
       toast(e.message || t('提交失败'), 'bad');

@@ -1,6 +1,6 @@
 {
-    "version": "26.12.06",
-    "at": "2026-12-05 23:58:02",
+    "version": "26.12.06.2",
+    "at": "2026-12-06 01:04:36",
     "algo": "sha256+md5",
     "files": {
         "index.php": {
@@ -14,9 +14,9 @@
             "size": 7325
         },
         "assets/js/app.js": {
-            "sha256": "042efeedbe221c488f59e8bcbedf383e595762fd5e5cfd22e4a556adedf2c0f5",
-            "md5": "6d1d16501da52cb1dc3fbd74ba6a81ac",
-            "size": 661348
+            "sha256": "d53d9d32169b706e5ca7d89d582a61a625c47d6aebbe398eba90857f8f9fcea3",
+            "md5": "fcd990a2ac3189f021368544859ef1d2",
+            "size": 661423
         },
         "assets/js/monitor.js": {
             "sha256": "93d3b08781f31bcc45435a0298ed5c74a7463e9203a763e7bdcbdd3f07dc5fc3",
@@ -24,14 +24,14 @@
             "size": 12058
         },
         "assets/css/app.css": {
-            "sha256": "620375400a37a27e37bf5ed49ae929879fb76b6d4e4558fe44016fe9265df48b",
-            "md5": "3368b0a5cc475690465eff191c0f3728",
-            "size": 123208
+            "sha256": "65844fe7a6ffe6a3c1846867e3c9cc2f967729d49835078618022494df482bb1",
+            "md5": "7fcc60fa98d1395880c799f78f295a8a",
+            "size": 123289
         },
         "app/bootstrap.php": {
-            "sha256": "364332d281dbb8dcefd18e932be87001dbe21d7879710a9d8550b6810ad9fb22",
-            "md5": "c328d5705f03b90120789fe188b4a804",
-            "size": 15186
+            "sha256": "9b61895d9fee53ab53a91961b91f50acd22209ec2dd2ea1142be341dea616362",
+            "md5": "6ba8f66f0f7cb915e905f68f96a173e3",
+            "size": 15188
         },
         "app/helpers.php": {
             "sha256": "282aec8083ffa148dfeb88c8d9c27e18ebe978963108cd7f44ff5bc68000dd97",
@@ -134,10 +134,10 @@
             "size": 17963
         },
         "api/submit.php": {
-            "sha256": "00403bfaa8ea67d346a43fe9b5c6a1f97c66da05de54c9fd2592b4e270a8a4c7",
-            "md5": "38deeadffb111303bbd8ea5550e7ce2a",
-            "size": 12400
+            "sha256": "3765efd426b0b5a8c12627a2d277ebdc5f983c60a2675d2d249642ed3d03258c",
+            "md5": "f14c02ac2bf67655df69eb2f130168be",
+            "size": 12477
         }
     },
-    "sig": "c8db26a99e64555e8e27f3644e8e1a2e533f69f487502d39d09fd9eddf911ec1"
+    "sig": "d1a8759440384f3b36ed0f3ac807b19436e70a13337ed3490902a60fc6dc72ec"
 }

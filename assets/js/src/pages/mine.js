@@ -363,7 +363,7 @@ function devRowHtml(it) {
     + '<span class="dev-ic" title="' + esc(t(meta[1])) + '">' + devIcon(meta[0]) + '</span>'
     + '<div class="dev-main">'
     +   '<div class="dev-name">' + esc(name)
-    +     (it.is_current ? '<span class="dev-cur">' + t('本机') + '</span>' : '')
+    +     (it.is_current ? '<span class="dev-cur dev-self">' + t('本机') + '</span>' : '')
     +     (it.state === 'recent'
             ? '<span class="dev-cur dev-idle">' + t('最近活跃') + '</span>'
             : '<span class="dev-cur dev-on">' + t('在线') + '</span>')
@@ -373,7 +373,9 @@ function devRowHtml(it) {
     + '</div>'
     + '<div class="dev-acts">'
     +   '<button class="btn-ghost btn-sm" data-dswitch="' + it.id + '">' + t('切换') + '</button>'
-    +   '<button class="btn-ghost btn-sm dev-out" data-dlogout="' + it.id + '">' + t('登出') + '</button>'
+    +   (it.is_current
+           ? '<span class="dev-self-tip tiny muted">' + t('当前设备') + '</span>'
+           : '<button class="btn-ghost btn-sm dev-out" data-dlogout="' + it.id + '">' + t('登出') + '</button>')
     + '</div>'
     + '</div>';
 }
@@ -396,14 +398,12 @@ async function mountDevices(container) {
     box.querySelectorAll('[data-dlogout]').forEach(function (btn) {
       btn.addEventListener('click', async function () {
         const id = Number(btn.getAttribute('data-dlogout'));
-        const mine = btn.closest('.dev-row').querySelector('.dev-cur');
-        const tip = mine ? t('这是当前设备，登出后本机立即退出登录，确定？') : t('登出后该设备需要重新登录，确定让它下线？');
-        if (!(await dialog(t('下线设备'), tip, t('登出')))) { return; }
+        if (!(await dialog(t('下线设备'), t('登出后该设备需要重新登录，确定让它下线？'), t('登出')))) { return; }
         btnLoading(btn, true);
         try {
           await api('device', 'logout', { id: id });
           toast(t('已下线'));
-          if (mine) { setToken(''); location.reload(); } else { mountDevices(container); }
+          mountDevices(container);
         } catch (e) {
           toast(e.message || '操作失败', 'err');
           btnLoading(btn, false);

@@ -6779,7 +6779,7 @@ function devRowHtml(it) {
     + '<span class="dev-ic" title="' + esc(t(meta[1])) + '">' + devIcon(meta[0]) + '</span>'
     + '<div class="dev-main">'
     +   '<div class="dev-name">' + esc(name)
-    +     (it.is_current ? '<span class="dev-cur">' + t('本机') + '</span>' : '')
+    +     (it.is_current ? '<span class="dev-cur dev-self">' + t('本机') + '</span>' : '')
     +     (it.state === 'recent'
             ? '<span class="dev-cur dev-idle">' + t('最近活跃') + '</span>'
             : '<span class="dev-cur dev-on">' + t('在线') + '</span>')
@@ -6789,7 +6789,9 @@ function devRowHtml(it) {
     + '</div>'
     + '<div class="dev-acts">'
     +   '<button class="btn-ghost btn-sm" data-dswitch="' + it.id + '">' + t('切换') + '</button>'
-    +   '<button class="btn-ghost btn-sm dev-out" data-dlogout="' + it.id + '">' + t('登出') + '</button>'
+    +   (it.is_current
+           ? '<span class="dev-self-tip tiny muted">' + t('当前设备') + '</span>'
+           : '<button class="btn-ghost btn-sm dev-out" data-dlogout="' + it.id + '">' + t('登出') + '</button>')
     + '</div>'
     + '</div>';
 }
@@ -6812,14 +6814,12 @@ async function mountDevices(container) {
     box.querySelectorAll('[data-dlogout]').forEach(function (btn) {
       btn.addEventListener('click', async function () {
         const id = Number(btn.getAttribute('data-dlogout'));
-        const mine = btn.closest('.dev-row').querySelector('.dev-cur');
-        const tip = mine ? t('这是当前设备，登出后本机立即退出登录，确定？') : t('登出后该设备需要重新登录，确定让它下线？');
-        if (!(await dialog(t('下线设备'), tip, t('登出')))) { return; }
+        if (!(await dialog(t('下线设备'), t('登出后该设备需要重新登录，确定让它下线？'), t('登出')))) { return; }
         btnLoading(btn, true);
         try {
           await api('device', 'logout', { id: id });
           toast(t('已下线'));
-          if (mine) { setToken(''); location.reload(); } else { mountDevices(container); }
+          mountDevices(container);
         } catch (e) {
           toast(e.message || '操作失败', 'err');
           btnLoading(btn, false);
@@ -12434,10 +12434,12 @@ async function renderSubmit(container) {
     btnLoading(btn, true);
     hint.textContent = t('正在抓取作品并计算评分，可能需要十几秒…');
     try {
-      await api('submit', 'submit', { name, work_id: wid, cover, token }, { silent: true });
+      const r = await api('submit', 'submit', { name, work_id: wid, cover, token }, { silent: true });
+      const newId = (r && r.id) ? Number(r.id) : 0;
       hint.textContent = t('已收录，正在跳转到作品页…');
       toast('提交成功');
-      setTimeout(() => navigate('#/detail/' + wid), 600);
+      /* 用后端返回的数字 id 跳转；community_id 是字符串，拿去当 id 会 404 */
+      setTimeout(() => navigate(newId > 0 ? '#/detail/' + newId : '#/rank'), 600);
     } catch (e) {
       hint.textContent = e.message || t('提交失败');
       toast(e.message || t('提交失败'), 'bad');
