@@ -1,25 +1,23 @@
 # Hanyi Festival
 
-The first day of the tenth lunar month — the first day of winter. People "mail" a piece of clothing to the departed, made of paper. ✧
+The Hanyi Festival falls on the first day of the tenth lunar month in China. Its central custom is to prepare winter clothing for ancestors — paper clothes, or in some regions actual garments — and offer them with food. The day is also associated with the start of winter and with care for the dead. ✧
 
-## Why send winter clothes
+## Sending clothes
 
-The tenth lunar month brings cold weather. As the living add layers, they naturally wonder whether the dead are cold too. Clothes cut from coloured paper are burned as an offering — "sending winter clothes".
+The name means "clothes for the cold." According to tradition, the dead need clothing in the colder months, just as the living do. Paper clothing is burned or otherwise offered, sometimes with paper money enclosed. The act is a practical form of care extended across the boundary between the living and the dead.
 
-## The story of Meng Jiangnü
+## The first of the tenth month
 
-Her husband Fan Xiliang was conscripted to build the Great Wall and died there. She travelled a thousand li to find him, wept until a section of wall collapsed, and recovered his bones. The story is set in the Qin dynasty; the Hanyi custom took shape in the Song. People joined the two: giving clothes, and a wife's grief.
+The first day of the tenth lunar month usually falls in November and marks the beginning of winter in the traditional calendar. In northern China, this is the time to put on heavier clothes. The festival joins a seasonal change to a family obligation.
 
-## How it is done
+## regional variations
 
-Paper clothes, quilts and notes are packed in a paper bag addressed by name, then burned at the grave or a crossroads. In some places a circle is drawn on the ground with a gap pointing towards the old hometown.
+In some regions, people offer dumplings or other seasonal food along with the clothing. In others, the day is observed mainly as a family gathering. The custom is less widely observed than the Ghost Festival or Qingming, but it follows the same logic: ancestors are remembered through acts of provision.
 
-## The living dress too
+## A quieter observance
 
-After Hanyi, winter is considered to have begun. Many places "test the warmth": bring out padded clothes, air them, let the children try them on. Sending clothes and wearing clothes are two sides of one act.
+Hanyi has none of the public spectacle of some Chinese festivals. It is usually a domestic occasion, held at home or at a grave. Its modesty is part of its character — a small, regular act of remembrance at the point in the year when the weather turns cold.
 
-## A very quiet festival
+## What the festival shows
 
-No drums, no noise — just a fire and a thought: it is getting cold; do not forget them.
-
-> What goes out in the flame is a coat, and also "I still remember". ✧
+The practice assumes that the relationship between the living and the dead continues. Clothing is a basic need, and preparing it for an ancestor is a way of saying that the relationship has not ended. ✧

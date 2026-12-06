@@ -1,27 +1,23 @@
 # Mother's Day
 
-The second Sunday in May. The most moving part of this holiday is not the carnation — it is that its founder spent years trying to abolish it. ❀
+Mother's Day is observed on the second Sunday of May in China, the United States and many other countries. Its modern form developed in the United States in the early twentieth century. In Japan, a day honouring mothers is observed on the second Sunday of May as well. The date is shared, but the histories behind it differ. ✧
 
-## Anna Jarvis's mother
+## The American origin
 
-Anna Reeves Jarvis, mother of Anna Jarvis, was a doctor's wife who raised ten children. She often said she hoped someone would create a day to thank mothers. She died in 1905.
+Anna Jarvis began campaigning for a day to honour mothers after the death of her own mother in 1905. She organised letter-writing campaigns and lobbied for official recognition. President Woodrow Wilson designated the second Sunday in May as Mother's Day in 1914. Jarvis later objected to the commercialization of the holiday she had created.
 
-## A thousand letters
+## The colour of the carnation
 
-In 1908 her daughter organised a commemoration in Philadelphia, handing a white carnation to every mother present. She wrote over a thousand letters to legislators, newspapers and churches. In 1914 President Wilson signed a proclamation making the second Sunday in May Mother's Day.
+The carnation became associated with the day because Jarvis's mother liked the flower. Pink and white carnations came to represent mothers; the custom of wearing one is common in the United States. In China, carnations are also the standard flower for the day, often given with a card.
 
-## Why the carnation was white
+## How the day is observed
 
-Anna chose white carnations because they were her mother's favourite. White stood for purity. Florists later added pink — pink for "thank you", white reserved for a mother who has died.
+Children give flowers, cards and small gifts, and many families eat out or hold a meal at home. In China, the day became widely known in the late twentieth century and is now a major occasion for florists and restaurants. Social media adds a public dimension, with people posting photographs and messages.
 
-## Why the founder turned against it
+## Different dates
 
-Anna came to hate the commercialisation: expensive cards, inflated flower prices, restaurants cashing in. She publicly boycotted it and was even arrested in the 1920s while protesting florists charging at a church door.
+Mother's Day is not observed on the same date everywhere. Many countries use the second Sunday in May; others have a national day for mothers in March, May or December. The existence of different dates reflects the fact that the observance was invented separately in different places.
 
-"I made this day for remembrance, not for people to buy things."
+## What the day asks for
 
-## When China started
-
-It arrived around the 1980s, first popular in Hong Kong and Taiwan, then on the mainland. Today people send a message or buy flowers. Anna would probably frown — though perhaps not entirely: her mother raised ten children, and Anna never married.
-
-> A flower means something because you remembered. ❀
+Jarvis wanted a day for personal reflection, not purchases. The gap between that intention and the modern holiday is part of its history. The flowers remain a small, direct way to say something that many people find difficult to say otherwise. ❀

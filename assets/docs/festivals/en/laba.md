@@ -1,23 +1,25 @@
 # Laba Festival
 
-The eighth day of the twelfth lunar month. One of the coldest days of the year, and one bowl of hot porridge. Its talent is modest but real: put eight things in a pot and the day feels abundant. (｡･ω･｡)
+The eighth day of the twelfth lunar month is the Laba Festival in China. Its best-known custom is a bowl of porridge made with several kinds of grain, beans and dried fruit. The festival traditionally marks the beginning of preparations for the lunar new year. ✧
 
-## What goes in it
+## Eight ingredients
 
-Rice, millet, corn, beans, peanuts, red dates, lotus seeds, longan — the list varies, but eight is the magic number. The south leans sweet, some northern versions are savoury, and a few even have meat. Very tolerant of interpretation, this porridge.
+The porridge is called laba zhou, or Laba congee. Recipes vary widely: rice, millet, beans, peanuts, dates, lotus seeds and dried fruits are common. The number eight is symbolic in Chinese tradition, and many versions include eight ingredients, though this is a matter of custom rather than rule.
 
-## Why "la"
+## A bowl for the household
 
-La was the name of a year-end sacrifice. The twelfth lunar month became the la month, and the eighth day was for honouring ancestors and praying for a good harvest. The ritual came first; the porridge joined later.
+The porridge is cooked in large quantities and shared with family and neighbours. In some regions, it is also offered at temples. The practice of giving it away is as old as the custom of making it: a bowl of hot congee in the twelfth month is a practical gift as much as a ritual one.
 
-## A Buddhist thread
+## The name of the month
 
-Legend says Siddhartha attained enlightenment on this day, after a shepherdess offered him milk-rice. Temples cooked porridge for the public, and the custom wandered into ordinary kitchens.
+The twelfth lunar month is called la yue. The word la originally referred to a form of ritual offering at the end of the year. Laba combines this with the number eight, the date of the festival. The name therefore describes both the month and the day.
 
-## Somewhere, garlic turns green
+## From porridge to New Year
 
-In parts of the north, garlic cloves go into vinegar on this day. By New Year's Eve they are a bright, improbable green — the colour time leaves behind.
+Once the Laba porridge is made, the sequence of year-end customs begins in earnest. In northern China a rhyme runs: "After Laba, the New Year is near." The porridge is the first marker on a calendar of preparations that ends with the lunar new year some weeks later.
 
-## The plain truth
+## What stays
 
-There is no grand ceremony. The meaning is mostly in the bowl: it is cold, have something warm, the New Year is coming. ✿
+For many people, the festival survives mainly through the taste of the porridge — sweet in some regions, savoury in others. Recipes are passed down within families, and the particular combination of ingredients can be a matter of local identity.
+
+> Eight ingredients, one bowl, and the start of the year's last month. ✧

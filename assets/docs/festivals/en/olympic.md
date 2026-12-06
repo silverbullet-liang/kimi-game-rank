@@ -1,25 +1,21 @@
-# International Olympic Day
+# Olympic Day
 
-June 23. This day does not commemorate a match, but an idea proposed by a Frenchman over a century ago: bring the world's young people together and let them compete. ✦
+Olympic Day is observed on 23 June, the date on which the International Olympic Committee was founded in 1894 at a congress in Paris. The day was established in 1948 to promote the Olympic movement and encourage participation in sport. In Japan, the Japan Olympic Committee holds events on the same date. ✧
 
-## Coubertin's proposal
+## The proposal
 
-On June 23, 1894, Pierre de Coubertin convened a congress at the Sorbonne in Paris, calling for the revival of the ancient Games and the founding of the International Olympic Committee. Two years later the first modern Olympics were held in Athens.
+The modern Olympic Games began with the efforts of Pierre de Coubertin, a French educator who argued that international competition in sport could promote understanding between countries. At an international congress in Paris in 1894, the IOC was founded, and the first modern Games were awarded to Athens for 1896.
 
-## Why June 23
+## The date and the Games
 
-In 1948 the IOC formally designated June 23 as International Olympic Day, marking that 1894 gathering. The stated aim was to "encourage every person, regardless of age or gender, to participate in sport".
+23 June marks the founding of the organization, not the opening of the Games. The first modern Olympics opened on 6 April 1896. The distinction matters: Olympic Day celebrates the idea and the institution, while the Games themselves follow a separate four-year cycle.
 
-## What the rings mean
+Athletes and clubs mark the date with runs, tournaments, school events and open training sessions. In many countries, Olympic athletes visit schools or community centres. The emphasis is on participation rather than competition at the highest level.
 
-Five rings for five continents; with the white background they contain the colours of every national flag at the time. Coubertin said the flag symbolised the union of the continents and athletes meeting from every country.
+## The symbols
 
-## The awkward first edition
+The five rings, designed by Coubertin, represent the five continents and are used as a symbol of the movement. The colours were chosen because every national flag contains at least one of them. The flame and the torch relay were introduced later, in the 1920s and 1930s.
 
-The 1896 Athens Games had just 14 nations and about 240 athletes, all men, in 43 events. Qualification standards were loose. One marathon runner took a wrong turn and was chased down by a judge in a carriage.
+## A shared language
 
-## What it means now
-
-No medals are awarded on Olympic Day. It simply reminds you that sport originally needed neither spectators nor rankings.
-
-> The whole world moves for one day. That is enough. ✦
+The Olympic movement has changed considerably since 1894, and the Games have been affected by politics, boycotts and financial crises. Olympic Day returns attention to the original claim: that sport can provide a shared language across borders. ✦

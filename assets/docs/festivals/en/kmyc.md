@@ -1,29 +1,25 @@
-# Korean War Memorial Day
+# Korean War Armistice Anniversary
 
-October 25. On this day in 1950, the Chinese People's Volunteers crossed the Yalu River into the Korean battlefield. ✦
+China observes 25 October as the anniversary of the entry of the Chinese People's Volunteers into the Korean War. In international sources the conflict is the Korean War (1950–1953); in Japan it is called the Chōsen War (Chōsen Sensō). The armistice was signed on 27 July 1953. ✧
 
-## A hard decision
+## The decision to cross
 
-The Korean War began in June 1950. After US forces crossed the 38th parallel, fighting reached the China-Korea border and bombs fell inside China. Whether to enter the war was debated at length; the new republic was barely a year old and its industrial base was thin.
+In October 1950, United Nations forces had advanced to the Yalu River, the border between China and North Korea. China's leadership judged this a direct security concern. On 19 October, the Chinese People's Volunteers crossed the river. The name is a formal one: the troops were sent under that designation rather than as regular formations of the People's Liberation Army.
 
-## The night of the crossing
+## The fighting
 
-On October 19 the Volunteers crossed the Yalu secretly. On October 25 the 40th Army fought its first battle near Wenjing. That is why October 25 became the memorial day.
+The war moved repeatedly between the Yalu and the 38th parallel. Both sides suffered heavy losses. The exact figures vary by source: Chinese official counts and South Korean, American and other estimates differ substantially. What is not in dispute is the scale of the mobilization and the number of casualties recorded on all sides.
 
-## Frozen potatoes and fried flour
+## Names in three places
 
-Logistics could not keep up. In temperatures of minus thirty or forty, many soldiers still had thin clothing. Rations were fried flour and frozen potatoes — a potato had to be held under the armpit until soft enough to bite.
-
-## Shangganling
-
-In 1952 the battle of Shangganling lasted forty-three days. Shellfire lowered the hill by two metres. In the tunnels, men drank rainwater and licked moisture from the rock.
+The Chinese term "Resist America, Aid Korea" describes the campaign from China's perspective. International sources use the Korean War. In Japan the war is called Chōsen Sensō; in South Korea it is often referred to by the date of its outbreak, 6·25. Each name reflects where the speaker stood.
 
 ## The armistice
 
-On July 27, 1953, the Korean Armistice Agreement was signed. There was no victor's celebration, only a ceasefire after long negotiations.
+Fighting ended with an armistice on 27 July 1953, not with a peace treaty. The demarcation line established at that time still forms the basis of the boundary between the two Korean states. The anniversary on 25 October in China marks the decision to enter the war; the Korean armistice date is remembered separately on the peninsula.
 
 ## What is remembered
 
-Not a number, but a group of young people who held the line under wildly unequal conditions. Many never came back.
+For the generation that fought, the date recalls individuals who did not return. For later generations, the war is a reference point for China's place in the early Cold War and for the division of the Korean peninsula that continues today.
 
-> They crossed the Yalu; some never crossed back. ✦
+> A river crossing, an armistice, and a boundary that remains. ✧

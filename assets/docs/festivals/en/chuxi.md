@@ -1,25 +1,23 @@
 # New Year's Eve
 
-The last day of the old year. In Chinese tradition it is a threshold: cross it and you are a year older, whether you asked for it or not. ✦
+The last evening of the lunar year is New Year's Eve in China, a night when the old and new years are said to meet. The central custom is a reunion dinner, followed by staying awake until midnight. In Japan, the equivalent evening is called Ōmisoka and is observed on 31 December. ✧
 
-## Before dusk: paste
+## The table
 
-Spring couplets, fu characters, paper cutouts. The fu is sometimes pasted upside down, because "upside down" and "arrive" sound alike. Once the red paper goes up, the whole lane changes mood — even the wind seems invited to the celebration.
+The reunion dinner is the year's most important meal. Fish is served because its name sounds like "surplus," and in many families a portion is left uneaten to suggest abundance carried into the new year. Dumplings are eaten in northern China; in the south, rice cakes and longer noodles appear. Dishes are chosen for what they sound like as much as what they taste like.
 
-## Dusk: the reunion dinner
+## Before the meal
 
-What matters is not the dishes but who is present. Everyone who can come has come, and an empty place is still set for those who cannot. Fish must appear, and must not be finished — "surplus every year" is one rule nobody breaks.
+Before the family sits down, offerings are made to ancestors. In many households, the table is set with extra places. The meal is not simply a feast; it is an occasion at which the family includes those who are no longer present.
 
-## Night: staying awake
+## The hours after dinner
 
-The family sits together — watching television, talking, anything but sleeping. The old term is shousui, guarding the year. Children collapse first; adults make it to midnight, keeping watch on behalf of everyone.
+After the meal, many families watch the Spring Festival Gala, a television programme broadcast since 1983. Fireworks are set off around midnight, though many cities restrict them. Red envelopes containing money are given to children and younger relatives.
 
-## Midnight: noise and messages
+## Staying awake
 
-The countdown, firecrackers, and greetings arriving all at once. Someone's first message is forwarded to a hundred people; someone else wrote one real sentence. You can tell which is which.
+The custom of staying up until midnight is called shousui, literally "guarding the year." In older households, the family remained awake until the new year arrived and then lit incense or fireworks. The practice is less common now, but the phrase survives.
 
-## After midnight: dumplings
+## A night between years
 
-In the north, dumplings at the hour of zi; the word sounds like "exchange of the hour". A coin is hidden in one of them, and whoever bites it is declared lucky for the year.
-
-> One night, two years — a ceremony the Chinese hold for time itself. (◕‿◕)
+New Year's Eve is one of the few occasions defined by a threshold. It has no fixed content beyond the idea of transition: a meal, a gathering, a moment at which the calendar changes. The customs attached to it are ways of making that moment tangible. ✦

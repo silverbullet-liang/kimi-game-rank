@@ -1,25 +1,23 @@
 # Chongyang Festival
 
-The ninth day of the ninth lunar month. Two nines stacked — the greatest of the "yang" numbers — hence "Double Yang". Three keywords: climbing, chrysanthemums, respect for elders. ✿
+The Chongyang Festival falls on the ninth day of the ninth lunar month. It is also known as the Double Ninth Festival. In Japan, the same date is one of the five seasonal festivals, known as Chōyō, and is observed with chrysanthemum displays. In China, the day is associated with climbing heights, chrysanthemums and respect for the elderly. ✧
 
-## The story of Huan Jing
+## Why nine
 
-Legend says that in the Eastern Han, Huan Jing of Runan studied under Fei Changfang. His master warned him: on the ninth of the ninth, disaster would strike his family. They must climb a height, wear dogwood and drink chrysanthemum wine. They did; that evening they returned to find their chickens, dogs and sheep dead — the disaster had fallen on the animals instead.
+In Chinese numerology, nine is a yang number, and the ninth day of the ninth month brings two yang values together. The name Chongyang means "double yang." The number is also a homophone for "long lasting," which gives the day an association with longevity.
 
-## Why climb
+## Climbing
 
-Early September air is clear and high; from a height you see far. The ancients revered the number nine and believed that on this peak of yang energy one should escape the heavy air below. In practice it was probably the earliest excuse for an autumn outing.
+The central custom is to climb a hill or a high place. In earlier centuries, people climbed to avoid illness and misfortune, and the act was accompanied by drinking chrysanthemum wine. In cities without hills, people climb towers or staircases in parks.
 
-## What is dogwood
+## The flower
 
-A plant with a sharp scent, thought to drive away insects and evil. Wearing dogwood on Chongyang peaked in the Tang dynasty. Wang Wei's line — "I know my brothers climbed today, with dogwood everywhere, one person missing" — was written about this day.
+Chrysanthemums bloom around this season. They are associated with endurance and with the ninth month, and displays are held in many places. In Japan, the imperial chrysanthemum is a distinct symbol, and the festival developed in a different direction from the Chinese one.
 
-## Chrysanthemum wine
+## A day for older people
 
-Chrysanthemums bloom in autumn and were admired for surviving frost; the wine was drunk for long life. Today's Chongyang cakes and chrysanthemum tea descend from the same idea.
+In 1989, the day was designated a festival for respect of the elderly in China. Visits to older relatives, community meals and public events are common. The association with longevity made this a natural extension of the older customs.
 
-## Why it became an elders' day
+## A poem from the ninth month
 
-In 1989 China named the ninth of the ninth "Elders' Day". "Nine" sounds like "long-lasting". The shift felt natural: a day once used to pray for long life came to honour those still living it.
-
-> Climb high to see far; respect elders to remember long. ✿
+A well-known poem by Wang Wei describes the festival: "Alone, a stranger in a strange land, I climb on the Double Ninth; I know that my brothers have gone up, but miss me among the dogwood." The poem is short, but it holds the two sides of the day — climbing and separation. ✿

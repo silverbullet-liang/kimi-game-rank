@@ -1,25 +1,23 @@
-# Christmas Day
+# Christmas
 
-December 25. The most interesting part of this story is not Santa Claus, but how a habit of dropping coins turned into the world's biggest shopping season. ✦
+Christmas is observed on 25 December as the Christian celebration of the birth of Jesus. It is also a widely observed secular and cultural holiday in many countries, including China and Japan, where it is marked with decorations, gifts and meals rather than as a public holiday. ✧
 
-## Coins in the stockings
+## The date
 
-Saint Nicholas, a bishop, secretly helped the poor. Hearing that a family's three daughters had no dowry, he dropped three bags of gold through the window at night; they landed in stockings hung by the fireplace to dry. Hence the Christmas stocking.
+The choice of 25 December is not specified in the biblical accounts. The date became established in the Western church in the fourth century. Orthodox churches that follow the Julian calendar celebrate Christmas on 7 January of the Gregorian calendar. The date is therefore a matter of tradition rather than a recorded historical birthday.
 
-## Who fixed the date
+## The tree and the lights
 
-The Gospels do not give a date for Jesus' birth. In the fourth century the Roman church chose December 25, possibly absorbing midwinter festivals. As the day spread, it mixed with local customs.
+The Christmas tree tradition developed in German-speaking areas in the early modern period and spread widely in the nineteenth century. Electric lights replaced candles in public displays after the late nineteenth century. In China and Japan, decorated trees and illuminations are common in shopping areas in December.
 
-## Where Santa came from
+## The figure of Santa Claus
 
-Nicholas was a fourth-century bishop; Dutch people called him Sinterklaas. Dutch immigrants carried the name to America, where it became Santa Claus. The red-and-white figure was shaped by nineteenth-century artists and twentieth-century advertising.
+The modern figure of Santa Claus developed from several traditions, including the story of Saint Nicholas, a fourth-century bishop known for giving gifts. The familiar red-suited image was popularised in the nineteenth and twentieth centuries, partly through advertising and illustration. Different countries have their own gift-bringing figures.
 
-## Trees and lights
+## The gifts and the meal
 
-Germans first decorated evergreen trees at Christmas. In the nineteenth century Queen Victoria and Prince Albert brought the tree into the British court, and it spread across Europe. Before electric lights, real candles burned on the branches.
+In many countries, gifts are exchanged on 24 or 25 December, and families share a meal. In the United Kingdom and the United States, the meal centres on roast turkey; in other places, different dishes are traditional. The content of the meal varies far more than the date.
 
-## Today
+## A holiday with two faces
 
-Religious observance and commercial spectacle coexist. Some go to church; others only care about the sales. Both belong to the day — it has always absorbed new things.
-
-> The bishop in the story dropped the coins and slipped away. That gesture matters more than the gifts. ✦
+Christmas is both a religious observance and a widely shared cultural holiday. In China and Japan, the cultural form predominates: lights, decorated trees, gifts and gatherings. The holiday's endurance in non-Christian settings reflects the appeal of a midwinter occasion built around light and generosity. ✦

@@ -1,25 +1,25 @@
-# Victory over Japan Memorial Day
+# Victory over Japan Day in China
 
-September 3. In 2014 the National People's Congress Standing Committee made this a national memorial day — because on September 2, 1945, Japan formally signed the surrender, and the news reached the world the next day. ✦
+China marks 3 September as the day its war with Japan ended. Internationally, the term V-J Day is used for both 15 August 1945, when Japan's acceptance of the Potsdam Declaration was announced, and 2 September, when the surrender instrument was signed in Tokyo Bay. The Chinese date follows the latter, and is also linked to the surrender ceremony held in Nanjing on 9 September. ✧
 
-## The streets of China that day
+## A city in the street
 
-When the news spread, the streets of Chongqing, Chengdu and Kunming filled with people. Some set off every firecracker they had saved; some sang in the road; strangers embraced. Photographers could not keep up — everyone wanted a picture marked "victory".
+Photographs from August and September 1945 show crowds in Chongqing, Kunming and other cities. People marched, set off firecrackers and embraced strangers. The war had reached the interior; the news reached it too.
 
-## The silence behind a number
+## The document and the date
 
-Fourteen years of war left more than 35 million Chinese military and civilian casualties. The number is too large to picture. Put another way: roughly one in six Chinese people was wounded or lost a family member in that war.
+The surrender instrument was signed on 2 September. China's observance on 3 September reflects the day the news was received and the subsequent procedures in the China theatre. Historians note that the sequence of announcement, signing and local ceremonies explains why several dates are kept in different places.
 
-## Why September 3
+## The long count
 
-On September 2, 1945 Japan signed the surrender aboard the Missouri. The then-nationalist government declared the following day, September 3, Victory Day. In 2014 the NPC Standing Committee reaffirmed the date in law.
+The conflict is dated in Chinese historiography from 1937, and in some accounts from 1931. International works usually give 1937–1945 and call it the Second Sino-Japanese War. The two starting points correspond to the Marco Polo Bridge Incident and the Mukden Incident respectively.
 
-## After the victory
+## Names in three places
 
-Victory was not an ending. The years that followed brought reconstruction, trials, and the empty places in countless homes. Remembering victory includes remembering those who did not live to see it.
+The Chinese term is the War of Resistance against Japanese Aggression; international sources use the Second Sino-Japanese War; Japanese sources use the Japan-China War. Each name carries its own emphasis. Reading them side by side gives a fuller picture than any one of them alone.
 
-## Why remember today
+## Three dates, one war
 
-Because some people deny that history. Remembering the date, the numbers, and the people in the street is the minimum form of resistance.
+For the generation that lived through it, the date marked the end of displacement and the return of soldiers. For later generations, it is a reference point for a war that connected China's history to a global conflict.
 
-> On victory day the streets were full of laughing people. There were tears in the laughter. ✦
+> A date on a calendar, and the different ways a war is remembered. ✧

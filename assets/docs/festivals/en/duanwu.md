@@ -1,25 +1,23 @@
 # Dragon Boat Festival
 
-The fifth day of the fifth lunar month. The most interesting part is not the racing — it is the food and rituals invented to stop fish from eating one man. ✿
+The Dragon Boat Festival falls on the fifth day of the fifth lunar month. It is observed in China and in many other East Asian countries under different names; internationally it is often called the Dragon Boat Festival, and in Japanese it is known as Tango no Sekku. The festival is associated with rice dumplings, dragon boat racing and the poet Qu Yuan. ✧
 
-## A man jumped into the river
+## The poet
 
-In 278 BC, Qin forces took the Chu capital. Qu Yuan — a Chu minister and author of the "Li Sao" — drowned himself in the Miluo River on the fifth day of the fifth month. Fishermen heard the news and went out in boats to look for him. They found nothing.
+The best-known story links the festival to Qu Yuan, a poet and official of the state of Chu in the fourth century BCE. According to tradition, he drowned himself in the Miluo River after his advice was rejected and his state fell. Local people are said to have gone out in boats to look for him and to have thrown rice into the water.
 
-## How zongzi began
+## The search that became a race
 
-People threw rice into the river so the fish and dragons would eat that instead of his body. Then someone dreamed Qu Yuan appeared and said the rice had been stolen by the Dragon King; wrap it in leaves and tie it with five-coloured thread. Hence the leaves and the string.
+The boat search in the story is the origin traditionally given to dragon boat racing. Teams race long boats with a dragon head, paddling to drums. The races are held on rivers and lakes, and in recent decades the festival has become an international sport with teams outside China.
 
-## The boats were searching too
+## The wrapped rice
 
-Fishermen rowed and searched; drumbeats carried sound further and scared fish away. Today's racing descends from a search that failed.
+Zongzi are parcels of glutinous rice wrapped in leaves, with fillings that vary by region — dates, beans, pork, salted egg yolk. The name and the shape are as old as the story. In northern China, sweet fillings are more common; in the south, savoury ones.
 
-## Two other versions
+## The herb and the charm
 
-One commemorates Wu Zixu, a Wu minister thrown into a river. Another honours Cao E, a fourteen-year-old girl who searched seventeen days for her drowned father and then jumped in herself. All are true in their own way — the Chinese like a day that holds more than one person.
+An older layer of the festival involves protecting against illness at the start of summer. Mugwort and calamus are hung at doors, and in some regions people wear a sachet containing herbs. A five-coloured thread is tied around the wrists of children. These customs predate the Qu Yuan story.
 
-## Mugwort and realgar
+## Two layers of one day
 
-Mugwort and calamus hang over doorways; a "king" is written on children's foreheads; realgar wine is poured. Superstitious now, but essentially an ancient mosquito-and-epidemic plan: the fifth month is hot and wet, and insects thrive.
-
-> A day spent searching a river became a day for eating rice cakes. ✿
+The festival combines a memorial for a poet with practices for the season. Both are part of the day, and neither fully explains the other. That layering is typical of Chinese seasonal festivals, in which a later story settles on an earlier set of customs. ✿

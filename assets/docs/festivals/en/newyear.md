@@ -1,21 +1,21 @@
 # New Year's Day
 
-January 1 arrives quietly. Most people cross it asleep and notice the changed calendar only after they wake up. ✧
+1 January is the first day of the Gregorian calendar in international use. In China it is a public holiday, observed alongside the older lunar new year, which follows a different calendar. In Japan, 1 January is likewise the start of the calendar year and is called Ganjitsu. ✧
 
-## Why this date
+## Two new years
 
-The Romans put it on January 1 because January comes from Janus, the two-faced god — one face looking back, one looking forward. Rather human of them, really.
+China marks the start of the numbered year on 1 January, and the start of the lunar year on a date that moves each year between late January and February. The two observances have different histories. The Gregorian date became the official new year in the twentieth century; the lunar date remains the basis of the traditional festival cycle.
 
-## The word used to mean something else
+## What the holiday looks like
 
-In China, yuandan once meant the first day of the lunar year. When the Gregorian calendar was adopted in 1912, January 1 took the name and the lunar New Year became Spring Festival. The word was, in effect, borrowed.
+In Chinese cities, 1 January is a three-day holiday in many years. People travel, gather with friends and attend concerts or countdown events held on the preceding evening. It is generally a quieter occasion than the lunar new year, which involves family reunions and a longer set of customs.
 
-## Not everyone starts the year here
+## A page torn off
 
-Nowruz falls on the spring equinox. Rosh Hashanah comes in autumn. The Chinese New Year follows the lunar calendar. One planet, several calendars, all perfectly reasonable.
+The familiar image of the new year is a desk calendar with one page left at the end of December. On 1 January, that page is removed and a new one appears, empty. The object is simple, but it makes the passage of time visible in a way that a clock does not.
 
-## How it is spent now
+New Year's Day is one of the few occasions that is explicitly about a beginning rather than a memory. The calendar does not require a resolution; it simply offers a page with nothing written on it yet. Many people find that enough.
 
-Some count down, some write resolutions, some just turn the page. The one that actually works might be the least glamorous: clear out last year's clutter and make room.
+## How other places mark it
 
-> Modest resolutions survive longer. Make it to February and you are winning. (｡･ω･｡)
+In Japan, the first days of January are a period for visiting shrines and temples and for sending New Year greetings. Fireworks and countdowns are common in many countries. The date is shared; the customs attached to it are local. ✧

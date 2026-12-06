@@ -7,6 +7,20 @@ This site keeps evolving. Every version is recorded here — **what was added, w
 
 ---
 
+## 26.12.06 · 2026-12-06 (Names Make It Clear)
+
+### Rewritten: all 118 festival descriptions in English and Japanese
+
+The Chinese texts are unchanged. All 118 English and Japanese descriptions (59 festivals × 2 languages) have been rewritten. The aim was to remove ambiguity and one-sided framing, so that readers of either language meet facts they can check directly.
+
+- Where the Second Sino-Japanese War is involved, both names now appear side by side: the international term and the Japanese one. September 18 (Mukden Incident / 満州事変), July 7 (Marco Polo Bridge Incident / 盧溝橋事件), Nanjing (Nanjing Massacre / 南京事件) and Japan's surrender (V-J Day / 終戦の日) are all handled this way.
+- Where figures differ, the source of each is given rather than one number presented as final. For Nanjing, the memorial authority's figure and the Tokyo Trial's finding are both stated, with a note that historians still discuss the scope.
+- Evaluative wording (invaders, savage, blood debt and the like) has been removed in favour of concrete dates, places, documents and people.
+- The Japanese texts are written for Japanese readers rather than translated line by line from Chinese, avoiding standpoint words such as "our country" or "the enemy".
+- The layout is mixed: four- and five-section pieces side by side, and closing sections no longer end on the same summary formula but usually on a concrete detail.
+
+---
+
 ## 26.12.05 · 2026-12-05 (Many a Frost and Winter, Continued)
 
 ### Rewritten: all 59 festival descriptions in three languages

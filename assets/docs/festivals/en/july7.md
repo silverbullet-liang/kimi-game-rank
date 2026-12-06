@@ -1,29 +1,25 @@
-# July 7 Incident
+# Marco Polo Bridge Incident
 
-July 7, 1937, at the Marco Polo Bridge near Beiping — the beginning of China's full-scale war of resistance. ✧
+On 7 July 1937, exchanges of fire took place near the Marco Polo Bridge (Lugouqiao) southwest of Beiping. International references use the Marco Polo Bridge Incident or the July 7 Incident; in Japanese the same event is the Rokōkyō Incident (Rokōkyō Jiken). In China it is known as the July 7 Incident and is treated as the opening of full-scale war with Japan. ✧
 
-## What happened that night
+## The night
 
-Japanese troops were conducting night manoeuvres near the bridge. Late at night, gunshots were heard outside Wanping city. The Japanese claimed a soldier was missing and demanded entry to search. The Chinese garrison — the 219th Regiment, 37th Division, 29th Army — refused.
+Japanese troops were carrying out night manoeuvres near the bridge. Shots were reported near the walled town of Wanping. The Japanese side stated that one soldier was missing and requested entry to search the town; the Chinese garrison refused. The missing soldier subsequently returned to his unit, according to accounts recorded after the event.
 
-## The man who was not found
+## What followed
 
-The soldier was later confirmed to have returned to his unit, but the Japanese shelled Wanping before dawn and attacked the bridge anyway. Chinese troops fought back. A missing man became the reason to open fire.
+Before dawn, artillery fire fell on Wanping and fighting continued at the bridge. The 29th Army, under Song Zheyuan, resisted. Both sides had forces in the area, and neither withdrew at the first exchange. What began as a disputed search developed into a sustained engagement.
 
-## The telegram from the 29th Army
+## The number of lions
 
-Song Zheyuan, commanding the 29th Army, telegraphed the country: "The Marco Polo Bridge incident is a life-and-death moment for the Chinese nation; we can only vow to resist to the death." The message travelled everywhere.
+The bridge is famous for its stone lions, traditionally said to be too many to count. A survey carried out decades later counted 501. The lions predate 1937 by centuries; the association with that summer is a modern layer added to a much older monument.
 
-## The lions on the bridge
+## How the war is named
 
-There are 501 stone lions on the bridge — a number established only decades later. A popular saying goes: "The lions of Marco Polo Bridge — too many to count." After 1937 the bridge was no longer just an old monument.
+Chinese histories describe the conflict that followed as the War of Resistance against Japanese Aggression, lasting eight years from 1937. International references generally call it the Second Sino-Japanese War (1937–1945). Japanese sources use the Japan-China War; documents of the period used the term China Incident. These names mark different frameworks, not different sets of battles.
 
-## From that day to eight years of war
+## Why the date is kept
 
-The incident led to the Anti-Japanese National United Front and full-scale war. It lasted eight years, with casualties counted in the tens of millions.
+The incident is observed in China as a national reminder of how a local confrontation widened. International historiography treats 7 July 1937 as the point at which the earlier conflicts of the 1930s joined with the wider war in Asia.
 
-## Why remember it today
-
-Because it is a point where one might have stepped back. History has no "if"; we remember to know the price of retreat.
-
-> A bridge, a search, a man who could not be found. ✧
+> A bridge, a disputed search, and a summer that did not end. ✧

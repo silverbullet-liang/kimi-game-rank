@@ -1,27 +1,21 @@
-# Founding Day of the Communist Party of China
+# Founding Anniversary of the Communist Party of China
 
-July 1. The anniversary of the founding of the Communist Party of China. Its story did not begin in Beijing, but in a shikumen house in Shanghai and on a boat on South Lake in Jiaxing. ✦
+The Communist Party of China dates its founding to July 1921, when delegates met in Shanghai and, on the final day, on a boat on South Lake in Jiaxing. International sources refer to this as the founding congress of the Communist Party of China; in Japanese the party is called the 中国共産党 and the event its 結党. ✧
 
-## Why this date
+## The meeting
 
-The First National Congress opened on July 23, 1921. So why commemorate July 1? During the war, the exact opening date could not be confirmed in Yan'an, so the first day of July was chosen. The real date was later established, but the anniversary remained.
+The First National Congress opened in Shanghai on 23 July 1921. Delegates represented small Marxist groups that had formed in several cities after the May Fourth Movement. The meeting was interrupted and moved to Jiaxing, where the final session took place on a boat on South Lake.
 
-A date born of wartime uncertainty became a settled tradition.
+## The number of people
 
-## The shikumen and the lake
+The number of delegates is usually given as thirteen, representing a small number of organized members — around fifty, according to the most common count. No photograph of the opening session exists. The dates and the roster have been established from later recollections and documents, and scholars continue to examine details of the record.
 
-The congress opened at 106 Wangzhi Road in Shanghai's French concession (today 76 Xingye Road). When the meeting was discovered, delegates moved to a sightseeing boat on South Lake in Jiaxing and finished the final session there.
+## From a small room to a large party
 
-## A dozen people
+The founding congress passed resolutions on the party's programme and organization. The organization that began with a handful of delegates grew through the revolutionary period and became the ruling party of the People's Republic of China in 1949. This trajectory is one of the reasons the founding date is observed.
 
-There were thirteen delegates, representing just over fifty members nationwide. Some later died for the cause, some defected, some drifted away. Mao Zedong and Dong Biwu later recalled that boat in verse.
+## How the date is marked
 
-## Why a boat matters
+July 1 is observed as the party's founding day in the People's Republic of China, although the congress itself met in late July. The difference between the commemorated date and the documented date is noted in historical accounts. Anniversaries are marked with exhibitions, meetings and party history activities.
 
-It was no grand vessel, just an ordinary sightseeing boat. Yet the Party calls it the "red boat" — the original shape of an organisation: a few people crowded together, forced to speak quietly.
-
-## What the day recalls
-
-Not how great any one person was, but the situation facing a group of fifty-odd people: few, in danger, taken seriously by no one. Everything that came later grew out of that small room and that small boat.
-
-> A small beginning is worth remembering. ✦
+> A room in Shanghai, a boat in Jiaxing, and a date that became a holiday. ✧

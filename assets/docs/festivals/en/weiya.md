@@ -1,23 +1,25 @@
-# Weiya
+# Weiya: The Year-End Dinner
 
-The last "tooth sacrifice" of the year, taken very seriously in southern Fujian and Taiwan. It falls on the sixteenth day of the twelfth lunar month, before New Year's Eve — the original office party. (๑•̀ㅂ•́)و
+Weiya is a year-end meal customary in southern China, especially in Guangdong and among Cantonese-speaking communities. On this day, employers traditionally host a dinner for employees. In Japanese the custom is not part of the standard calendar; the closest equivalent is the year-end party, called bōnenkai. ✧
 
-## What is a "ya"
+## Why "ya"
 
-Merchants once worshipped the earth god on the second and sixteenth of every lunar month. The second month's was the first ya, the twelfth month's the last. Business at both ends of the year, duly acknowledged.
+The word ya refers to the old trade associations, or guilds, whose members gathered at the end of the year. The meal began as an occasion for merchants and craftsmen to thank one another and settle accounts. Over time it became a general company dinner.
 
-## The chicken head pointed at someone
+## The menu
 
-In the old days the boss turned the chicken head toward an employee — meaning "don't come back next year". The person at the receiving end went cold, and the whole table went quiet. More subtext than text at this dinner.
+Dishes are chosen for their names as much as their taste. Fish appears because the word for fish sounds like the word for surplus; a whole chicken suggests completeness; spring rolls are said to resemble gold bars. The menu is an argument made in food.
 
-## Now it points to good luck
+## Who sits where
 
-Pointing the head at oneself, or quietly hiding it, evolved into "I keep the chicken head, the company keeps the luck". Nobody need panic — though the boss may still be doing arithmetic.
+In traditional weiya, the seating arrangement carries meaning. Senior staff and important clients sit at the main table. In some companies, the order in which dishes are served follows a fixed sequence, and speeches are made between courses.
 
-## Who pays
+## The chicken head
 
-Traditionally the employer thanked the staff. Many companies now fold it into the annual dinner, but the older generation remembers the principle: the person who made the money picks up the bill.
+In some Cantonese settings, the head of the chicken is placed facing a particular person — often the oldest or the most senior guest. This is a sign of respect, though it can also be a source of awkwardness for those unfamiliar with the convention.
 
-## A year-end summary served with rice
+## The chicken head
 
-Weiya is both a celebration and a preview: the books close here, wages and favours settled together. (๑•̀ㅂ•́)و✧
+In recent decades, weiya has become less tied to trade associations and more closely associated with company culture. Some workplaces have replaced the formal dinner with a simpler gathering. The custom remains most visible in southern China and in overseas Cantonese communities.
+
+> A table of named dishes, and a year closed over dinner. ✧

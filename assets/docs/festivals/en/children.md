@@ -1,25 +1,23 @@
 # Children's Day
 
-June 1 — the one day in China when being childish is fully legitimate. Adults tag along to ask for gifts; children can skip homework with a clear conscience. (ﾉ◕ヮ◕)ﾉ
+China observes Children's Day on 1 June. The date is also used in many other countries, though the purpose and the name differ. Internationally, 20 November is observed as Universal Children's Day, established by the United Nations. In Japan, Children's Day falls on 5 May and is tied to the Boys' Festival tradition. ✧
 
-## It began seriously
+## A day with different dates
 
-International Children's Day was proposed in Geneva in 1925 to secure children's rights to survival, health and education. It was never about sweets; it was a promise.
+The Chinese observance on 1 June is linked to the international Children's Day promoted in the twentieth century. The date was designated by the Chinese government in 1949. In other parts of the world, children's days are held on different dates, reflecting local histories rather than a single global calendar.
 
-## Chinese children first celebrated in April
+## What the day looks like
 
-In 1931 the China Child Welfare Association suggested April 4 as Children's Day. Celebrations meant speeches, singing and health checks. After 1949, June 1 became the date in China.
+Schools hold performances, games and ceremonies. Parents give gifts and take children to parks, zoos or exhibitions. In cities, shopping centres and entertainment venues offer children's events. The day is generally cheerful and is one of the few public holidays framed entirely around children.
 
-## How the presents grew
+## The older festival
 
-The earliest gifts were probably a pencil, an eraser, a picture book. Then toys, clothes, amusement parks. Today some children receive gifts costing more than an adult's monthly salary. The intention has not changed; only the way of showing love has swollen.
+China also has a traditional children's festival, the Duanwu or Dragon Boat Festival, which includes customs for children such as wearing five-coloured threads. The modern Children's Day is separate from it. Japan retains a distinct tradition on 5 May, when families display armour and fly carp-shaped streamers.
 
-## Adults celebrate too
+## A question underneath
 
-Social feeds fill with "grown-up children". What they want is not a gift but a legitimate excuse: today I am allowed to be immature. Not a bad thing — adults occasionally need someone to say "today you're in charge".
+The day is nominally about the rights and well-being of children. International observances emphasise the right to education, protection and care. In practice, the holiday is often experienced as a day of gifts and activities — a legitimate pleasure that sits alongside more serious concerns.
 
-## A reminder
+## A day that is theirs
 
-What Children's Day should really fight for is not a few hours of joy but the promise that children can grow up safely tomorrow. That work is still unfinished.
-
-> Making a child laugh is the minimum. ✿
+A day dedicated to children says something about how a society orders its priorities. The forms it takes — performances, presents, a holiday from school — are less important than the recognition that childhood deserves time and attention of its own. (ﾉ◕ヮ◕)ﾉ

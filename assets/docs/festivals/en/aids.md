@@ -1,25 +1,21 @@
 # World AIDS Day
 
-December 1. The red ribbon is the most visible symbol of this day, but its meaning is often misread — it is not a warning, it is remembrance. ❀
+World AIDS Day is observed on 1 December. It was established in 1988 by the World Health Organization and is now coordinated by UNAIDS. The day is marked by events to raise awareness of HIV, to support people living with the virus, and to remember those who have died. In Japan and China, the day is observed with public health campaigns and red ribbon displays. ✧
 
-## How the ribbon began
+## The red ribbon
 
-In 1991 a group of New York artists wanted a symbol of care for people with AIDS. They chose red — passion and love — and made it into a knotted loop. The idea came partly from yellow ribbons worn during the Gulf War, waiting for loved ones to come home.
+The red ribbon is the international symbol of solidarity with people living with HIV and AIDS. It was created in 1991 by a group of artists in New York. The loop is said to represent a continuous commitment, and the colour red signifies both loss and the ongoing effort to respond.
 
-## Why red
+## What the day addresses
 
-Red also stands for blood and life. The loop means "I care, I have not forgotten". The wearer need not be ill or work in the field; it only says: I did not look away.
+HIV is a virus that attacks the immune system. It is transmitted through specific routes, and it is not spread through ordinary contact such as shaking hands, sharing meals or coughing. Much of the day's educational work is aimed at correcting misunderstandings about transmission and reducing stigma.
 
-## Where the day came from
+## The change over time
 
-In 1988 the World Health Organization designated December 1 as World AIDS Day. The first theme was "Join the World, Fight AIDS". Each year since has had its own — "Women and AIDS", "Testing and Treatment", and others.
+When the day began, an HIV diagnosis was often a fatal one. Antiretroviral treatment developed in the 1990s changed that. With treatment, many people with HIV live long lives and the virus can be undetectable and untransmittable. The day's message has shifted accordingly from fear toward testing, treatment and support.
 
-## Things still worth saying
+Governments publish reports, health organisations offer testing, and communities hold remembrance events. Memorial gardens and candlelight vigils are common. In some countries, the day is an occasion to review national strategies and funding.
 
-Everyday contact does not transmit HIV — not handshakes, hugs, shared meals or mosquitoes. Transmission is through blood, from mother to child, and through sexual contact. Fear and discrimination often hurt more than the virus.
+## The part that has not changed
 
-## What has changed
-
-Antiretroviral therapy lets people with HIV live long, healthy lives; when viral load is undetectable, sexual transmission risk drops to effectively zero. "U=U" — undetectable equals untransmittable — is the most important piece of science communication of recent years.
-
-> Wearing a ribbon says: I see you, and you are still here. ❀
+The medical situation has changed substantially since 1988, but the social one has changed less evenly. Stigma, unequal access to treatment and gaps in education remain. The day persists because those problems do not end when a treatment exists. ❀

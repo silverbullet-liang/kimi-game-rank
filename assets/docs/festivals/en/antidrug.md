@@ -1,27 +1,21 @@
 # International Day against Drug Abuse
 
-June 26. Behind this date is a long line stretching from a beach more than a century ago to the present day. ✧
+The International Day against Drug Abuse and Illicit Trafficking is observed on 26 June. It was designated by the United Nations in 1987. In China, the date is also linked to the anniversary of the destruction of opium at Humen in 1839. In Japan, the same UN day is observed, with a separate national campaign in June and July. ✧
 
-## Humen beach, 1839
+## The Humen bonfire
 
-In June 1839 Lin Zexu publicly destroyed seized opium on the beach at Humen, Guangdong — around 20,000 chests over twenty-three days. They did not burn it: burned opium soaks into soil and people dig it back up. They soaked it in seawater and lime, then washed it out to sea.
+In 1839, the official Lin Zexu oversaw the destruction of a large quantity of opium at Humen in Guangdong. The opium was mixed with lime and salt and flushed into the sea over a period of weeks. The action became a defining episode in the history of China's relations with the British Empire and preceded the First Opium War.
 
-The episode became a spark for the First Opium War.
+## What the date connects
 
-## Vienna, 1987
+The modern UN day addresses drug abuse and trafficking as public health and law enforcement issues. The Chinese observance also draws on a historical memory of opium imports. The two frameworks are different — one contemporary and international, the other historical and national — and they meet on the same date.
 
-A UN conference in Vienna adopted the slogan "Love life, not drugs" and designated June 26 as the International Day against Drug Abuse. The date was chosen to correspond with the start of the Humen destruction in June 1839.
+## The international framework
 
-## The image you see on posters
+The UN day was established to strengthen action against drug production, trafficking and abuse. Campaigns use the date for educational events, treatment awareness and community programmes. Organizations emphasise prevention and access to treatment as well as enforcement.
 
-Poppies are quite beautiful. Posters put them next to skulls and needles precisely because beauty is part of the danger — it lowers your guard.
+The substances at issue have changed since 1839, and so have the patterns of use and trade. International estimates of the scale of the drug trade vary by source and by year. What remains constant is the public health concern that the day is designed to address.
 
-## Attitudes are shifting
+## Two histories, one date
 
-The emphasis used to be punishment; increasingly it is treatment and return to society. A grim reason: lock people up and demand remains, so supply returns.
-
-## One practical thing
-
-If someone near you is caught in drugs, do not open with judgement. Let them know first that someone will pull, rather than wait for them to hit bottom.
-
-> The day says "no"; the answer is "stay alive". ✧
+The date carries two histories that are not identical. Recognising both makes the observance more informative: a campaign about present-day drugs, and a reminder of a moment when a government confronted an import it considered harmful. ✧

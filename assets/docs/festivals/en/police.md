@@ -1,25 +1,21 @@
 # Chinese People's Police Day
 
-January 10 — established in 2021, with the date taken from "110", the emergency number every Chinese citizen knows. ✦
+China observes 10 January as Chinese People's Police Day. It was designated in 2021 to recognise the work of the police. The date is tied to the founding of the people's police forces in the 1940s. Internationally, different countries mark police or law enforcement days on different dates. ✧
 
-## Why January 10
+## The origin of the date
 
-The 110 emergency line spread nationwide from the 1980s. To ordinary people those three digits mean "someone to call when things go wrong". Making the holiday January 10 turns the number into a date.
+The date refers to the establishment of the first people's police organization in 1947, in the period before the founding of the People's Republic. The institution that began at that time developed into the present public security system. The anniversary was formalised in 2021.
 
-## The early days of 110
+## What the day recognises
 
-In 1986 the Ministry of Public Security asked cities to set up 110 service desks. The earliest equipment was modest: a few telephones, a few operators, a sheet of paper for notes. From that to today's command platforms took decades.
+The observance honours police officers, including those who have died in the line of duty. Ceremonies include flag-raising, wreath-laying and reviews. Public events also explain the work of the police in traffic, crime prevention and emergency response.
 
-## An ordinary case
+## The number 110
 
-Most police work is not pursuit but small matters: keys locked inside, neighbours arguing, an elderly person who wandered off, a car stuck at midnight. None make good stories, but together they make up most people's sense of safety.
+In China, 110 is the emergency telephone number for the police. The number appears frequently in public education about the day. Campaigns remind people when to call and how to report an emergency, and warn against making false or unnecessary calls that occupy the line.
 
-## Ranks and epaulettes
+Unlike many commemorations, the day carries an explicit practical message: know how to reach help and use the service responsibly. Public security organs use the date for open days and for publishing information about their work.
 
-Police ranks show as one, two or three bars. Few people can tell them apart, but everyone recognises "this is a police officer". That is the point of a uniform: in need, you know whom to look for.
+## 110
 
-## What happens on the day
-
-Police stations hold flag-raising ceremonies, oaths and open days. Someone brings a bowl of hot soup; someone posts "110, thank you". The most practical tribute is probably cooperating with a routine check and not tying up the emergency line.
-
-> One number; behind it, many sleepless nights. ✦
+The day recognises an institution that is present in everyday life — on the street, in traffic, in emergencies. Its purpose is both commemorative and educational: to remember those who died and to explain how the living can use the service well. ✦

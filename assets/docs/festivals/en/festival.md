@@ -1,25 +1,23 @@
 # National Day
 
-October 1. On this day in 1949 the Central People's Government of the People's Republic of China was founded. For many, it feels more like "finally, a few days off". ✦
+China's National Day is observed on 1 October, the date on which the People's Republic of China was proclaimed in 1949. It begins a week-long public holiday known as Golden Week, during which travel and tourism reach their highest levels of the year. Internationally, the date is noted as the founding anniversary of the People's Republic. ✧
 
-## The afternoon of the founding ceremony
+## The proclamation
 
-At 3 p.m. on October 1, 1949, Mao Zedong declared from the Tiananmen rostrum: "The Central People's Government of the People's Republic of China is founded today." The first five-starred flag rose; twenty-eight salutes were fired — one for each year since the Party's founding.
+On 1 October 1949, Mao Zedong proclaimed the founding of the People's Republic of China from the Gate of Heavenly Peace in Beijing. The event followed years of civil war. The date became the national holiday of the new state, replacing earlier observances associated with the Republic of China.
 
-## Why twenty-eight salutes
+## The week
 
-Founded in 1921, established in 1949: exactly twenty-eight years. The number was written into the ceremony, not chosen at random.
+Since 1999, the holiday has been extended to a seven-day break, with adjustments to working weekends before and after. Known as Golden Week, it is one of the busiest travel periods in the world. Railways, roads and airports operate near capacity, and popular destinations are crowded.
 
-## The lanterns at Tiananmen
+## The lights
 
-The lanterns for that day were made overnight by workers. Flagpoles, speakers and microphones were improvised. Many details look rough now, but in the photographs everyone's face is bright.
+In the days before 1 October, public buildings, bridges and squares are decorated with lights and national flags. Beijing's central avenues are lined with displays. The visual scale of the decorations is part of the holiday's character, and many cities hold public celebrations and fireworks.
 
-## How the holiday grew
+## How people spend it
 
-From 1949 there was one day off. It became a "Golden Week" — seven days. The first, in 1999, set a record for domestic travel. Since then "National Day" and "going out" have been nearly synonymous.
+For many families, National Day is a rare chance for a long trip. Others use the week to visit relatives or rest at home. Shopping centres and tourist sites report their largest crowds of the year. The holiday is both a commemoration and a major logistical event.
 
-## How it is spent now
+## Two scales of meaning
 
-Some watch the flag-raising, some go home, some sit on a motorway. Some sleep for three days and go nowhere. All count — a country's birthday has more than one way of being celebrated.
-
-> "Happy birthday" said to yourself counts too. ✦
+The date marks a political founding; the week that follows is experienced mainly as time away from work. Both are part of the observance. The holiday is unusual in combining a formal national anniversary with one of the largest annual movements of people anywhere. ✦

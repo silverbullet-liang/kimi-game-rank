@@ -1,25 +1,21 @@
 # Human Rights Day
 
-December 10. On this day in 1948 the UN General Assembly adopted the Universal Declaration of Human Rights. It has no binding force, yet almost every state has accepted it — which says something in itself. ✧
+Human Rights Day is observed on 10 December. It marks the anniversary of the adoption of the Universal Declaration of Human Rights by the United Nations General Assembly in 1948. In Japan, the day is observed with events on human rights, and in China it is also noted in educational contexts. ✧
 
-## Who wrote it
+## The document
 
-The drafting committee was chaired by Eleanor Roosevelt. She said the hardest part was not deciding which rights to include, but getting people from different legal traditions and religions to agree on one text.
+The Universal Declaration of Human Rights was adopted after the Second World War as a common statement of rights and freedoms. It was drafted by a committee representing different regions and legal traditions. It was adopted as a declaration, not a treaty, and therefore does not by itself create binding legal obligations. Its principles have since been incorporated into treaties and national laws.
 
-## Thirty articles
+## Why a declaration
 
-The Declaration has thirty articles, from the right to life and freedom of speech to education and rest. Article 1 is a single sentence: "All human beings are born free and equal in dignity and rights."
+The text opens with the statement that all human beings are born free and equal in dignity and rights. The drafters chose broad language deliberately, intending it as a standard to be approached rather than a detailed code. The document has been translated into more languages than almost any other UN text.
 
-## It has no binding force
+Each year, the day is built around a theme chosen by the UN. Events include conferences, films, exhibitions and statements by governments and organisations. The theme changes to keep attention on different issues — education, equality, migration, or the work of defenders of rights.
 
-The Declaration is not a treaty and creates no legal obligation. Two binding covenants followed. Its importance lies elsewhere: for the first time there was a global sentence to quote when someone's rights were taken away.
+## The gap between text and practice
 
-## The date was set in 1950
+The declaration's history includes both its achievements and the criticism that its promises remain unfulfilled in many places. The day is used by governments to report progress and by campaigners to point out where it has not been made. Both uses are part of its public function.
 
-The General Assembly invited all states to observe December 10 as Human Rights Day. Each year since has had a theme — "human rights and peace", "human rights in the digital age", and others.
+## A standard without force
 
-## An unfinished document
-
-Some early drafters wanted only civil and political rights; other countries insisted on economic, social and cultural rights too. The argument never closed — which is precisely why the definition is still being discussed.
-
-> A sentence on paper that people can still quote seventy years later is no small thing. ✧
+10 December is connected to a document with no enforcement mechanism. Its endurance shows that a declaration can matter as a shared reference point — a way of naming what people are entitled to expect, even when practice falls short. ✧

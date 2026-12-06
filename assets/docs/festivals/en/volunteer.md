@@ -1,25 +1,21 @@
 # International Volunteer Day
 
-December 5. In 1970 the UN Volunteers programme began; in 1985 this day was designated International Volunteer Day. ✿
+International Volunteer Day is observed on 5 December. It was established by the United Nations in 1985 to recognise the work of volunteers and to encourage more people to take part in voluntary activity. In Japan and China, the day is marked with events for volunteer organisations and community groups. ✧
 
-## Work without pay
+## What counts as volunteering
 
-A volunteer acts voluntarily, without payment, for others or for society. "Unpaid" does not mean "worthless". After a disaster, the hours volunteers give, converted to wages, would be an astronomical figure.
+Volunteering is generally defined as work undertaken freely, without pay, for the benefit of others or of a community. It includes formal roles in organisations and informal help given to neighbours. The day recognises both, since much voluntary work happens outside any institution.
 
-## One concrete scene
+## The reasons people volunteer
 
-After floodwaters recede, residents return to clear mud from their homes. Someone places a bucket of clean water by the doorway so anyone passing can wash their hands. The person who put it there knows nobody and does not come back the next day. That is what volunteers most often look like — no name left, no thanks expected.
+Surveys in different countries give similar reasons: a wish to help, a connection to a cause, a chance to meet people, and the experience of being useful. Volunteering is not always purely altruistic, and the day does not require it to be. The value lies in the work being done.
 
-## Where the spirit came from
+Organisations hold recognition events, training sessions and recruitment drives. Communities organise cleanups, visits to care homes and food drives. In some countries, the day is used to publish data on volunteering and its economic value.
 
-In many countries volunteering grew out of religious charity and mutual-aid groups. Modern service stresses "citizen participation": not the rich giving alms, but everyone contributing what they can.
+## The question of recognition
 
-## Volunteers in China
+The day exists partly because voluntary work can be invisible. It is often counted only when something goes wrong without it. A dedicated date makes the work visible and gives organisations a chance to thank people who may never seek recognition.
 
-The Chinese Young Volunteers Action began in 1993. Today registered volunteers are counted in the hundreds of millions — at major events, in community service, at disaster sites, in their distinctive vests.
+## Between family and state
 
-## Volunteering has boundaries
-
-Enthusiasm is not the same as training. Rushing untrained into a disaster zone creates more work. Real volunteer spirit includes knowing what you can do — and when to step aside.
-
-> No name left, because the act was never about a name. ✿
+Volunteer work sits between the family and the state. It is not required by law and not paid by an employer, yet many communities depend on it. The day recognises that dependence and the people who choose to meet it. ✿

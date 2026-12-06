@@ -1,23 +1,23 @@
 # Spring Festival
 
-A long holiday the Chinese give themselves, and the most reasonable days of the year — every excuse is permitted and every wish needs no explanation. (ﾉ◕ヮ◕)ﾉ
+The Spring Festival is the Chinese lunar new year, the most widely observed festival in China. Its date moves each year, falling between late January and February. Internationally it is also called Chinese New Year; in Japan, the same lunar festival is known as Shōgatsu or, in Chinese-influenced contexts, Shunjitsu, though the Japanese public holiday is observed on 1 January of the Gregorian calendar. ✧
 
-## Days one through seven, each with a rule
+## The red envelope
 
-Day one: visit elders. Day two: a married woman returns to her parents. Day three: stay home and rest. Day four: welcome the Kitchen God back. Day five: welcome the God of Wealth. Day six: send off poverty. Day seven: everyone's birthday. On day six, the rubbish is gathered up and symbolically sent away with the poor luck.
+Children receive money in red paper envelopes from parents, grandparents and older relatives. The colour is associated with good fortune. The custom is called hongbao in Chinese, and the same practice under a different name exists in Japan, where New Year money is called otoshidama.
 
-## The arithmetic in a red envelope
+## Food with a name
 
-Even numbers, never four. Eighty-eight, one hundred and sixty-six, six hundred and sixty-six — the smoother the number, the better the omen. Children care less about the blessing written on the back than about the thickness.
+Dumplings in the north, rice cakes in the south, and fish on the table: much of the festival food is chosen for the sounds of its name. Dumplings are said to resemble ancient coins; rice cakes sound like "year high." The meal is a form of wordplay that everyone at the table understands.
 
-## Visiting relatives is an athletic event
+## Visiting
 
-From day three to day seven the calendar is full. First line: "You're here." Second: "You've lost weight." Third: "Anyone special yet?" This three-question sequence is the one truly national dialect.
+The first days of the festival are spent visiting relatives. The order of visits follows family hierarchy, and guests bring gifts. Children may perform a greeting and receive a red envelope in return. A full schedule of visits over several days is normal.
 
-## Some rules are actually protective
+## The fireworks
 
-No sweeping, no sewing, no unlucky words — the taboos force the whole household to rest. In an agricultural society that never stopped working, this was a clever piece of legislation: a holiday enforced through superstition.
+Fireworks mark the start of the new year and are traditionally believed to drive away unwanted influences. Many cities now restrict or ban them for safety and air quality reasons. The custom continues in less populated areas and through public displays.
 
-## What does the "flavour of New Year" mean
+## The trip home
 
-Someone is always in the kitchen, guests are always in the living room, the phone never stops. Noisy, but solid. ✿
+The Spring Festival is built around return: people travel home, sometimes over long distances, for a meal and a few days with family. Its economic and logistical scale is enormous. For most participants, the essential part is smaller — the table, the relatives, and the recognition that another year has begun. ✿

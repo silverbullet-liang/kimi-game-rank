@@ -1,25 +1,23 @@
-# Zhongyuan Festival
+# Ghost Festival
 
-The fifteenth day of the seventh lunar month. Popularly called the "Ghost Festival", but its theme is plain: when you miss someone, you light a lamp for them. ✧
+The Ghost Festival falls on the fifteenth night of the seventh lunar month in China. It is also called the Zhongyuan Festival or, in Buddhist contexts, the Ullambana Festival. The day is dedicated to honouring ancestors and the dead. In Japan, a related observance is Obon, held in July or August depending on the region. ✧
 
-## Three origins stacked together
+## The opening of the gates
 
-The day is Taoist "Zhongyuan", Buddhist "Ullambana", and a folk day for ancestor worship. Three traditions overlaid on one date, leaving the same gesture: offerings, lights, and letting them drift away on water.
+In Chinese tradition, the fifteenth of the seventh month is the day when the gates of the underworld are believed to open, allowing the dead to return. Families prepare offerings of food, paper money and incense. The practice is not about fear but about hospitality toward visitors who are no longer visible.
 
-## Mulian rescues his mother
+## The floating lamps
 
-In the Buddhist telling, Venerable Mulian's mother fell into the realm of hungry ghosts; food turned to burning coal at her lips. He asked the Buddha for help and prepared an ullambana offering on the fifteenth; his mother was saved. The story is about rescue.
+In many regions, lanterns are set on rivers and lakes at night. Each lamp is a small light placed on water, representing a guiding light for the dead. The sight of hundreds of lamps moving downstream is one of the festival's most recognizable images.
 
-## River lamps
+## The Ullambana story
 
-In many places people float lotus lamps made of paper, a candle in each, downstream. The light guides the dead. Children watch them disappear; adults say nothing.
+In Buddhist tradition, the festival is linked to a monk named Maudgalyayana who tried to relieve the suffering of his deceased mother. The practice of offering food and performing rites on her behalf developed into the Ullambana ceremony. The story emphasises filial responsibility extended beyond death.
 
-## Burning paper money
+## A day for the household and the street
 
-There are rules: let it burn through, edges and all. The old people say money not fully burned arrives torn. In cities where fires are impractical, flowers and a moment of silence replace it. The method changes, the meaning does not.
+Families conduct rites at home and at ancestral tablets, while temples hold ceremonies and communities organise public offerings. In some places, performances are staged for the dead as well as the living. The festival therefore has a domestic and a public dimension.
 
-## Why it is not a loud day
+## A thin boundary
 
-Taboos accumulate — no night wandering, no whistling, no tapping shoulders. Not real fear of ghosts, but a reminder: today should be quiet, and should belong to someone else.
-
-> I no longer remember your face, but I remember leaving a light for you. ✧
+The festival is sometimes described as a Chinese equivalent of Halloween because both involve the dead. The comparison is limited: Halloween centres on costumes and play, while Zhongyuan centres on offerings and remembrance. Both, however, set aside a night when the boundary between the living and the dead is treated as thin. ✧

@@ -1,21 +1,21 @@
 # World Book Day
 
-April 23. UNESCO chose this date because several major writers' birthdays or death anniversaries fall here — Shakespeare and Cervantes among them. A kind of collective memorial for literature. ✦
+World Book Day is observed on 23 April in many countries. The date was proposed by UNESCO in 1995 to promote reading and the availability of books. In the United Kingdom it is marked by the distribution of book tokens to children; in other countries, the day is tied to national book fairs or reading campaigns. In Japan, 23 April and 4 November are both observed as book-related days. ✧
 
-## Books tucked into stockings
+## Why 23 April
 
-In Catalonia an old Saint George's Day tradition had men give women roses and women give men books. It evolved into exchanging books on this date. A wry observation: Spaniards give books on Valentine's Day — refreshingly practical.
+The choice of date is linked to literature rather than politics. Several major writers are associated with 23 April: it is believed to be the date of William Shakespeare's birth and death, and it is the anniversary of the deaths of Miguel de Cervantes and Inca Garcilaso de la Vega. UNESCO selected the date to honour authors and encourage access to books.
 
-## The official purpose
+## A book in the sock
 
-In 1995 UNESCO designated April 23 as World Book Day to promote reading, publishing and copyright protection. The slogan changes yearly; the core is plain — make books easier to get hold of.
+In Catalonia, a custom predates the international day: on 23 April, Saint George's Day, people exchange books and roses. A Catalan saying turns this into a joke about a dragon and a knight, and the custom has been incorporated into the international observance. In some schools, children bring a book wrapped like a gift.
 
-## Why copyright is part of it
+In the United Kingdom and Ireland, children receive a book token, which they exchange for a book of their choice. The scheme is intended to let children select their own reading rather than be given a prescribed title. Organizers report that the day coincides with a measurable rise in children's book sales.
 
-This part is often forgotten. Writers need to live from their work for writing to continue. Book Day is not only about reading more, but about respecting those who write.
+## Access, not just reading
 
-## What you read today hardly matters
+The UNESCO resolution speaks of access to books and of the role of libraries. The day is therefore also observed in libraries and schools as an occasion for lending, donation and reading aloud. In many regions, the practical work is simply getting books into the hands of people who do not have them.
 
-A novel, a cookbook, a manual — all count. What matters is those hours in which you hand your time to someone else's sentences and come back with something new.
+## A slow medium
 
-> Books may not change your fate, but they always change an afternoon. ✦
+A book is a slow medium in a fast environment. Setting aside a day for it is less about promotion than about attention — a reminder that reading requires time, and that providing books is one of the simpler ways to make that time useful. ✦

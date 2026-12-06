@@ -1,25 +1,21 @@
 # Martyrs' Day
 
-September 30 — the day before National Day. The placement is deliberate: observe a minute for the fallen first, then begin the celebrations. ✧
+China observes 30 September as a day to honour those who died in the struggle to establish the People's Republic. International sources describe the observance as a national day of remembrance for revolutionary martyrs; in Japanese it is referred to as the commemoration of revolutionary martyrs. The day falls immediately before National Day on 1 October. ✧
 
-## Why September 30
+## The ceremony
 
-In 2014 the National People's Congress Standing Committee designated September 30 as Martyrs' Day. It sits right next to October 1 — not by chance, but as a reminder: today was bought with someone's life.
+On the morning of 30 September, a solemn ceremony is held at Tiananmen Square in Beijing. Representatives lay a floral wreath at the Monument to the People's Heroes, and a minute of silence is observed. The ceremony is televised nationally.
 
-## The Monument to the People's Heroes
+## The monument
 
-The obelisk in Tiananmen Square was laid on September 30, 1949. Its inscription is short but spans generations: "In the past three years... in the past thirty years... and tracing back to 1840..."
+The Monument to the People's Heroes stands in the centre of Tiananmen Square. Its inscriptions refer to heroes of the revolution in general terms rather than listing individual names. This choice is deliberate: the monument is meant to include those whose names were not recorded.
 
-## A person without a name
+## Who is remembered
 
-The monument cannot hold every name. Many martyrs have no photograph, no recorded hometown, only a number. Some died in their early twenties; their families had not even one complete picture of them.
+The official remembrance covers those who died in the revolutionary wars, in the war with Japan, and in the civil war of 1946–1949. Families also use the day to visit memorial halls and cemeteries. Local governments hold their own ceremonies at memorial sites across the country.
 
-## The day of flowers
+## The sequence of dates
 
-Each September 30, a ceremony of laying wreaths is held in the capital. Honour guards carry the baskets, step by step, to the monument. Many places across the country hold their own observances the same day.
+Placing the day before National Day gives the two observances a deliberate order: remembrance first, celebration afterward. Accounts of the holiday note that the sequence is meant to keep the cost of the founding in view at the moment it is celebrated.
 
-## The meaning of a minute
-
-That minute solves no practical problem. It does just one thing: give the calendar a pause before the living go on.
-
-> The day before National Day, be quiet for one minute first. ✧
+> A wreath, a minute of silence, and names that are not all recorded. ✧

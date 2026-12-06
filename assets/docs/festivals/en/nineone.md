@@ -1,25 +1,25 @@
-# September 18 Memorial
+# September 18
 
-On the night of September 18, 1931, a stretch of railway north of Shenyang was blown up. Japan's Kwantung Army used it as a pretext to attack the Beidaying barracks of the Northeast Army. Within four months, all of Manchuria was lost. ✧
+In the early hours of 18 September 1931, a charge damaged a section of railway near Liutiaohu, north of Shenyang. In English-language references this is the Mukden Incident, also called the September 18 Incident or the Manchurian Incident; in Japan it is known as the Manchurian Incident (Manshū Jihen). The event is observed in China with air-raid sirens on 18 September. ✧
 
-## Liutiaohu
+## The railway
 
-The site was called Liutiaohu, close to Beidaying. The blast was small: a section of track was damaged, and trains later passed normally. But the Kwantung Army already had its explanation ready — Chinese soldiers did it.
+The damaged track was short, and trains passed over it again before long. What followed, however, was not a local police matter: the Kwantung Army used the explosion as grounds for an attack on the Northeast Army's barracks at Beidaying. The question of who placed the charge was contested at the time and remains part of the historical record.
 
-## That night at Beidaying
+## A night of decisions
 
-The 7th Brigade of the Northeast Army was stationed there; most soldiers were asleep. When reports came in, the brigade commander asked headquarters and was told: do not resist, avoid escalation. Several thousand Japanese attacked; eight thousand defenders withdrew.
+The Northeast Army's 7th Brigade was quartered at Beidaying. Orders from above were to avoid a general engagement. Outnumbered and without central support, the garrison withdrew. By the morning of 19 September Shenyang was occupied, and over the following months the three northeastern provinces came under Japanese control.
 
-## One night
+## Two names for one date
 
-By the morning of the 19th, Shenyang was occupied. In the following days Changchun, Yingkou and Andong fell. Because of the non-resistance policy, Japanese forces took all three northeastern provinces in four months.
+Chinese sources call the date the September 18 Incident and treat it as the start of the conflict that lasted until 1945. Japanese sources call the same sequence the Manchurian Incident. International encyclopaedias generally use the Mukden Incident. All three names refer to the events beginning at Liutiaohu; the difference lies in where each account begins and ends.
 
-## "My home is by the Songhua River"
+## A song about home
 
-In 1936 the song "Songhua River" spread across the country: "My home is by the Songhua in the Northeast, where there are forests and coal mines, and soybean and sorghum fields as far as the eye can see." It was a song about exiles who could not go home.
+"Songhua River," written in 1936, became one of the best-known songs of the period: "My home is by the Songhua in the northeast..." It was sung by people who had left the region and could not return. The lyrics name forests, coal mines, soybeans and sorghum — an ordinary landscape made distant by politics.
 
-## The siren
+## The siren today
 
-Today many cities, including Shenyang, sound a siren on September 18. Cars stop, pedestrians stand still, for three minutes. Those three minutes are not ceremony; they are time to ask one question: what if they had resisted?
+On 18 September, sirens sound in Shenyang and other Chinese cities. Traffic stops for several minutes. For most people living now, the sound is a prompt to check what they know about a date that shaped the century that followed.
 
-> A small stretch of broken rail cost three provinces. ✧
+> A short section of track, and a long argument about what happened next. ✧

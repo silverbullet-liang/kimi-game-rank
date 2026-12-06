@@ -1,21 +1,21 @@
 # Earth Day
 
-April 22. It began not as an environmental awareness campaign but as a student movement — a reminder that the environment was never scientists' business alone. ✦
+Earth Day is observed on 22 April in more than 190 countries. It began in the United States in 1970 as a public demonstration over environmental damage and became an annual international observance. In Japan, the same date is observed as Earth Day, with related activities in schools and local communities. ✧
 
-## It started with a spill
+## The starting point
 
-In 1969 an oil spill in the Santa Barbara Channel blackened the sea and killed birds and marine life. It outraged the public and turned "environmental issues" into ordinary people's anger for the first time.
+The immediate background was a major oil spill off the coast of California in 1969. Images of oil-covered birds and beaches were widely circulated. Senator Gaylord Nelson proposed a national teach-in on the environment, and the first Earth Day was held on 22 April 1970. Organizers describe participation in the millions.
 
-## How big was the first one
+## What changed
 
-On April 22, 1970, roughly twenty million people took to the streets across America — about a tenth of the population at the time. The protests pushed the government to create the Environmental Protection Agency and helped pass laws such as the Clean Air Act.
+In the years that followed, the United States established the Environmental Protection Agency and passed a series of environmental laws. Historians debate how much of this can be attributed to Earth Day itself. What is clear is that the event moved environmental issues into mainstream politics.
 
-## A new theme each year
+## The international date
 
-Climate change, plastic pollution, biodiversity, renewable energy — themes rotate, the core does not: turn distant data into something a person can do today.
+In 1992, the United Nations designated 22 April as International Mother Earth Day. The date coincided with the preparations for the Earth Summit in Rio de Janeiro. The same day is also observed in some countries under other names, and a separate observance marks the equinox.
 
-## What can one person do
+Activities include tree planting, beach cleanups, recycling drives and school programmes. In many cities, buildings are lit in green for the evening. The day is intentionally non-partisan: it is framed around the shared fact that the planet is the only known home for the life on it.
 
-One fewer plastic bag, a light switched off, a longer walk. Small, yes. But twenty million small things become the force that changes policy. That multiplication is what Earth Day believes in.
+## An annual audit
 
-> Not a one-day performance — the opening line of 365 days. ✦
+Earth Day is not a holiday in the usual sense. There is no meal and no fixed ritual. Its purpose is closer to an annual audit — a date on which the state of the environment is looked at directly, and the question of what to do next is asked again. ✦

@@ -1,25 +1,23 @@
 # Halloween
 
-October 31. The source of "trick or treat" is older than you might think — it began as the Celtic New Year. ✿
+Halloween is observed on 31 October, the eve of the Christian feast of All Saints' Day. Its customs — costumes, carved pumpkins and trick-or-treating — developed from older seasonal traditions and from the immigration of people from Ireland and Scotland to North America. It is now observed in many countries, including China, mainly in cities. ✧
 
-## Samhain
+## The older festival
 
-The ancient Celts marked November 1 as the new year, and October 31 as the last night of the old one. They believed the boundary between the living and dead was thinnest then, so they lit fires and wore masks to frighten spirits away. After the Roman conquest the practice mixed with Roman festivals.
+Many historians trace Halloween to the Celtic festival of Samhain, which marked the end of the harvest and the beginning of winter. It was believed that the boundary between the living and the dead was thin at this time. When the Christian calendar absorbed the season, All Saints' Day and All Souls' Day were placed in early November.
 
-## Why the masks got scarier
+## The name
 
-At first a mask meant "disguise yourself as a spirit and slip past". Later role-playing the spirits became entertainment itself. In the nineteenth century Irish immigrants brought the custom to America, and pumpkins replaced turnips — bigger, easier to carve.
+The word Halloween comes from "All Hallows' Eve" — the evening before the feast of All Saints. The spelling is a shortened form that became standard in English-speaking countries. The name therefore refers to a church calendar even though many of the customs are secular.
 
-## The story of Jack
+## The carved pumpkin
 
-A miser named Jack tricked the devil; when he died neither heaven nor hell would take him. The devil tossed him a coal, which Jack put inside a hollowed turnip, carrying it as he wandered the earth. Hence the jack-o'-lantern.
+In Ireland and Scotland, people carved faces into turnips and placed lights inside. Immigrants to North America found pumpkins easier to carve, and the pumpkin became the standard symbol. The face is called a jack-o'-lantern, a name that comes from an old folk tale about a man carrying a lighted turnip.
 
-## When the candy arrived
+## Trick or treat
 
-In the twentieth century businesses promoted "trick or treat", and collecting sweets became the children's main event. Halloween is now among the biggest candy-selling days of the year in the US.
+Children dress in costumes and go from house to house asking for sweets. The custom developed in North America in the early twentieth century and became widespread after the 1950s. In recent decades, some communities have introduced alternatives such as trunk-or-treat, held in organised settings.
 
-## What it is now
+## A holiday without a fixed meaning
 
-Children ask for sweets, adults dress as ghosts, shops sell pumpkins. Far from the Celtic winter, but the core remains: at the end of the year, make a joke of the frightening things.
-
-> Fear, once said aloud, becomes a costume party. ✿
+Halloween has no single official purpose. For children it is an evening of costumes and sweets; for many adults it is an occasion for parties and decoration. Its endurance comes from that flexibility — it can be adapted to local customs without losing its recognizable form. (🎃→✦)

@@ -1,27 +1,21 @@
-# Teachers' Day
+# Teacher's Day
 
-September 10. The day has an unusual origin: a petition written by teachers themselves. ✿
+China observes Teacher's Day on 10 September. The date was established in 1985. Internationally, UNESCO observes World Teachers' Day on 5 October; in Japan, a day honouring teachers is observed on a different date. The Chinese observance is tied to the start of the school year. ✧
 
-## A proposal
+## The beginning of term
 
-In May 1931 several professors at National Central University in Nanjing proposed a Teachers' Day to the Ministry of Education, suggesting June 6. Their reasons were practical: pay was low, jobs insecure, and society needed a reason to look at teachers.
+10 September falls shortly after schools reopen in September. The timing is deliberate: the day is meant to mark the start of a new academic year and to recognise teachers at the moment work begins. In many schools, students greet teachers with a written message or flowers.
 
-On June 6 that year, teachers in Nanjing, Shanghai and Beiping held China's first Teachers' Day celebrations.
+## The red correction
 
-## Why September 10
+A familiar image of teaching in China is the red pen on an exercise book. Corrections written in red ink mark errors and, just as often, encouragement. For generations of students, the handwritten comment at the end of a notebook is the most concrete memory of a teacher.
 
-In 1985 the National People's Congress Standing Committee set September 10. The new term had just begun — students still remembered their teachers' names, and teachers were not yet buried in homework.
+## The older phrase
 
-## Red ink in an exercise book
+The traditional Chinese phrase for teacher, laoshi, is used both as a title and as a form of address. The relationship it describes carries an expectation of respect. Modern discussions sometimes ask how that expectation should be balanced with the everyday realities of teaching.
 
-The truest picture of a teacher is in the margins: a crooked tick, "you improved this time", a small crying face drawn in red. Those marks are more concrete than any commendation, because they were written for one person.
+Schools hold assemblies and ceremonies. Students make cards, write letters or prepare small performances. In rural areas, the day may also be an occasion to recognise teachers who have worked for many years in one place.
 
-## Teachers get gifts too
+## A teacher you can still name
 
-Early gifts were handmade cards; later carnations, thermos flasks, hand cream. Expensive gifts are the awkward ones. What they want, more likely, is for you to remember years later how to solve that problem.
-
-## One sentence worth saying
-
-"Teacher, I actually used what you taught me." Better than any present.
-
-> What red ink writes fades into the colour of memory. ✿
+Teacher's Day is personal in a way that many public holidays are not. Almost everyone can name a teacher who mattered to them. The observance gives that memory a date, and gives students a chance to express something that is often left until much later. ✿

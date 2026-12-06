@@ -1,23 +1,21 @@
 # World Smile Day
 
-May 8 — a holiday that celebrates only an expression. You do not have to do anything; moving the corners of your mouth upwards counts. (◕‿◕)✿
+World Smile Day is observed on the first Friday of October. It was established by Harvey Ball, an American graphic designer who created the yellow smiley face in 1963. The day is not an official holiday; it is a voluntary observance promoted by the Smiley organization and observed in many countries. ✧
 
-## Who set the date
+## The face
 
-The common account says UNESCO designated May 8 as World Smile Day in 1948, promoting smiles as a gesture of peace and goodwill. Few people know the date, but it has sat on the calendar for over seventy years.
+Harvey Ball designed the smiley face for an insurance company in Worcester, Massachusetts, as part of a campaign to lift employee morale. The design was simple: a yellow circle, two eyes and a curved mouth. It was not intended as a global symbol, and Ball reportedly received little money for it.
 
-## The smiley was not always there
+## From symbol to industry
 
-The ☺ we draw casually today was made in 1963 by Harvey Ball, an employee of an American insurance company. The firm wanted to lift staff morale; he drew a circle, two dots and a curve in under ten minutes. It became one of the most recognised symbols in the world.
+The face spread through buttons, cards and advertising in the 1960s and 1970s. It was adopted by different movements and commercial brands, and its meaning shifted with context — friendliness, irony, optimism, or simple recognition. Ball later expressed regret that the symbol had been used for commercial purposes without much credit to its origin.
 
-He never patented it. Before he died he said: "It never really belonged to me."
+## The purpose of the day
 
-## Does smiling help
+Ball described the day as a call to do acts of kindness and to smile more. The idea is deliberately small: the symbol costs nothing to reproduce, and the observance asks for behaviour that also costs little. It is celebrated with community events, school activities and charity drives.
 
-Some studies say the facial muscles feed back a "things are fine" signal to the brain and mood does loosen a little. Others think the effect is overstated. But smiling at someone has almost never made a situation worse.
+The smiley is one of the most widely recognised images in the world. Its simplicity allows different groups to claim it. In some contexts it signals warmth; in others it has been used ironically, to suggest that a cheerful surface hides something else.
 
-## No reason required
+## Easy to join
 
-Some days demand that you be happy. This one only asks you to lift the corners of your mouth. It does not ask whether you actually feel like it.
-
-> A holiday that costs nothing, needs no preparation, and is hard to get wrong. (◕‿◕)✿
+World Smile Day has no legal status and no fixed programme. Its endurance is a reminder that some observances spread because they are easy to join, not because an institution requires them. (◕‿◕)✿

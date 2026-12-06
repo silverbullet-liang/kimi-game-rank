@@ -1,21 +1,23 @@
 # Southern Little New Year
 
-The twenty-fourth day of the twelfth lunar month. In the south, the New Year starts a day later than in the north — and this day belongs less to candy than to the broom. ✿
+In most parts of southern China, the Little New Year falls on the twenty-fourth day of the twelfth lunar month, one day after the northern observance. The day is associated with cleaning the house and with rice cakes rather than with the offering to the Kitchen God, which receives more emphasis in the north. ✧
 
-## Start with the dust
+## Sweeping the dust
 
-"Dust" and "old" sound alike in Chinese, so sweeping dust means sweeping away what is stale. Beams, window frames, the spot behind the stove — places ignored all year get attention. A swept room has a particular emptiness, as if making space for something.
+The custom is called sweeping the dust. Furniture is moved, corners are cleaned, and old items are sorted out. The phrase is also used more generally to mean a thorough clean before the new year. For many households, it is the largest cleaning of the year.
 
-## Rice cake goes first
+## The rice cake
 
-Southerners often eat nian gao on this day; "gao" sounds like "high". Pan-fried, stir-fried, or dipped in egg and fried — sticky, sweet, fragrant. The north thinks of malt candy; the south reaches for rice cake. Same hope, different grain.
+In the south, rice cakes are made from glutinous rice flour and steamed. They are called nian gao, a name that sounds like "year high," suggesting improvement in the year to come. The cakes may be plain, layered with dates, or sliced and fried. In some regions they are shaped like coins.
 
-## Why one day later
+## A different emphasis
 
-An old saying goes: officials on the twenty-third, common folk on the twenty-fourth, boat people on the twenty-fifth. The north, close to the capital, followed the officials. The south kept the older custom and arrived a beat late.
+Both northern and southern observances prepare for the lunar new year, but they express it differently. The northern version centres on the Kitchen God and his report; the southern version centres on the condition of the house and on food made for the coming year. The older saying — officials on the third, common people on the fourth, boat people on the fifth — records the difference as a matter of social custom.
 
-## Some get a haircut
+## What cleaning means
 
-There is a saying that one should not cut hair in the first lunar month, so getting it done before the New Year makes sense. Barbershops are busiest around this time — busier, one might say, than the Kitchen God.
+The act of sweeping out the year's dust has a practical side and a symbolic one. Before guests arrive for the new year, the house must be in order. The custom also makes the passage from one year to the next visible: things that have accumulated are removed, and space is made for what comes next.
 
-> A clean room makes a clearer head. (｡･ω･｡)
+## The day in cities
+
+In modern cities, the full cleaning is often compressed into a single weekend. Rice cakes are bought more often than made. What remains is the recognition that the new year is close enough to prepare for — a date on the calendar that has moved from a month-long process to a single day's task. ✿

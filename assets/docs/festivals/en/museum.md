@@ -1,27 +1,21 @@
 # International Museum Day
 
-May 18. Many museums open free or stay late today, but the real question underneath is quieter: why do museums exist at all? ✦
+International Museum Day is observed on 18 May. It was established by the International Council of Museums in 1977 to draw attention to the role of museums in society. The day is observed in many countries with free admission, special exhibitions and events held after hours. In Japan, museums participate with their own programmes. ✧
 
-## A place that does no business
+## The organization behind the day
 
-A museum sells nothing, solves no immediate problem, and promises nothing. It simply puts things in front of you and waits until you feel like stopping. This "useless" place is often the one a city spends the most money on.
+The International Council of Museums, known by its abbreviation ICOM, was founded in 1946. It sets professional standards for museums and coordinates the day each year. A different theme is chosen annually — past themes have included museums and education, museums and society, and the future of museums.
 
-## Where the day came from
+## Museums after dark
 
-In 1977 ICOM designated May 18 as International Museum Day. Each year has a theme — in 2024 it was museums and peace. The theme changes; the core does not: make the museum matter to the community around it.
+One of the most visible features of the day is the extension of opening hours. Many museums stay open into the evening and offer guided tours, performances and talks. The point is to make the building available to people who cannot visit during working hours.
 
-## A single object's day
+Many institutions open their doors without charge on 18 May. This is the simplest form of access: no ticket, no advance booking, no requirement to know the collection in advance. For first-time visitors, the day is often an easy way in.
 
-At nine the doors open; cleaning staff wipe fingerprints from the glass. At ten a child presses against a case and asks what the bowl used to hold. In the afternoon an old man stands before the same bowl for a long time and says nothing. At closing, lights go out one by one; the bowl stays where it was.
+## What a museum does
 
-It cannot go anywhere, yet it meets new people every day.
+The day is not only about buildings. ICOM's definition of a museum includes institutions that collect, preserve, research and display objects and ideas. Under that definition, a science centre, an archive and a heritage site can all participate.
 
-## The odd rules
+## A place on the daily route
 
-Do not touch, do not use flash, do not lean in. These are not rudeness towards you: oils from skin, sweat and light slowly consume these objects. That they survived this long is due to generations of people not touching them.
-
-## Where to go today
-
-It need not be a grand institution. A county memorial hall, a school's history room — all do the same job: keeping someone's memory safe.
-
-> Before you enter, ask yourself: what do I want to see? ✦
+Museums are often treated as places one visits when there is time. The observance reverses that: it suggests that the museum is part of a city's daily life and worth a specific visit. Its endurance reflects how widely that idea has spread. ✦

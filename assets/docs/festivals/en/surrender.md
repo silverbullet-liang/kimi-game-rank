@@ -1,25 +1,25 @@
-# Japan's Surrender
+# Victory over Japan Day
 
-On August 15, 1945, Japan announced unconditional surrender. On September 2, the instrument of surrender was formally signed aboard the battleship Missouri in Tokyo Bay. ✧
+On 15 August 1945, Japan's acceptance of the Potsdam Declaration was broadcast to the public; the formal signing of the surrender instrument took place on 2 September aboard the USS Missouri in Tokyo Bay. Both dates are marked in different countries as Victory over Japan Day, or V-J Day. In Japan, 15 August is commonly called the anniversary of the end of the war (Shūsen no Hi). ✧
 
-## The telegram
+## The message of 10 August
 
-On August 10, 1945, the Japanese government informed the Allies via Switzerland that it would accept the Potsdam Declaration. When the news reached China, firecrackers went off in Chongqing that night — many heard it on the radio and ran outside before they had properly put on their shoes.
+On 10 August 1945, the Japanese government communicated through Switzerland that it would accept the Potsdam Declaration. When the news reached Chongqing, crowds marked it in the streets. Accounts from the time describe people running outside without stopping to put on their shoes.
 
-## Noon on August 15
+## Noon on 15 August
 
-Emperor Hirohito's "Jewel Voice Broadcast" went out over the radio. For many Japanese it was the first time they had heard the emperor's voice. The text avoided the word "surrender"; it spoke of "ending the war".
+At noon on 15 August, the imperial broadcast announced that the war would end. Many listeners in Japan heard the sovereign's voice for the first time. The text used the phrase "the war has ended" rather than a direct word for surrender; this choice of wording is itself discussed in historical accounts.
 
-## Signing on the Missouri
+## The document on the Missouri
 
-On the morning of September 2, Japanese representatives Shigemitsu Mamoru and Umezu Yoshijiro boarded the USS Missouri in Tokyo Bay. The signing took about twenty minutes. MacArthur said: "A great moment has come."
+On the morning of 2 September, Japanese representatives Mamoru Shigemitsu and Yoshijirō Umezu boarded the USS Missouri. The signing took roughly twenty minutes. General Douglas MacArthur spoke of a solemn moment. Copies of the instrument are held in archives in the United States and Japan.
 
-## The surrender in China
+## 3 September in China
 
-On September 9, the Chinese theatre surrender ceremony was held in Nanjing; Okamura Yasuji, commander of Japanese forces in China, signed. It was the first time in modern Chinese history that China accepted an aggressor's surrender as a victor.
+China observes 3 September as the Victory over Japan Day. The date follows the 2 September signing and the subsequent acceptance of the surrender in the China theatre. The ceremony at Nanjing on 9 September is recorded in the archives of the period.
 
-## After that day
+## What the two dates carry
 
-The war was won, but many families never had anyone come home. Remembering the day means remembering not only the victory but its cost.
+15 August marks the moment a population heard that the fighting would stop; 2 September marks the legal instrument. Keeping both dates makes it possible to see the difference between an announcement and a settlement — and between relief in the moment and the work that followed.
 
-> A single document, fourteen years in the writing. ✧
+> One broadcast, one document, and the long later work of rebuilding. ✧

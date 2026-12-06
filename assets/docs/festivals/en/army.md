@@ -1,25 +1,21 @@
 # Army Day
 
-August 1. At dawn on August 1, 1927, a shot in Nanchang gave the Communist Party its own armed force. ✦
+China observes 1 August as Army Day, marking the Nanchang Uprising of 1 August 1927. International sources describe the uprising as the beginning of the Chinese Communist Party's independent armed forces; in Japanese it is called the Nanchang Uprising (Nanchang Bōki). The date became the founding day of the People's Liberation Army. ✧
 
-## The night before
+## The uprising
 
-In 1927 the First United Front had collapsed. On July 27 Zhou Enlai arrived in Nanchang and set up a general headquarters for the uprising. The rebel force in the city numbered over 20,000; the enemy had just over 3,000.
+On 1 August 1927, units of the National Revolutionary Army under Communist leadership rose in Nanchang, Jiangxi. The fighting lasted several hours, and the forces withdrew from the city afterward. The uprising is treated in Chinese historiography as the point at which the party began to build forces under its own command.
 
-## Two in the morning
+## The people involved
 
-At 02:00 on August 1, the uprising began. Fighting lasted five hours and the rebels took Nanchang. By daybreak the gunfire had stopped and the flags had changed.
+The uprising was led by a group that included Zhou Enlai, He Long, Ye Ting and Zhu De. Many of these names are associated with the later history of the People's Liberation Army. Some participants did not survive the years that followed; others went on to hold senior commands.
 
-## Southward, and setbacks
+## From Nanchang to the name
 
-The force then moved south towards Guangdong, was blocked and suffered heavy losses. What remained was led in part by Zhu De and Chen Yi through southern Hunan; another part continued fighting in the Haifeng-Lufeng area. The uprising did not hold Nanchang, but the seed survived.
+The forces that withdrew from Nanchang regrouped and, after the Long March, became part of the Eighth Route Army and the New Fourth Army during the war with Japan. The name People's Liberation Army came into formal use in the later 1940s. Army Day is thus named for an earlier event than the institution's current name.
 
-## "August First" on the flag
+## How it is observed
 
-In July 1933 the Provisional Central Government of the Chinese Soviet Republic formally made August 1 the founding day of the Chinese Workers' and Peasants' Red Army. After 1949 it became PLA Army Day. The characters "八一" on the flag come from this date.
+The day is marked by ceremonies, exhibitions and visits to military museums. It is also a day for families of service members. In recent decades public interest has extended to the history of the earlier revolutionary period, with museums presenting material on the 1927 uprising alongside later periods.
 
-## One concrete number
-
-Many of the soldiers at Nanchang were around twenty years old. Most of them never saw 1949.
-
-> An army's birthday marks the shot, not the later victory. ✦
+> A city in Jiangxi, one August morning, and an army that took its date from it. ✧

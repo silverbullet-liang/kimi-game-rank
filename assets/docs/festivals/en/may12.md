@@ -1,25 +1,23 @@
-# May 12 Memorial
+# Wenchuan Earthquake Memorial Day
 
-At 14:28 on May 12, 2008, an 8.0-magnitude earthquake struck Wenchuan, Sichuan. This is not a festival; it is a date that cannot be skipped. ✧
+China observes 12 May as a day of remembrance for the Wenchuan earthquake of 12 May 2008. The earthquake, measuring 8.0 on the Richter scale, struck Sichuan province and surrounding areas. International sources refer to it as the 2008 Sichuan earthquake or the Wenchuan earthquake; in Japanese it is called the Sichuan earthquake of 2008. ✧
 
-## That moment
+## The day
 
-The building of Yingxiu Central Primary School collapsed. So did the teaching block at Yinghua Town Middle School in Shifang. Beichuan county town was almost levelled. The tremors reached Beijing and Shanghai, and were felt as far as Thailand and Vietnam.
+The earthquake struck at 14:28 local time. Schools, hospitals and homes collapsed across a wide area. The number of people confirmed dead and missing was reported in the tens of thousands, and millions were displaced. Rescue work continued for weeks in difficult mountain terrain.
 
-## A detail from the ruins
+## The siren
 
-Rescuers found a child in the rubble clutching a pen. He had been doing his homework when the quake came. There were too many such details to count — too many for anyone to want to count them.
+On each anniversary, sirens sound in Sichuan and other cities. Vehicles stop and pedestrians stand in silence. Memorial ceremonies are held at sites associated with the earthquake, and the names of the dead are read in some places.
 
-## The days of rescue
+## What was rebuilt
 
-Soldiers walked into townships cut off by landslides. Volunteers arrived from every province. Blood donation vehicles lined up; in Chengdu the queue turned the corner of the street. Motorcyclists formed an improvised convoy, carrying supplies into the zone on their own bikes.
+Reconstruction continued for years. New schools and hospitals were built, often to higher seismic standards, and entire towns were relocated where the ground had become unstable. The rebuilding is visible in the landscape, though it does not reverse the loss.
 
-## What changed afterwards
+## How the date is used
 
-Seismic standards for school buildings were raised, and emergency drills became routine. Many cities' public-safety systems began catching up that year.
+The anniversary also serves as a national reference point for earthquake preparedness. Schools conduct drills around this date, and public education campaigns use the memory of 2008 to explain why preparation matters. The day is therefore both commemorative and practical.
 
-## What happens today
+## Remembering without numbers
 
-Some cities sound air-raid sirens on this date. Pedestrians stop; vehicles sound their horns. In Nanjing, Chengdu and Mianyang, you can see a few seconds of stillness in the street.
-
-Not ceremony — memory. ✧
+The scale of the disaster is hard to hold in mind as a single figure. What remains for most people are images of specific places: a school, a road, a temporary camp. The anniversary gives those images a date. ✧

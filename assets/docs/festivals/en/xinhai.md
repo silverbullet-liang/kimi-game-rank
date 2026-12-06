@@ -1,25 +1,25 @@
-# Xinhai Revolution Memorial
+# Xinhai Revolution Anniversary
 
-October 10. On this night in 1911, a shot in Wuchang brought down more than two thousand years of imperial rule in China. ✦
+The Xinhai Revolution refers to the uprising of 1911 that led to the end of the Qing dynasty and the establishment of the Republic of China. International sources call it the Xinhai Revolution or the Chinese Revolution of 1911; in Japanese it is called the Xinhai Revolution (Shingai Kakumei). The anniversary is observed on 10 October, the date of the Wuchang Uprising. ✧
 
-## Nothing went to plan
+## The night in Wuchang
 
-In September 1911 revolutionaries in the Hubei New Army planned an uprising for the Mid-Autumn Festival; the news leaked and they postponed. On October 9 an explosion at Sun Wu's explosive workshop in Hankou gave away the list of conspirators. On the evening of October 10, Xiong Bingkun of the 8th Engineering Battalion fired the first shot — not the planned time, not the planned person.
+On the evening of 10 October 1911, an uprising broke out among New Army units stationed in Wuchang, Hubei. The firing was reported to have begun accidentally. Within days, the provincial government declared its separation from the Qing court, and other provinces followed.
 
-## Wuchang in one night
+## A name taken from the calendar
 
-The rebels rushed the Chu Wang Tai arsenal, took weapons and ammunition, then attacked the governor's yamen. Governor Rui Cheng fled. By daybreak, Wuchang was in rebel hands.
+The revolution is named after the year 1911 in the Chinese cyclical calendar, the year of xinhai. This is unusual: the event is named for its date rather than for a leader or a place. The choice reflects the way the revolution is remembered as a turning point of a year rather than the work of one person.
 
-## The chain reaction
+## The figure of Sun Yat-sen
 
-Within forty days, more than a dozen provinces declared independence. The Republic of China was founded on January 1, 1912. The last emperor, Puyi, abdicated on February 12.
+Sun Yat-sen was in the United States when the uprising began and returned to China in December. He became the first provisional president of the Republic of China in January 1912. Histories in different languages describe his role differently — organizer, symbol, or provisional head of state — and these descriptions can be read together.
 
-## Why "Xinhai"
+## What changed, and what did not
 
-1911 was the xinhai year in the lunar calendar, hence the Xinhai Revolution. It toppled the emperor but did not immediately bring peace — the decades ahead were long.
+The Qing dynasty ended and the imperial system was abolished. The years that followed, however, were marked by political fragmentation and conflict among military leaders. The revolution is thus remembered both as a decisive break and as the beginning of a long and unsettled process.
 
-## What the day says now
+## A year, not a man
 
-It is a reminder that history rarely follows a plan: a leaked secret, a changed date, an ordinary soldier's first shot — together they became a turning point.
+The anniversary is observed in both the People's Republic of China and the Republic of China on Taiwan, as well as in overseas Chinese communities. The shared date marks a common point of reference in modern Chinese history.
 
-> The plan was exposed; the shots did not stop. ✦
+> One night in Wuchang, and a calendar era that ended. ✧

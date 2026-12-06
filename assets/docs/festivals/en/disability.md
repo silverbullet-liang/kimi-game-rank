@@ -1,25 +1,21 @@
 # International Day of Persons with Disabilities
 
-December 3, established by the UN in 1992. The reason was direct: over a billion people live with disabilities, and many of the barriers they face are not caused by their bodies. ✿
+The International Day of Persons with Disabilities is observed on 3 December. It was designated by the United Nations in 1992 to promote understanding of disability issues and to support the rights of persons with disabilities. In Japan and China, the day is marked with events and public campaigns. ✧
 
-## What the open circle means
+## The symbol
 
-The symbol is a ring with a gap. It is often read as "incomplete", but the designers meant the opposite: it is whole, just a different shape. What is actually incomplete is an environment that leaves no room for someone.
+The international symbol of accessibility is a figure in a wheelchair, shown within a circle. The design was created in 1968 and was adopted by the United Nations. It is used on signs for accessible entrances, parking and facilities. Some disability groups have proposed alternative symbols, arguing that the wheelchair represents only one kind of disability.
 
-## What happened that year
+## What the day addresses
 
-On December 3, 1992, the UN General Assembly adopted a resolution declaring the day, calling for the removal of obstacles in transport, education and employment.
+Disability includes physical, sensory, intellectual and psychological conditions. The day's focus is not on medical treatment but on the removal of barriers — in buildings, transport, information and attitudes. The UN Convention on the Rights of Persons with Disabilities, adopted in 2006, frames access as a right rather than a favour.
 
-## Where the barriers are
+## The shift in language
 
-A wheelchair user cannot enter a building without a ramp; a deaf person cannot follow a video without captions; a blind person cannot read a page without alternative text. These are not the person's problems — they are design problems.
+The day's title reflects a change in how the subject is discussed. Earlier terms often described people by their condition. The current wording, "persons with disabilities," places the person first. This is not merely a stylistic choice; it reflects a view of disability as an interaction between a person and an environment that may or may not accommodate them.
 
-## A word that changed
+Conferences, exhibitions and performances are held. In many cities, buildings are lit in the day's colour. Organisations use the date to publish reports on accessibility and to press for changes in transport, employment and public services.
 
-We used to say "cripple", then "disabled", and increasingly "barrier": the obstacle is in the environment, not the person. Language shifts first; attitudes follow.
+## A step, a sign, a form
 
-## What to do today
-
-Add captions, write image descriptions, make sure doorways have ramps. All of these have something in common: made for some, useful for all. Suitcases on ramps, elderly viewers reading captions, a temporarily injured person needing a lift.
-
-> The gap in the ring is not missing — it is room. ✿
+A society's treatment of disabled people is visible in ordinary details — a step, a sign, a form, a timetable. The day draws attention to those details and to the principle that access is a shared responsibility. ✦

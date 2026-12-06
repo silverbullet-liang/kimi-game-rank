@@ -1,21 +1,23 @@
 # Lantern Festival
 
-The fifteenth of the first lunar month. Two things happen at once: lanterns above, round dumplings below. One handles the noise, the other handles the togetherness. ✿
+The fifteenth night of the first lunar month marks the Lantern Festival in China, the final evening of the Spring Festival period. Two customs define it: eating sweet rice balls and visiting lantern displays. In Japanese, the same festival is called the Lantern Festival, and related observances exist in other East Asian countries under different names. ✧
 
-## Where the lanterns came from
+## Two kinds of round food
 
-One account traces them to Emperor Ming of Han, when Buddhism arrived and lamps were lit on the fifteenth. Another is earthier: people honoured the god Taiyi through the night with lights. Either way, the conclusion is the same — this night was meant to be bright.
+In northern China the rice balls are called tangyuan: a filling is wrapped in glutinous rice flour and rolled into a sphere. In the south, the same dish is often called yuanxiao, made by rolling the filling in flour in a different way. The names and the method differ, but the shape and the meaning — a family gathered in a circle — are shared.
 
-## Lantern riddles were a scholar's prank
+## The lanterns
 
-A riddle pasted on a lantern, a small prize for the answer. The wording is deliberately crooked: "seventy-two hours" guesses a single character — "crystal", made of three "days". Those who solve it glow; those who don't pretend to be admiring the lantern.
+Lanterns are displayed in temples, parks and streets. Traditional forms include paper lanterns in the shape of animals and flowers; modern displays use electric light on a large scale. Some cities hold lantern fairs that draw visitors from surrounding areas.
 
-## Tangyuan and yuanxiao are not the same
+## The riddles
 
-In the north, yuanxiao is rolled: filling dipped in water and tumbled in glutinous flour. In the south, tangyuan is wrapped: dough folded around the filling. Different methods, different textures, equally good first bites.
+A custom known as guessing lantern riddles attaches short puzzles to the lanterns. The riddle is usually a phrase or a character, and the answer is a word, a place or an object. The practice is old and remains popular at public displays.
 
-## It is also the first full moon of the year
+## A night for everyone
 
-Yuanxiao is also called Shangyuan. Shangyuan, Zhongyuan, Xiayuan — three "yuan" for heaven, earth and water. The moon on the fifteenth is the year's first completeness, so people naturally say nicer things.
+Unlike some festival days centred on the family home, the Lantern Festival is an occasion for going out. Streets are crowded, and in earlier centuries it was one of the few evenings when people could gather freely after dark. The festival is sometimes described as a last celebration before ordinary routines resume.
 
-> Lanterns in the sky and rounds in the bowl say the same thing: it is good to be together. (◕‿◕)✿
+## Why the fifteenth
+
+The fifteenth is the first full moon of the lunar year. Its roundness is echoed in the rice balls and in the lanterns. The festival joins a calendar event, a food and a public gathering into a single evening. ✿

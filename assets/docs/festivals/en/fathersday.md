@@ -1,23 +1,21 @@
 # Father's Day
 
-The third Sunday in June. Compared with Mother's Day, Father's Day always feels a little awkward — not for lack of feeling, but for lack of words. ✧
+Father's Day is observed on the third Sunday of June in China, the United States and many other countries. Its history is shorter than Mother's Day, and it developed through separate efforts in different places. In Japan, a day honouring fathers is observed on the same date. ✧
 
-## A daughter and a drawer of socks
+## The American origin
 
-The day's promoter was an American, Dorothy Dodd. In 1909 she spoke about her father, William Smart: after his wife died in childbirth, he raised six children alone in Spokane, Washington, and later put them all through university.
+The first documented celebration of fathers took place in 1910 in Spokane, Washington, organised by Lucile Smart Dodd. She wanted a day to honour her father, a Civil War veteran, and to give children a way to thank their own fathers. The idea spread slowly. It was not until 1972 that a permanent national date was established in the United States.
 
-Dodd said Father's Day should start with children, not with shops. Spokane held the first celebration in 1910. In 1972 President Nixon signed a proclamation fixing the third Sunday in June.
+## A tie and a silence
 
-## Ties and razors
+The range of Father's Day gifts is narrower than for Mother's Day. Ties, shaving equipment and tools are traditional choices in many countries. The reason is often practical: many fathers of earlier generations were difficult to shop for, and the gift became a joke as much as a present.
 
-Early gifts were predictable: ties, socks, a razor. All "practical". The New York Times wrote that a father's gift should be useful without being extravagant. That taste has lasted — the fear is that he will say it cost too much.
+Children give cards and gifts, and families may share a meal. In China, the day became widely known in the late twentieth century and is observed mainly in cities. Greetings on social media are common, though they are often more reserved than Mother's Day messages.
 
-## In the Chinese-speaking world
+## Different dates
 
-The mainland and Taiwan generally observe the third Sunday in June. Some also mark "Eight-Eight Day" on August 8 — "ba ba" sounds like "papa". Having two dates rather suits fathers: not much celebrated, not much argued about either.
+Father's Day is not universal. Many countries use the third Sunday in June; others mark the day in March, May or September. In some places, a parent's day combines mothers and fathers into a single observance.
 
-## How fathers say it
+## Quieter than Mother's Day
 
-Many fathers never say "I love you". They say "do you have enough money", "the car's fixed", "drive carefully". Translated, it comes to the same thing.
-
-> Silence is not coldness; it is the grammar of that generation. ✧
+Mother's Day and Father's Day are often treated as a pair, but they developed differently and carry different expectations. The father's version is less formal, and the language used is typically quieter. The day gives an occasion for thanks that many families otherwise leave unsaid. ✧

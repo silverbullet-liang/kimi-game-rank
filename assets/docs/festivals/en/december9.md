@@ -1,25 +1,21 @@
-# December 9th Movement Memorial
+# December 9th Movement
 
-December 9, 1935, in Beiping winter. Several thousand university and middle-school students took to the streets shouting "Oppose North China autonomy" and "Stop the civil war, unite against Japan". They were not an army; they were people around twenty. ✦
+On 9 December 1935, students in Beiping (Beijing) took to the streets to protest the Japanese expansion into North China and the government's response. International references call this the December 9th Movement; in Japanese it is known as the December 9th Movement as well, written 一二・九運動. The anniversary is observed in China as a patriotic education date. ✧
 
-## What led to it
+## The background
 
-Japan was stirring up trouble in North China and pushing so-called "autonomy". After the He-Umezu and Qin-Doihara agreements, central government forces withdrew from Hebei and Chahar, and a Hebei-Chahar political council was being prepared. Beiping's newspapers discussed daily whether North China would become a second Manchuria.
+By late 1935, Japanese influence in Hebei and neighbouring areas had increased, and a separatist authority was being promoted. Many students and intellectuals in Beiping regarded this as a direct threat. The immediate trigger was the government's plan to establish an official body for North China, which many saw as conceding to Japanese demands.
 
-## The morning of December 9
+## The demonstration
 
-Students from Tsinghua, Yenching, Peking University and others set out from the Xizhimen and Fuchengmen gates towards Xinhua Gate to petition. Police blocked them; some were beaten and arrested. The slogans shifted from "petition" to "resist".
+Students from several universities gathered on the morning of 9 December and marched toward the government offices. Police blocked the route and used force; a number of students were injured and arrested. In the days that followed, students in other cities held similar demonstrations, and a wider "December 9th" movement developed.
 
-## The next day
+## A generation of organizers
 
-Beiping students declared a general strike. On December 16, the day the political council was formed, they took to the streets again in larger numbers. Police turned water hoses on them; clashes broke out and many were injured or detained.
+Many participants later became significant figures in Chinese public life. The movement also produced a body of student organizations and publications that operated through the war years. Some of those who were arrested in 1935 were released after negotiations and returned to their universities.
 
-## Going south
+## How the date is marked
 
-Students later formed propaganda teams, travelling south along the railways to villages and factories, explaining "resist Japan and save the nation" to farmers who could not read. Many of them later went to Yan'an.
+Universities in Beijing hold commemorative events, readings and discussions on 9 December. The anniversary is generally presented as an example of students acting on a perceived national crisis. Historical accounts also note the disagreement at the time between the government's approach and that of the protesters.
 
-## An assessment
-
-Mao Zedong later wrote that the movement "prepared the thought, the will and the cadres for resistance". A student demonstration whose effects lasted into the full-scale war.
-
-> Beiping was cold that winter, but the young voices travelled far. ✦
+> A winter morning, a blocked street, and the students who kept walking. ✧

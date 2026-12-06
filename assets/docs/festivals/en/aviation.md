@@ -1,25 +1,21 @@
 # International Civil Aviation Day
 
-December 7. On this day in 1944 the Convention on International Civil Aviation was signed in Chicago — the rules governing skies in most countries today begin with that document. ✦
+International Civil Aviation Day is observed on 7 December. It was designated by the United Nations in 1994, at the request of the International Civil Aviation Organization, to mark the organization's anniversary and to promote civil aviation. In Japan, related events are held by aviation organisations. ✧
 
-## The Chicago Conference
+## The first crossing
 
-From November to December 1944, 52 nations met in Chicago to decide how post-war skies should be managed. On December 7 they signed the convention and established the International Civil Aviation Organization (ICAO).
+A common starting point for civil aviation is the flight of 25 July 1909, when Louis Blériot crossed the English Channel in an aeroplane. The flight lasted about 37 minutes and covered roughly 35 kilometres. It demonstrated that an aircraft could cross a body of water and land at a chosen destination.
 
-## What the convention says
+## The organization
 
-The core principle is simple: every state has complete sovereignty over its own airspace. But to let aircraft cross borders, nations agreed to common standards for safety, communications and air traffic control.
+The International Civil Aviation Organization, known as ICAO, was established in 1944 at a conference in Chicago. Its purpose is to coordinate international air transport standards — safety, security, navigation and the allocation of routes. The 7 December date marks the signing of the Convention on International Civil Aviation in 1944.
 
-## An early route
+## What the day highlights
 
-One of the world's first scheduled international flights ran from London to Paris in 1919. The aircraft was a converted bomber, passengers sat in an open cockpit, the flight took three hours and needed a stop for fuel.
+Aviation is one of the most standardised industries in the world. A aircraft can fly between countries because rules for maintenance, training and air traffic control are widely shared. The day draws attention to that cooperation, which is usually invisible to passengers.
 
-## From adventure to routine
+Airports and airlines hold open days, museums display aircraft, and conferences discuss the future of air transport. In recent years, the day has also been used to discuss aviation's environmental impact and the work on more efficient aircraft and fuels.
 
-A century ago flying was an adventure. Today over 100,000 flights take off daily worldwide; relative to income, tickets keep getting cheaper and crossing oceans has become ordinary.
+## The part passengers never see
 
-## The detail in the logo
-
-The day's symbol is a small aircraft circling the globe. Few know that civil aviation's safety record was built from accident reports — every improvement has a lesson behind it.
-
-> The sky has no borders; flying across it safely takes a whole body of rules. ✦
+Air travel is now treated as ordinary, and its history is often reduced to a few famous first flights. The day points to the less visible achievement: the creation of a system that allows millions of flights a year to happen safely across borders. ✦

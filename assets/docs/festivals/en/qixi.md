@@ -1,25 +1,23 @@
 # Qixi Festival
 
-The seventh day of the seventh lunar month. The Chinese have told the story of the Cowherd and the Weaver Girl for two thousand years — and by the end, even the magpies are part of the plot. (♡˙︶˙♡)
+The Qixi Festival falls on the seventh evening of the seventh lunar month. It is also known as the Double Seventh Festival and, internationally, as Chinese Valentine's Day. Its central story is the meeting of the Weaver Girl and the Cowherd, separated by the Milky Way and reunited once a year by magpies. ✧
 
-## The two in the sky
+## The two stars
 
-Zhinü, the Weaver Girl, was a granddaughter of the Heavenly Emperor who wove clouds into brocade. Niulang, the Cowherd, was an orphan on earth. An old ox showed him the way; he took the Weaver Girl's clothes, and the two married and had children. When the Emperor learned of it, he was furious and took her back to heaven.
+The story refers to the stars Vega and Altair, on opposite sides of the Milky Way. In Chinese astronomy, Vega is the Weaver Girl and Altair is the Cowherd. In Japanese astronomy the same stars are the Hiko-boshi and Orihime-boshi, and the Tanabata festival is held on the same general theme.
 
-## Where the Milky Way came from
+## The annual meeting
 
-Niulang carried the children in a shoulder pole and chased her upward. Just as he was catching up, the Queen Mother of the West drew the silver pin from her hair and scratched a line — a river of stars lay between them. Once a year, on the seventh of the seventh, they may meet.
+According to the legend, the two were allowed to meet only once a year, on the seventh night of the seventh month. Magpies formed a bridge across the galaxy for them. In some tellings, the meeting is brief and the pair must wait another year; the story is told as a mixture of sorrow and anticipation.
 
-## Where the magpies went
+## What girls did
 
-On this night magpies fly up and form a bridge, so they can cross. Hence "the magpie bridge". Looked at closely, the story is rather tender: a hairpin tore them apart, birds help them back together.
+The festival was traditionally observed by young women, who prayed for skill in needlework and for a good marriage. Activities included threading a needle under the moonlight, displaying needlework and offering fruit. The name Qixi literally means "seven evenings" and refers to the date.
 
-## What girls did on earth
+## The modern festival
 
-The day was called the Festival of Pleating Skills. Girls threaded needles under the moon; a successful thread meant skill had been granted. Some put a spider by the fruit and judged the year's dexterity by its web.
+In recent decades, Qixi has been promoted as a Chinese equivalent of Valentine's Day. Restaurants and shops use the date for promotions, and couples exchange gifts. Some people regard this as a recent layer on an older festival; others see it as a continuation of the story's romantic theme.
 
-## How it became a Valentine's
+## What the story holds
 
-In 2006 Qixi was listed as national intangible cultural heritage. Because of the meeting-on-the-bridge, young people increasingly treat it as a Chinese Valentine's Day. Elders might point out that it was originally a day for girls to show their craft.
-
-> One meeting a year in the sky, a pair of skilful hands on earth — two wishes, one day. ✿
+The legend is about separation and return, not simply romance. The two stars are apart for most of the year and meet once. The festival turns that astronomical fact into a human story about waiting. ✿

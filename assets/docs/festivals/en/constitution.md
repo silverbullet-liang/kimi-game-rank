@@ -1,25 +1,21 @@
 # National Constitution Day
 
-December 4. On December 4, 1982, the current constitution was promulgated; in 2014 the National People's Congress Standing Committee made the day National Constitution Day. ✦
+China observes National Constitution Day on 4 December. It was designated in 2014 to mark the anniversary of the 1982 Constitution and to promote knowledge of the constitution. Internationally, many countries have a constitution day on a date tied to their own constitutional history. ✧
 
-## What a constitution is
+## The document
 
-It sets a country's fundamental system and tasks, and is the "mother law" — no other statute may contradict it. For ordinary people, the most practical part is simple: it lists the basic rights you have.
+The current Constitution of the People's Republic of China was adopted in 1982. It sets out the structure of the state, the rights and duties of citizens, and the basic principles of the political system. It has been amended several times, most recently in 2018.
 
-## Where this constitution came from
+## Why a day for a document
 
-The 1982 document was the fourth constitution of the People's Republic, after those of 1954, 1975 and 1978. It moved "fundamental rights and duties of citizens" closer to the front and removed certain older political phrasing.
+A constitution is often described as the fundamental law: other laws are meant to be consistent with it. A day dedicated to it serves an educational purpose — making the text more familiar to the people whose rights and obligations it defines. In China, the observance includes activities in schools, government offices and communities.
 
-## One concrete article
+## The question-and-answer form
 
-Article 33 states: "All citizens of the People's Republic of China are equal before the law." Easy to write on paper; it took generations to approach in life. The point of Constitution Day is that the words on paper get remembered.
+Public education around the day often takes the form of questions and answers: What does the constitution guarantee? How is it amended? What is the relationship between the constitution and ordinary law? The format is deliberately simple and is used in schools and public campaigns.
 
-## What happens on the day
+Schools hold lessons and competitions on constitutional knowledge. Government organs organise study sessions, and public squares host information events. The day is not a public holiday; it is an observance focused on education and public awareness.
 
-Schools read articles aloud, government bodies hold oath ceremonies, communities run legal workshops. Some places organise "morning readings" — a passage recited in unison.
+## A text few have read
 
-## Why it concerns you
-
-Unpaid wages, a refused school place, an unreasonable search — all eventually come back to law. Knowing the constitution does not make you a lawyer; it lets you know "I was entitled to this all along".
-
-> The constitution is not far away. It is about you. ✦
+A constitution is easy to own in name and difficult to know in practice. The day rests on the idea that a document defining the rules of a political community should be read by more than the people who work with it professionally. ✦

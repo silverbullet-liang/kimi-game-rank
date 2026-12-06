@@ -1,39 +1,31 @@
 # Northern Little New Year
 
-The twenty-third of the twelfth lunar month. In the north, the first act of the little New Year is smearing sugar on the Kitchen God's lips — and the older generation says the custom began with a girl who stole a bite. (￣▽￣)
+On the twenty-third day of the twelfth lunar month, northern China observes the Little New Year. The central custom is to smear sweets on the lips of the Kitchen God's paper image before he returns to heaven to report on the household. Older accounts connect this practice to a story about a girl who ate the offerings. (￣▽￣)
 
-## About that mouth
+## The mouth of the Kitchen God
 
-The Kitchen God's paper image hangs beside the stove, watching the family's pot all year. On the twenty-third he goes up to heaven to report. People break off a piece of malt sugar, rub it over the printed lips, and set out offerings.
+A paper image of the Kitchen God hangs near the stove and is considered to have watched the family's cooking throughout the year. On this day he ascends to heaven to give an account. A piece of maltose sugar is pressed onto the image's lips, and offerings are set out. The meaning is direct: make his words sweet, and keep his mouth occupied. Children watching on tiptoe often conclude that even gods like sweets.
 
-The message is blunt: say something sweet, and let the sugar seal your mouth. Children watch on tiptoe, surprised that even a god craves sugar.
+## The story of Mulan
 
-## Mulan cleaned out the offering table
+Older storytellers tell of a year when the family was poor. Food had been placed on the offering table, and a piece of sugar pressed onto the image's mouth. Mulan, hungry, ate the offerings when no one was looking, and peeled the sugar from the lips of the image as well.
 
-Here is the story as the elders tell it. The family was poor that year. On the table sat the food prepared for the Kitchen God, and on his paper lips, the sugar. Mulan was hungry — or perhaps she thought a god could not really eat. She ate the offerings, and peeled the sugar off the image and ate that too.
+## A report that same day
 
-## Someone complained that very day
+The Kitchen God was due to ascend that day. His lips had no sugar, and the table was empty. When he reached heaven, he listed the household's faults — words spoken, mistakes made, ordinary neglects, none left out.
 
-As luck would have it, the Kitchen God was leaving for heaven right then. No sugar on his lips, no food on the table. He arrived before the Jade Emperor with a grievance and listed every fault of that household — words spoken, things done carelessly, the neglect. Nothing left out.
+## The family falls ill
 
-## The family fell ill
+Within days, the family fell ill one after another and could not rise from bed. Doctors and medicine did not help. People said the account had been returned to the human world. Mulan learned only later that a few stolen mouthfuls had cost the family a winter of illness. (｡･ω･｡)
 
-Within days the bad words came down. One after another, Mulan's family took to their beds. Doctors came and went; nothing helped. People said the Kitchen God had settled the account back on earth.
+## Why the sugar is pressed on
 
-Mulan learned that a few stolen mouthfuls had bought her family a whole winter of sickness. (｡･ω･｡)
-
-## After that, the lips got their sugar
-
-Once the story spread, nobody dared be careless at the kitchen rite. The sugar had to go on the image's mouth, and thicker was better — both an apology and a gag. Malt sugar is sticky: hard when cold, soft when warm, and once applied, impossible to peel off.
-
-The offering table was treated with more respect too. No one was allowed to steal from it again.
+After the story spread, people became careful. The sugar had to be applied to the lips of the image, and applied thickly. Maltose is hard when cold and soft when warm; once pressed on, it does not come off easily. The offering table was treated with equal care from then on.
 
 ## What the story explains
 
-Generations have told this tale to explain one very concrete act: why sugar must be smeared on the Kitchen God's lips.
+The story exists to explain a specific action: why sugar is pressed onto the Kitchen God's lips. The answer is the chain of events itself — the offerings and the sugar were eaten, the Kitchen God spoke ill of the family, and the family fell ill. After that, no one dared touch the sugar.
 
-The answer lies in the chain of cause and effect — Mulan ate the offerings and the sugar from his mouth; he spoke ill of the family in heaven; they fell ill. After that, nobody dared touch the sugar again.
+## One day's difference
 
-## A day apart
-
-North: the twenty-third. Much of the south: the twenty-fourth. "Officials on the third, common folk on the fourth, boat people on the fifth." From this day the New Year becomes a schedule — sugar on the twenty-third, sweeping on the twenty-fourth, tofu on the twenty-fifth. ✿
+In northern China the date is the twenty-third; in the south it is usually the twenty-fourth. A saying runs: officials on the third, common people on the fourth, boat people on the fifth. A single day's difference reflects centuries of administrative habit. ✿

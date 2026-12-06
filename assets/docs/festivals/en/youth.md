@@ -1,25 +1,23 @@
-# Youth Day
+# May Fourth: Youth Day
 
-May 4. Its origin is not "young people are wonderful" — it is a day when a group of young people were pushed into speaking first and thinking about consequences later. ✦
+China observes 4 May as Youth Day, commemorating a student demonstration that began in Beijing on 4 May 1919. International sources call it the May Fourth Movement; in Japanese it is called the May Fourth Movement as well. The anniversary marks a turning point in modern Chinese history. ✧
 
-## What happened at Paris
+## The news from Paris
 
-When the First World War ended in 1918, China attended the Paris Peace Conference as a victor and asked for the return of German rights in Shandong. The powers instead transferred those rights to Japan. The news staggered the country.
+At the Paris Peace Conference in 1919, the victorious powers decided to transfer Germany's rights in Shandong province to Japan rather than return them to China. China had entered the war on the Allied side and expected the territory back. When the decision became known, students in Beijing organised a protest.
 
-## The afternoon of May 4
+## The afternoon of 4 May
 
-On May 4, 1919, more than three thousand students from thirteen Beijing universities gathered at Tiananmen, shouting "Fight for sovereignty outside, purge the traitors within." They demanded punishment of pro-Japanese officials and a refusal to sign the treaty.
+Students from several universities gathered in Tiananmen Square and marched toward the foreign ministry. The demonstration turned confrontational, and the government arrested a number of students. In the following weeks, students and workers in other cities staged strikes and further demonstrations. The government eventually refused to sign the Treaty of Versailles.
 
-## The burning of Zhao Jialou
+## What the movement changed
 
-The march turned towards Zhao Jialou, the home of Cao Rulin. Students broke in, beat Zhang Zongxiang, who was there, and set the house on fire. Police arrived and arrested thirty-two of them.
+The May Fourth Movement is associated with a broader cultural shift: the promotion of vernacular Chinese in writing, criticism of older institutions, and interest in new political ideas. The date is thus remembered both for a specific protest and for the intellectual changes that followed it.
 
-## After the fire
+## How the day is observed
 
-Students boycotted classes, workers struck, shops closed. The movement spread from Beijing across the country. The government eventually released the students, and the Chinese delegation did not sign the Treaty of Versailles. It became a dividing line in modern Chinese history.
+Youth Day is marked in schools and universities with ceremonies, speeches and discussions. In some years it is a holiday for young people. The anniversary is also used as an occasion to discuss the role of youth in public life.
 
-## Why Youth Day falls here
+## A decision made over their heads
 
-In 1939 the Shaanxi-Gansu-Ningxia border region designated May 4 as Chinese Youth Day. It commemorates not a victory but the moment young people first shoulders a country's affairs in the name of "we".
-
-> Those twenty-somethings rewrote the calendar. ✦
+The movement began with students who felt a decision had been made over their country's head. The anniversary retains that question: what can a generation do when it disagrees with a decision presented as final. Different periods have answered it in different ways. ✦

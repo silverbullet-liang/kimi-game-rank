@@ -1,21 +1,23 @@
-# Qingming
+# Qingming Festival
 
-The only one of the twenty-four solar terms that is also a festival. It handles two jobs at once: honouring the dead and sending the living outdoors. Contradictory, perhaps — but very Chinese. ✧
+Qingming falls around 4 or 5 April and is one of China's twenty-four solar terms. It is both a seasonal marker — the time when temperatures rise and rain becomes frequent — and a day for visiting ancestors' graves. Internationally it is often called Tomb-Sweeping Day; in Japan the solar term is known as Seimei, though the grave-visiting custom is not part of the Japanese calendar in the same form. ✧
 
-## Why April
+## The weather
 
-Qingming means clear skies and flourishing grass. Everything is awake, good for going out and good for visiting graves. Astronomically it is when the sun reaches fifteen degrees of celestial longitude, usually April 4 or 5.
+The name means "clear and bright." It refers to the quality of light and air at this point in the solar year. In much of China, the weeks around Qingming are wet, and the line between rain and clear sky changes quickly. Poems about the festival often begin with weather.
 
-## Hanshi and Qingming used to be separate
+## Sweeping the tomb
 
-The story of Jie Zitui gave rise to the Cold Food Festival a day or two before — no fire, only cold food. Over time the two merged and the custom moved in. Some places still eat cold food on Qingming; a surviving balance from the old calendar.
+Families travel to ancestral graves, clear away weeds, wash the stone and place fresh offerings. Paper money and paper objects are burned in some regions. The act is practical before it is symbolic: a grave that has been left alone through winter is made presentable again.
 
-## What to bring to a grave
+## The cold food custom
 
-Flowers, paper money, offerings — and increasingly, a rubbish bag. Smoke from burnt paper and litter on hillsides are what people actually discuss these days. The manner of remembering changes; the respect does not.
+An older custom associated with the season is to eat cold food and avoid lighting a fire. The practice is linked in tradition to a story of a minister who died in exile, though the historical basis is uncertain. In most places the custom has faded, and the name survives mainly in the phrase "cold food" for certain festival cakes.
 
-## Outings are not an excuse
+## An outing
 
-The ancients thought staying indoors at this season was a mistake. "During Cold Food people rise early; who would not race to the outing?" The invitation of spring was simply too good. Kites, swings, willow branches — ways of handing the body over to the season.
+Qingming is also a day to walk in the countryside. Willow branches are worn or placed on doors in some areas, and kites are flown. The combination — grave visit in the morning, outing in the afternoon — gives the festival two moods that sit side by side.
 
-> Remembering and beginning, at once. Qingming knows how to hold both ends. (｡･ω･｡)
+## Remembrance and the first of spring
+
+The festival joins remembrance and the start of spring. It is one of the few occasions when visiting the dead and being outdoors are part of the same day. That combination is older than any single custom attached to it. ✧

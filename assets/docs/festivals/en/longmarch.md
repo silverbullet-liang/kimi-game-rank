@@ -1,25 +1,25 @@
-# Long March Victory Memorial
+# Long March Victory Anniversary
 
-In October 1936 the three main Red Army forces met at Huining, Gansu; the Long March was over. In two years they crossed nearly twenty great rivers and a dozen mountain ranges, walking 25,000 li. ✦
+The Long March refers to a series of retreats by the Chinese Red Army between 1934 and 1936. International sources use the term Long March; in Japanese it is 長征 (Chōsei). The anniversary observed in October marks the joining of the main forces at Huining, Gansu, in 1936. ✧
 
-## Why they had to go
+## Why they left
 
-In 1934, after the failure of the fifth anti-encirclement campaign, the Central Red Army was forced to leave Ruijin, Jiangxi. They set out with 86,000 people, expecting a relocation. It lasted two years.
+By 1934 the Red Army's base in Jiangxi was under sustained pressure from Nationalist forces. In October of that year, the decision was made to break out and move west. What was planned as a strategic withdrawal became a journey of more than a year across some of the most difficult terrain in China.
 
-## The Xiang River
+## The distances
 
-During the breakout, the army shrank from over 80,000 to just over 30,000. Locals said: "For three years do not drink the Xiang's water; for ten years do not eat its fish." It was the bloodiest battle of the March.
+Different routes and different counting methods give different distances; the figure of 25,000 li (about 12,500 kilometres) is the one most commonly cited in Chinese sources. Only a fraction of those who set out reached the end. Records of the period note the number who died or went missing along the way.
 
-## The Zunyi Conference
+## Places on the route
 
-In January 1935 the Communist Party met in Zunyi, Guizhou, establishing Mao Zedong's leadership. It is considered the turning point: before it the army kept shrinking; after it they began to win.
+The Xiang River, the snow-covered Jiajin Mountains, the grasslands of Sichuan, and the Luding Bridge appear repeatedly in accounts of the march. Each became a reference point not simply for hardship but for decisions taken under pressure — whether to fight, to split forces, or to continue.
 
-## Snow mountains and grasslands
+## The meeting at Huining
 
-Jiajin Mountain stands over 4,000 metres; the air is thin and many soldiers froze to death. The Songpan grasslands look flat but hide bogs. Someone sinks; a hand reaches out; both go under.
+In October 1936, the main Red Army forces met at Huining in Gansu. This is the event commemorated in October. A separate anniversary in October 1935 marks the arrival of the First Front Army in northern Shaanxi. The sequence of meetings, rather than a single arrival, is what the term "victory" refers to in official accounts.
 
-## Huining
+## How it is described
 
-In October 1936 the First, Second and Fourth Front Armies met at Huining. Of the 86,000 who set out, only a few thousand reached northern Shaanxi — but those few became the spark.
+Chinese histories present the Long March as a defining episode in the formation of the Communist Party of China. International historians treat it as a major military retreat of the 1930s, comparable in scale to other long withdrawals of the period. Both descriptions refer to the same months and the same roads.
 
-> Twenty-five thousand li, step by step. ✦
+> A march measured in li, and in the number who did not arrive. ✧

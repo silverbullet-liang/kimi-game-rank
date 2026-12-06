@@ -1,25 +1,23 @@
-# Macao Handover Day
+# Macau Return Anniversary
 
-At midnight on December 20, 1999, Macao returned to Chinese sovereignty. More than four centuries of colonial history changed hands at the stroke of twelve. ✿
+Macau observes 20 December as the anniversary of the transfer of administration from Portugal to the People's Republic of China in 1999. The event is commonly called the return of Macau, and in international sources the transfer of sovereignty or administration. In Portuguese, the date is linked to the end of Portuguese administration. ✧
 
-## Those few minutes after midnight
+## The handover at midnight
 
-Late on December 19, 1999, the handover ceremony was held at the Macao Cultural Centre. As the clock reached 20 December 00:00, the Portuguese flag was lowered and the Chinese flag and the Macao SAR flag rose. The whole thing took a few minutes.
+At midnight on 20 December 1999, the transfer ceremony took place. The Portuguese flag was lowered and the Chinese flag raised. The event was broadcast widely. Under the principle later summarised as "one country, two systems," Macau became a Special Administrative Region with its own legal and economic system.
 
 ## The song
 
-"You may not know that Macau is not my true name; I have been away too long, mother." The words come from Wen Yiduo's 1925 poem "The Seven Sons". At the handover gala a nine-year-old girl sang it, and many people cried in front of their televisions.
+A song written for the occasion, "Seven Sons of the Nation," became closely associated with the day. Its title refers to a poem by Wen Yiduan comparing the parts of China under foreign control to children separated from their mother. The song is a familiar part of the anniversary's public celebrations.
 
-## The lotus
+## Macau before the transfer
 
-The SAR flag is green with a white lotus. The Ruins of St Paul's, the Golden Lotus Square, the A-Ma Temple — the city's landmarks, Portuguese and Chinese, stand side by side.
+Portuguese administration in Macau lasted for more than four centuries. The territory developed as a trading port and later as a centre of gambling and tourism. The transfer followed negotiations between Portugal and China, and a joint declaration signed in 1987.
 
-## How four centuries passed
+## How the day is marked
 
-Portuguese settlers gradually occupied Macao from the mid-16th century. The 1887 Sino-Portuguese Treaty of Peking formalised it. The 1987 Joint Declaration confirmed the handover on December 20, 1999.
+Ceremonies are held in Macau, with flag-raising, performances and exhibitions. Schools and community groups organise events on the territory's history. The anniversary is also an occasion to discuss Macau's role in regional trade and its relationship with the mainland.
 
-## Today
+## Zero hour
 
-Despite a name sometimes translated as "great gate", "ao" means a bay where ships shelter and "men" means a gateway. This small city has always been a harbour — and a door between China and the world.
-
-> After midnight, the city opened for business as usual. ✿
+The day marks the end of a long period of foreign administration and the start of a new constitutional arrangement. Different accounts emphasise different aspects — the restoration of sovereignty, the continuity of local institutions, or the practical details of the transfer. All refer to the same midnight. ✿

@@ -1,25 +1,21 @@
 # Valentine's Day
 
-February 14 — a day for cards, chocolate and roses, and the one occasion when telling someone you like them is publicly encouraged. (♡˙︶˙♡)
+14 February is Valentine's Day in many countries, observed by exchanging cards, flowers and gifts. The date is named after a Christian martyr, but the customs now associated with it developed much later. In China it is also observed, mainly in cities, alongside the older Qixi festival. ✧
 
-## The name belongs to a rather unclear saint
+## Which Valentine
 
-Who Saint Valentine was is disputed. One version says he was a third-century priest who defied an imperial ban and married young couples, and was martyred for it. A moving story; historians still argue over the details.
+Several early martyrs named Valentine are associated with the date. One account tells of a priest who performed marriages in secret under Roman law. The details cannot be confirmed with certainty. What is clear is that the name attached itself to 14 February in the Middle Ages.
 
-## Where did love letters come from
+## The first cards
 
-One of the oldest surviving Valentine letters dates to the fifteenth century, written by a man imprisoned in the Tower of London. He calls the recipient "my right sweet heart". It sits in a museum now, more affecting than any greeting-card advertisement.
+The practice of sending written greetings on 14 February is recorded from the fifteenth century. In its early form, it was a short note exchanged among the aristocracy. Printed cards appeared in the nineteenth century, and the industry grew rapidly in the twentieth.
 
-## It took centuries to become a business
+## A market is made
 
-In nineteenth-century Britain, printing made cards cheap, and sending them became a social obligation under the Victorians — not sending was the rude choice. From "you may say it" to "you must say it", quietly done.
+By the twentieth century, the day had become a major commercial occasion in Europe and North America. Flowers, chocolates and jewellery were marketed as gifts. In Japan, the custom developed differently: women gave chocolate to men in February, and a reciprocal gift was returned on White Day in March.
 
-## Chocolate arrived late
+In China, Valentine's Day became widely known in the late twentieth century. It is observed mainly by younger people in cities. Restaurants offer set menus, and florists report their largest sales of the year. The traditional Qixi festival, based on the lunar calendar, is sometimes presented as a Chinese alternative.
 
-Heart-shaped chocolates in a box were a twentieth-century merchant's idea. Roses are older, but pricing them by the dozen — ninety-nine stems, no less — is modern marketing too.
+## The thing left unsaid
 
-## Some people skip it
-
-Some find it too commercial; others find it gives their feelings a legitimate exit. Both are right. A holiday is just an excuse to put a date on affection.
-
-> The sentence spoken aloud matters more than what is in the box. (♡˙︶˙♡)✿
+Whatever its origins, the day gives people a fixed occasion to say something that might otherwise remain unsaid. A card is a small object with a clear purpose. Its continued use says as much about the difficulty of the message as about the market that sells it. (♡˙︶˙♡)

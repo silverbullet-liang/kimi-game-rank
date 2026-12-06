@@ -1,25 +1,23 @@
 # Mid-Autumn Festival
 
-The fifteenth of the eighth lunar month. The Chinese hand this day to the moon: it is full, so people should be together too. ✿
+The Mid-Autumn Festival falls on the fifteenth day of the eighth lunar month. It is observed in China and in many other East Asian countries. The festival centres on the full moon, family reunion and mooncakes. In Japan, a related observance is the Tsukimi moon-viewing festival. ✧
 
-## A festival about sharing
+## The full moon
 
-The most moving gesture of Mid-Autumn is cutting a mooncake. Divide it into as many pieces as there are people at the table. Uneven slices do not matter — what matters is that after the cut, everyone has a share.
+The fifteenth of the eighth lunar month usually falls in September or early October and coincides with a full moon. The roundness of the moon is read as a symbol of the family gathered together. Poems about the festival often begin with the moon and move toward the thought of someone far away.
 
-## What was hidden in mooncakes
+## The cake
 
-Legend says that at the end of the Yuan dynasty, messages of revolt were hidden inside mooncakes. The story may not be true, but the idea is charming: something can be tucked inside a cake. Today people slip blessing cards into the box instead.
+Mooncakes are round pastries with a dense filling — lotus seed paste, red bean paste, or salted egg yolk — and are often stamped with characters meaning "reunion" or "longevity." They are given to family, friends and colleagues. In recent decades, fillings and sizes have multiplied, but the round shape remains.
 
-## Why Chang'e flew to the moon
+## The story of Chang'e
 
-Hou Yi received an elixir from the Queen Mother of the West and left it with his wife Chang'e. Peng Meng demanded it; she swallowed it in desperation and flew to the moon. The second half of the story is cold: one person up there, with only a rabbit for company.
+A well-known legend tells of Chang'e, who flew to the moon after drinking an elixir. She is said to live there with a rabbit that pounds medicine. The story is told in many versions and is not a single fixed narrative; it provides a human figure for a celestial event.
 
-## Where the rabbit came from
+## What families do
 
-Some say the rabbit pounds medicine in the lunar palace; others say it is Chang'e herself. Children ask a different question: does the shadow on the moon look like a rabbit or a tree? Adults say rabbit; children say an osmanthus tree. Both are right.
+Families gather for a meal, eat mooncakes and, in some places, set out offerings under the moon. Children carry lanterns in parks and streets. In regions near water, tidal bores are watched on the eighth lunar month. The festival is a public holiday in China.
 
-## Why look up tonight
+## Why the moon
 
-Full bright moons are rare, and city lights have kept many people from really looking at one. Mid-Autumn gives you a legitimate reason: look up for a moment.
-
-> The moon you see is the same one someone a thousand miles away sees. (◕‿◕)✿
+The festival joins a calendar fact — a full moon at a particular point in the year — to a social one: the importance of being with family. The moon is visible to everyone, including those who cannot be together. Its presence makes absence as visible as reunion. ✿
