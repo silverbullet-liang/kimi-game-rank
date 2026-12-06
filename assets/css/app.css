@@ -80,8 +80,9 @@ html[data-theme="dark"] {
   --line: rgba(255, 255, 255, .12);
 }
 /* 节日皮肤只定义了一套浅色变量：深色模式下统一压暗表面与文字，
-   否则会出现「深色界面里一张白卡片」。皮肤若自带暗色变体可再覆盖回去。 */
-html[data-theme="dark"][data-skin] {
+   否则会出现「深色界面里一张白卡片」。皮肤若自带暗色变体可再覆盖回去。
+   md3 例外：它的深色由 mdui 官方令牌驱动（含 !important 会把它砸成深灰）。 */
+html[data-theme="dark"][data-skin]:not([data-skin="md3"]) {
   --surface: rgba(38, 38, 48, .55) !important;
   --surface-solid: #1e1e26 !important;
   --border: rgba(255, 255, 255, .12) !important;

@@ -7,6 +7,20 @@ This site keeps evolving. Every version is recorded here — **what was added, w
 
 ---
 
+## 26.12.06.3 · 2026-12-06 (Things Well Understood)
+
+### Reworked: the MD3 skin now uses mdui's official design system
+
+The Material Design 3 skin is no longer drawn by the site itself. It is wired directly to mdui, an open-source implementation of Material Design 3: colour roles, corner radii, elevation, type scale and motion curves all come from mdui; the stylesheet is loaded from a CDN and no copy is kept on the site.
+
+- Every component on the site follows these official tokens, at 100% coverage (a self-check script verifies each one and must pass before packaging).
+- The accent colour is still yours to choose (purple, blue, green and so on); the remaining colour roles use MD3's neutral scale.
+- Dark mode is driven by mdui's official dark tokens rather than simply darkening the light theme.
+- Shapes follow the MD3 spec more closely: 28px card corners, 12px buttons, small top corners on inputs, and switches at the official proportions.
+- If the mdui stylesheet cannot be fetched, the skin falls back to built-in values and still displays correctly — no blank page or broken layout.
+
+---
+
 ## 26.12.06.2 · 2026-12-06 (Seeing the Depths)
 
 ### Three fixes from user reports

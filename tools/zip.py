@@ -16,6 +16,7 @@
 """
 import os
 import re
+import sys
 import time
 import zipfile
 
@@ -125,6 +126,11 @@ def main():
             raise SystemExit('鸣谢清单校验未通过，先修 app/thanks.php：\n' + r.stdout + r.stderr)
     except FileNotFoundError:
         print('（跳过鸣谢校验：本机无 php）')
+    # md3 皮肤覆盖率：组件视觉必须 100% 由 mdui 令牌驱动
+    r = subprocess.run([sys.executable, 'tools/verify_md3_coverage.py'], cwd=ROOT,
+                       capture_output=True, text=True, timeout=120)
+    if r.returncode != 0:
+        raise SystemExit('md3 覆盖率未达 100%，先补 skins/md3.css：\n' + r.stdout + r.stderr)
     if os.path.exists(OUT):
         os.remove(OUT)
     n = 0

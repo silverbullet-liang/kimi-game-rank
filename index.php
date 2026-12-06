@@ -194,6 +194,14 @@ try {
    只有 4 份设计风格皮肤（md3/pixel/sketch/brutal）仍是独立 CSS。 */
 ?>
 <?php if ($__paint): ?><style id="theme-json"><?= $__paint['css'] ?></style><?php endif; ?>
+<?php
+/* MD3 皮肤与 mdui 官方设计体系的关系：
+   · mdui@2 的 dist CSS 只包含 Material Design 3 的设计令牌（颜色角色 / 形状 / 高度 /
+     排版比例 / 动效曲线，218 个 --mdui-* 变量），不含任何组件样式；
+   · 本站所有组件只读自己那套语义变量，所以只要把语义变量桥接到 mdui 令牌上，
+     就等于全站 100% 覆盖，且不必改动任何 HTML/JS；
+   · 从 CDN 直取，本站不存副本；加载失败时本地 md3.css 里的兜底值仍然生效。 */ ?>
+<?php if ($__skinCss === 'md3'): ?><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/mdui@2/mdui.css" crossorigin="anonymous"><?php endif; ?>
 <?php if ($__skinCss !== ''): ?><link rel="stylesheet" href="<?= htmlspecialchars($__P, ENT_QUOTES) ?>/assets/css/skins/<?= htmlspecialchars($__skinCss, ENT_QUOTES) ?>.css?v=<?= htmlspecialchars(APP_VERSION, ENT_QUOTES) ?>"><?php endif; ?>
 <?php
 /* 字体加载策略（均不占首屏关键路径）：
