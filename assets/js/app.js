@@ -3343,6 +3343,50 @@ const CH = { token: '', channel: '' };
 let cfLoading = null;
 const LANG_MAP = { zh: 'zh-cn', en: 'en', ja: 'ja' };
 const GATE_TIMEOUT = 20000;
+const CAP_FAIL_KEY = 'kimgr_cap_fail';
+const CAP_FAIL_LIMIT = 8;
+/* 五条独立线路：验证脚本、验证域、CF 主站、CF 镜像站、CF 测速域。
+   只判断「网络能不能连上」：no-cors 下拿到任何响应都算通，只有超时/网络错才算断。 */
+const CF_PROBE_URLS = [
+  'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit',
+  'https://challenges.cloudflare.com/cdn-cgi/trace',
+  'https://www.cloudflare.com/cdn-cgi/trace',
+  'https://cloudflare.com/cdn-cgi/trace',
+  'https://speed.cloudflare.com/__down?bytes=0'
+];
+
+function cfFailCount() {
+  try { return parseInt(localStorage.getItem(CAP_FAIL_KEY) || '0', 10) || 0; } catch (e) { return 0; }
+}
+function cfFailBump() {
+  const n = cfFailCount() + 1;
+  try { localStorage.setItem(CAP_FAIL_KEY, String(n)); } catch (e) {}
+  return n;
+}
+function cfFailClear() {
+  try { localStorage.removeItem(CAP_FAIL_KEY); } catch (e) {}
+}
+function cfProbeOne(url) {
+  return new Promise(function (resolve) {
+    let done = false;
+    let ctl = null;
+    try { ctl = new AbortController(); } catch (e) {}
+    const finish = function (ok) { if (!done) { done = true; clearTimeout(timer); resolve(ok); } };
+    const timer = setTimeout(function () { if (ctl) { try { ctl.abort(); } catch (e) {} } finish(false); }, 2600);
+    try {
+      fetch(url, { mode: 'no-cors', cache: 'no-store', credentials: 'omit', signal: ctl ? ctl.signal : undefined })
+        .then(function () { finish(true); }, function () { finish(false); });
+    } catch (e) { finish(false); }
+  });
+}
+/** 六成以上线路连不上才降级：单点失败不误伤 */
+function cfProbeCloudflare() {
+  return Promise.all(CF_PROBE_URLS.map(cfProbeOne)).then(function (rs) {
+    let bad = 0;
+    rs.forEach(function (ok) { if (!ok) { bad++; } });
+    return bad / rs.length >= 0.6;
+  });
+}
 
 function captchaConfig() {
   return (typeof window !== 'undefined' && window.__CAPTCHA) || { on: false, sitekey: '', script: '' };
@@ -3388,6 +3432,25 @@ function showRetry(host, msg) {
     a.addEventListener('click', function (e) {
       e.preventDefault();
       resetCaptcha(host);
+    });
+  }
+}
+
+/** 反复验证不过：到 8 次就主动给出补位入口（一次性提示，不打扰第一次失败的人） */
+function cfFailed(host) {
+  const n = cfFailBump();
+  if (n < CAP_FAIL_LIMIT) { return; }
+  const hint = host && host.querySelector ? host.querySelector('#capHint') : null;
+  if (!hint) { return; }
+  hint.innerHTML = '<span>' + t('验证多次未通过') + '</span> '
+    + '<a href="javascript:void(0)" id="capChess" style="text-decoration:underline">' + t('换成补位题') + '</a>';
+  const a = hint.querySelector('#capChess');
+  if (a) {
+    a.addEventListener('click', function (e) {
+      e.preventDefault();
+      if (host.__capTimer) { clearTimeout(host.__capTimer); host.__capTimer = null; }
+      killWidget(host);
+      useChess();
     });
   }
 }
@@ -3461,31 +3524,34 @@ function mountCaptcha(host, onChange) {
             e.preventDefault();
             if (host.__capTimer) { clearTimeout(host.__capTimer); host.__capTimer = null; }
             killWidget(host);
-            mountChess(host, function (pass) {
-              CH.token = pass;
-              CH.channel = 'chess';
-              if (host.__onCfToken) { host.__onCfToken(pass, 'chess'); }
-            });
+            useChess();
           });
         }
       }
       return;
     }
-    /* 组件压根没起来：直接给补位题 */
-    killWidget(host);
-    mountChess(host, function (pass) {
-      CH.token = pass;
-      CH.channel = 'chess';
-      if (host.__onCfToken) { host.__onCfToken(pass, 'chess'); }
+    /* 组件压根没起来：探测线路，多数连不上就自动降级；否则专门提示加载失败 */
+    cfProbeCloudflare().then(function (down) {
+      if (down) { useChess(); return; }
+      showRetry(host, t('验证组件加载失败，请检查网络'));
     });
   }, GATE_TIMEOUT);
 
-  const fallbackChess = function () {
+  const useChess = function () {
     killWidget(host);
     mountChess(host, function (pass) {
       CH.token = pass;
       CH.channel = 'chess';
+      cfFailClear();
       if (host.__onCfToken) { host.__onCfToken(pass, 'chess'); }
+    });
+  };
+  /* 脚本根本没加载：先看是不是整个 CF 侧都连不上，是就直接降级；
+     否则给出专门的加载失败提示，并保留重试。 */
+  const fallbackChess = function () {
+    cfProbeCloudflare().then(function (down) {
+      if (down) { useChess(); return; }
+      showRetry(host, t('验证组件加载失败，请检查网络'));
     });
   };
 
@@ -3504,18 +3570,20 @@ function mountCaptcha(host, onChange) {
         callback: (token) => {
           if (host.__capTimer) { clearTimeout(host.__capTimer); host.__capTimer = null; }
           if (hint) { hint.textContent = t('验证通过'); }
+          cfFailClear();
           cb(token, 'turnstile');
         },
-        'expired-callback': () => { if (hint) { hint.textContent = t('验证已过期，请重新验证'); } cb('', ''); },
-        'timeout-callback': () => { if (hint) { hint.textContent = t('验证超时，请重新验证'); } cb('', ''); },
-        'error-callback': () => { showRetry(host, t('验证没能完成')); cb('', ''); }
+        'expired-callback': () => { if (hint) { hint.textContent = t('验证已过期，请重新验证'); } cfFailed(host); cb('', ''); },
+        'timeout-callback': () => { if (hint) { hint.textContent = t('验证超时，请重新验证'); } cfFailed(host); cb('', ''); },
+        'error-callback': () => { cfFailed(host); showRetry(host, t('验证没能完成')); cb('', ''); }
       });
       if (hint) { hint.textContent = ''; }
     } catch (e) {
       /* 同一 slot 重复 render 会抛错：清掉重来一次 */
       killWidget(host);
       host.dataset.cfMounted = '1';
-      showRetry(host, t('验证组件没能启动'));
+      cfFailed(host);
+      showRetry(host, t('验证组件加载失败，请检查网络'));
     }
   }).catch(() => {
     fallbackChess();

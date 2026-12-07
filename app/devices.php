@@ -173,6 +173,20 @@ function dev_register(int $uid, string $token, string $ua = ''): array
     $th = hash('sha256', $token);
 
     try {
+        /* 同一把令牌只占一行设备。刷新页面时若浏览器标识变了（cookie/localStorage
+           被清、请求头被网关剥掉），旧逻辑会再插一行；两行共享 token_hash，
+           稍后挤掉旧行就会把当前令牌一起拉黑 —— 表现为「登录几分钟后莫名掉线」。
+           这里先把同令牌的旧行认出来，并把撞键的幽灵行并掉。 */
+        $old = db_one('SELECT id FROM login_devices WHERE user_id = ? AND token_hash = ? AND token_hash <> \'\' LIMIT 1',
+            array($uid, $th));
+        if ($old !== null && (int)$old['id'] > 0) {
+            $ghost = db_one('SELECT id FROM login_devices WHERE user_id = ? AND dev_hash = ? LIMIT 1', array($uid, $dh));
+            if ($ghost !== null && (int)$ghost['id'] !== (int)$old['id']) {
+                db_exec('DELETE FROM login_devices WHERE id = ?', array((int)$ghost['id']));
+            }
+            db_exec('UPDATE login_devices SET dev_hash = ? WHERE id = ?', array($dh, (int)$old['id']));
+        }
+
         db_exec('INSERT INTO login_devices
                  (user_id, dev_hash, ua, type, browser, kernel, brand, ip_hash, ip_net, country, token_hash,
                   first_at, last_at, active)
@@ -223,7 +237,9 @@ function dev_enforce_limit(int $uid, int $exceptId = 0): array
             db_exec('UPDATE login_devices SET active = 0, kicked_at = UTC_TIMESTAMP(), kick_reason = ? WHERE id = ?',
                 array('limit', (int)$old['id']));
             if (!empty($old['token_hash'])) {
-                dev_blacklist_hash((string)$old['token_hash']);
+                $live = (int)db_val('SELECT COUNT(*) FROM login_devices WHERE user_id = ? AND token_hash = ? AND active = 1 AND id <> ?',
+                    array($uid, (string)$old['token_hash'], (int)$old['id']));
+                if ($live === 0) { dev_blacklist_hash((string)$old['token_hash']); }
             }
             $kicked[] = trim((string)$old['browser'] . ' ' . (string)$old['brand']);
         }
@@ -246,16 +262,26 @@ function dev_ensure(int $uid, string $token)
     $k = 'devens_' . substr($dh, 0, 16);
     if (function_exists('cache_get') && cache_get($k, 600) !== null) { return; }
     try {
-        $r = db_one('SELECT id, token_hash, active FROM login_devices WHERE user_id = ? AND dev_hash = ? LIMIT 1',
-            array($uid, $dh));
+        $th = hash('sha256', $token);
+        $r = db_one('SELECT id, dev_hash, token_hash, active FROM login_devices
+                     WHERE user_id = ? AND token_hash = ? AND token_hash <> \'\' LIMIT 1', array($uid, $th));
+        if ($r !== null && (string)$r['dev_hash'] !== $dh) {
+            /* 同令牌、换标识：合并成一行，不留幽灵设备 */
+            dev_register($uid, $token);
+            $r = null;
+        }
+        if ($r === null) {
+            $r = db_one('SELECT id, dev_hash, token_hash, active FROM login_devices WHERE user_id = ? AND dev_hash = ? LIMIT 1',
+                array($uid, $dh));
+        }
         if ($r === null) {
             dev_register($uid, $token);   // 走同一套类型解析与 3 台上限
-        } elseif ((string)$r['token_hash'] !== hash('sha256', $token) || (int)$r['active'] !== 1) {
+        } elseif ((string)$r['token_hash'] !== $th || (int)$r['active'] !== 1) {
             /* 同一台设备重新登录过（令牌变了）：继续算在线。
                被登出 / 被挤下线的设备令牌已进黑名单，根本走不到这里，不会「复活」。 */
             db_exec('UPDATE login_devices SET active = 1, token_hash = ?, last_at = UTC_TIMESTAMP(),
                         kicked_at = NULL, kick_reason = \'\' WHERE id = ?',
-                array(hash('sha256', $token), (int)$r['id']));
+                array($th, (int)$r['id']));
             dev_enforce_limit($uid, (int)$r['id']);
         }
         if (function_exists('cache_set')) { cache_set($k, array(1), 600); }
@@ -346,12 +372,13 @@ function dev_reap(int $uid)
 }
 
 /** 设备列表（含风险），当前设备打 is_current；state = online / recent */
-function dev_list(int $uid): array
+function dev_list(int $uid, string $token = ''): array
 {
     if ($uid <= 0 || !table_exists('login_devices')) { return array(); }
     dev_reap($uid);
     $cur = dev_hash_of_request();
-    $rows = db_all('SELECT id, dev_hash, ua, type, browser, kernel, brand, fp, ip_nets, country,
+    $curTok = $token !== '' ? hash('sha256', $token) : '';
+    $rows = db_all('SELECT id, dev_hash, token_hash, ua, type, browser, kernel, brand, fp, ip_nets, country,
                            first_at, last_at, last_op_at, pages, ops, active, kick_reason
                     FROM login_devices WHERE user_id = ? AND active = 1
                     ORDER BY last_at DESC LIMIT 10', array($uid));
@@ -368,7 +395,8 @@ function dev_list(int $uid): array
             'country' => (string)$r['country'],
             'first_at' => (string)$r['first_at'],
             'last_at' => (string)$r['last_at'],
-            'is_current' => ($cur !== '' && $r['dev_hash'] === $cur),
+            'is_current' => (($cur !== '' && $r['dev_hash'] === $cur)
+                || ($curTok !== '' && $r['token_hash'] === $curTok)),
             /* 在线 / 最近活跃：last_at 是心跳时间，超过窗口就不是「在线」 */
             'state' => (strtotime((string)$r['last_at'] . ' UTC') >= time() - dev_online_minutes() * 60)
                 ? 'online' : 'recent',

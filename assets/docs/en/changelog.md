@@ -7,6 +7,46 @@ This site keeps evolving. Every version is recorded here — **what was added, w
 
 ---
 
+## 26.12.07 · 2026-12-07 (Telling True from False)
+
+### Fixed: external resource failures now show their real source in the error log
+
+- Failed loads of fonts and other resources served by outside providers now include the provider's domain, so it is clear whether the problem is outside the site or in a site file.
+- Previously such entries showed only a path, which made an outside font failure look like a broken file on this site.
+- This changes reporting clarity only; how pages load and display is unchanged.
+
+---
+
+## 26.12.07 · 2026-12-07 (Telling True from False)
+
+### Fixed: external resource failures now show their real source in the error log
+
+- Failed loads of fonts and other resources served by outside providers now include the provider's domain, so it is clear whether the problem is outside the site or in a site file.
+- Previously such entries showed only a path, which made an outside font failure look like a broken file on this site.
+- This changes reporting clarity only; how pages load and display is unchanged.
+
+### Fixed: no more random sign-outs or duplicate devices
+
+- Refreshing the page no longer adds a second "yourself" entry to the device list; one login now occupies one device row.
+- When the device limit evicts an older device, it no longer invalidates a login that is still in use elsewhere — the cause of being signed out a few minutes after login.
+
+### Improved: switch to the backup challenge when the verification channel is unreachable
+
+- The client probes five independent routes (the script, the verification domain, the official site, and others). If at least 60% are unreachable, it switches to the backup challenge automatically.
+- After eight failed attempts, a switch-to-backup option appears on its own; the first failure is left alone.
+
+### Fixed: error messages no longer blame the wrong thing
+
+- Failed loads of outside fonts and scripts no longer put a red "page script error" banner on the page; they have their own fallbacks.
+- A failed verification component gets its own message instead of being mixed up with site script errors.
+- A wrong username or password no longer shows up as "verification failed".
+
+### Other: www is redirected to the main site
+
+- Visiting the www form of the main domain now redirects (301) to the canonical address without www.
+
+---
+
 ## 26.12.06.3 · 2026-12-06 (Things Well Understood)
 
 ### Reworked: the MD3 skin now uses mdui's official design system

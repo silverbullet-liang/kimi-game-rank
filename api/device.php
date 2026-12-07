@@ -34,7 +34,7 @@ switch ($action) {
 
     case 'list': {
         ok(array(
-            'devices' => dev_list($uid),
+            'devices' => dev_list($uid, bearer_token()),
             'limit' => DEV_MAX_ACTIVE,
         ));
         break;

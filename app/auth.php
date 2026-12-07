@@ -601,6 +601,21 @@ function user_login(string $identifier, string $password): array
     return login_finish($u);
 }
 
+/* 人机验证失败时判断「是不是密码本来就错了」：只读校验，不记账、不签令牌。
+   这样用户输入错密码时看到的是「用户名或密码错误」，而不是被验证提示盖掉。
+   注意它不替代人机验证 —— 密码正确的人仍会被挡在验证这一关。 */
+function login_credential_wrong(string $identifier, string $password): bool
+{
+    $raw = trim($identifier);
+    if (norm_username($raw) === 'admin') { return !admin_verify($password); }
+    $u = user_row_by_identifier($raw);
+    if ($u === null) {
+        password_chain($password, '1970-01-01 00:00:00', str_repeat('0', 32));
+        return true;
+    }
+    return !password_verify_chain($password, (string)$u['registered_at'], (string)$u['salt'], (string)$u['password_hash']);
+}
+
 function guest_enter(): array
 {
     return array('uid' => 0, 'role' => 'guest', 'token' => issue_guest_token(), 'username' => '游客');

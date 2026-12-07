@@ -1139,6 +1139,8 @@
   "最近活跃": "Recently active",
   "人机验证暂时不可用，请稍后再试": "Verification is temporarily unavailable. Please try again later.",
   "点这里重试": "Tap here to retry",
+  "验证多次未通过": "Failed several times",
+  "换成补位题": "Switch to backup challenge",
   "验证没能完成": "Verification did not complete",
   "验证组件加载失败，请检查网络": "Could not load the verification component. Please check your connection.",
   "验证组件没有响应，可能是网络或浏览器拦截": "Verification is not responding — your network or browser may be blocking it",

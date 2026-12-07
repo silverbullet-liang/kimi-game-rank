@@ -16,6 +16,7 @@
 """
 import os
 import re
+import shutil
 import sys
 import time
 import zipfile
@@ -131,6 +132,18 @@ def main():
                        capture_output=True, text=True, timeout=120)
     if r.returncode != 0:
         raise SystemExit('md3 覆盖率未达 100%，先补 skins/md3.css：\n' + r.stdout + r.stderr)
+    # 设备登记：同一令牌只占一台，踢出不误伤当前登录
+    if shutil.which('php'):
+        r = subprocess.run(['php', 'tools/verify_devices.php'], cwd=ROOT,
+                           capture_output=True, text=True, timeout=60)
+        if r.returncode != 0:
+            raise SystemExit('设备逻辑自检未通过：\n' + r.stdout + r.stderr)
+    # 验证通道探测阈值 + 8 次失败入口
+    for script in ('tools/verify_captcha_probe.js', 'tools/verify_monitor_path.js'):
+        r = subprocess.run(['node', script], cwd=ROOT,
+                           capture_output=True, text=True, timeout=60)
+        if r.returncode != 0:
+            raise SystemExit(script + ' 未通过：\n' + r.stdout + r.stderr)
     if os.path.exists(OUT):
         os.remove(OUT)
     n = 0

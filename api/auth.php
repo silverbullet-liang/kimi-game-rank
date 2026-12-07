@@ -69,10 +69,11 @@ switch ($action) {
             app_log('login rejected: unreserved source ' . client_ip());
             fail(403, '当前来源无法识别，请检查网络后重试');
         }
-        captcha_guard();          // 人机验证：登录与注册都要过这道门
         $ident = param_str('identifier', '');
         if ($ident === '') { $ident = param_str('username', ''); }   // 旧客户端字段名
-        $r = user_login($ident, param_str('password'));
+        $loginPwd = param_str('password', '');
+        captcha_guard('login', $ident, $loginPwd);   // 人机验证：登录与注册都要过这道门
+        $r = user_login($ident, $loginPwd);
         /* 硬门：封停的账号或设备一律不签发令牌 —— 登录入口就挡住，不必等进了站再拦。
            设备维度不吃 IP 变更：换网络、换号段都不影响。 */
         if (function_exists('discipline_login_blocked') && discipline_login_blocked((int)($r['uid'] ?? 0))) {

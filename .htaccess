@@ -16,6 +16,11 @@ AddDefaultCharset UTF-8
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
+    # www 统一到主域名（镜像站的其它域名不受影响）
+    # 放在 HTTPS 之前：http://www. 也只需一次跳转就到 https://主域名
+    RewriteCond %{HTTP_HOST} ^www\.kimi-game-rank\.de5\.net$ [NC]
+    RewriteRule ^(.*)$ https://kimi-game-rank.de5.net/$1 [R=301,L]
+
     # 强制 HTTPS
     RewriteCond %{HTTPS} !=on
     RewriteCond %{HTTP:X-Forwarded-Proto} !https

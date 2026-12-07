@@ -266,7 +266,12 @@ try {
   window.addEventListener('error', function (e) {
     var t = e.target || {};
     if (t.tagName === 'SCRIPT' || t.tagName === 'LINK') {
-      showErr('资源加载失败 → ' + (t.src || t.href));
+      var u = t.src || t.href || '';
+      var same = false;
+      try { var a = document.createElement('a'); a.href = u; same = (a.hostname === location.hostname); }
+      catch (_) { same = (u.indexOf(location.origin) === 0); }
+      /* 站外字体 / CDN 有自己的双源回退，失败不该冒充本站脚本错误 */
+      if (same) { showErr('资源加载失败 → ' + u); }
       return;
     }
     if (e.message) { showErr(e.message + ' @ ' + (e.filename || '') + ':' + (e.lineno || '')); }

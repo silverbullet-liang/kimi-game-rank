@@ -143,7 +143,7 @@ function captcha_verify(string $token, string $channel = '', string $ip = ''): a
  * 字段名沿用 cap_token / cap_channel（现 channel 也可为 turnstile）；
  * cf_token 兼容本字段更名期间的过渡版本。
  */
-function captcha_guard()
+function captcha_guard(string $scene = '', string $identifier = '', string $password = '')
 {
     if (!captcha_enabled()) { return; }
     $token = param_str('cap_token', '');
@@ -153,6 +153,15 @@ function captcha_guard()
     $r = captcha_verify($token, param_str('cap_channel', ''), client_ip());
     if (empty($r['ok'])) {
         app_log('captcha rejected via=' . $r['via'] . ' reason=' . $r['codes']);
+        /* 登录场景：密码本来就错时给出真实原因，别让人机验证提示把账号密码错误盖掉。
+           独立限速，避免这一条只读校验被用来反复跑慢哈希。 */
+        if ($scene === 'login' && $identifier !== ''
+            && function_exists('login_credential_wrong')
+            && rate_limit('capcred_' . ip_hash(client_ip()), 20, 600)
+            && login_credential_wrong($identifier, $password)) {
+            timing_delay();
+            fail(401, '用户名或密码错误');
+        }
         fail(400, '人机验证未通过，请重新验证后再试');
     }
 }

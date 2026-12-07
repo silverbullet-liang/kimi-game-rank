@@ -25,7 +25,10 @@
       var s = String(u);
       if (s.indexOf('//') >= 0 && document.createElement) {
         var a = document.createElement('a'); a.href = s;
-        return (a.pathname || s) + (a.search ? '' : '');
+        var host = (a.hostname || '').replace(/^www\./, '');
+        var path = a.pathname || s;
+        /* 外部资源带上域名：否则 CDN 上的 /npm/... 会被误读成站内文件坏了 */
+        return host && host !== location.hostname ? host + path : path;
       }
       return s.split('?')[0];
     } catch (e) { return String(u).split('?')[0]; }
