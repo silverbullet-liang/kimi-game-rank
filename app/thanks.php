@@ -63,7 +63,7 @@ function thanks_issues(): array
 function thanks_display_names(): array
 {
     return array(
-        'Leaf' => 'Leaf🍃',
+        'Leaf' => 'Leaf🍃（mc小叶）',
         '小李v' => '小李v',
         '9876' => '9876',
         'Goose' => 'Goose',

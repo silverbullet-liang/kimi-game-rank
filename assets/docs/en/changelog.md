@@ -7,6 +7,15 @@ This site keeps evolving. Every version is recorded here — **what was added, w
 
 ---
 
+## 26.12.07.1 · 2026-12-07 (Ready to Take Advice)
+
+### Updated: the credits on the About page
+
+- Added hunyuan-4-flash to the list of models under "Planning and production".
+- Added mc小叶 to the acknowledgements. On the credits board this is still counted as one person, with the alias shown alongside the name.
+
+---
+
 ## 26.12.07 · 2026-12-07 (Telling True from False)
 
 ### Fixed: external resource failures now show their real source in the error log

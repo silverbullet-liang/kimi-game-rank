@@ -562,7 +562,7 @@ function renderAbout(container) {
     <div class="card">
       <div class="card-title">${icon(I.rule)}${t('规划和制作')}</div>
       <div class="credit-row"><span class="credit-k">${t('规划')}</span><span class="credit-v">银色子弹-silver、glm-5.3-flash</span></div>
-      <div class="credit-row"><span class="credit-k">${t('制作')}</span><span class="credit-v">deepseek-v4.1-flash、deepseek-v4-flash、MiniMax-M3.1-Flash、glm-5.3-flash</span></div>
+      <div class="credit-row"><span class="credit-k">${t('制作')}</span><span class="credit-v">deepseek-v4.1-flash、deepseek-v4-flash、MiniMax-M3.1-Flash、glm-5.3-flash、hunyuan-4-flash</span></div>
     </div>
 
     <div class="card">
@@ -570,6 +570,7 @@ function renderAbout(container) {
       <p class="muted">${t('谢谢经常给本站反馈问题、提建议的伙伴 —— 你们的每一条反馈，都让这个榜单变好一点点。')}</p>
       <div class="credit-row"><span class="credit-k">${t('反馈贡献')}</span><span class="credit-v">小李v</span></div>
       <div class="credit-row"><span class="credit-k">${t('反馈贡献')}</span><span class="credit-v">starclimber</span></div>
+      <div class="credit-row"><span class="credit-k">${t('反馈贡献')}</span><span class="credit-v">mc小叶</span></div>
     </div>
 
     <div class="card">
