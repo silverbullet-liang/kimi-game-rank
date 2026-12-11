@@ -107,21 +107,21 @@ ck('闸门放行 chess 接口', strpos((string)file_get_contents(__DIR__ . '/../
 ck('captcha_verify 认 chess 通道',
     strpos((string)file_get_contents(__DIR__ . '/../app/captcha.php'), "channel === 'chess'") !== false);
 
-echo "\n7. 降级门槛：由服务端探活决定\n";
+echo "\n7. 降级门槛：由客户端决定，服务端照常发题\n";
 $apiSrc  = (string)file_get_contents(__DIR__ . '/../api/chess.php');
 $coreSrc = (string)file_get_contents(__DIR__ . '/../app/captcha_chess.php');
-ck('发题前先探活', strpos($apiSrc, 'chess_channel_probe()') !== false);
-ck('通道可达时拒绝发题（409）',
-    strpos($apiSrc, "'up'") !== false && strpos($apiSrc, 'fail(409') !== false);
-ck('连续两次失败才算故障', strpos($coreSrc, '>= 2') !== false && strpos($coreSrc, "'down' : 'unknown'") !== false);
-ck('探活结果有缓存（不每次请求都连外网）', strpos($coreSrc, "'captcha_probe', 30") !== false);
-ck('探活只取头部，不下载整份脚本', strpos($coreSrc, 'CURLOPT_NOBODY') !== false);
+ck('发题前不再用服务端探活否决', strpos($apiSrc, 'chess_channel_probe()') === false);
+ck('不会因通道可达回 409', strpos($apiSrc, 'fail(409') === false);
+ck('补位题照常发题', strpos($apiSrc, 'ok(chess_new());') !== false);
+ck('限速仍在（30 次/10 分钟）', strpos($apiSrc, "chess_new_' . ip_hash") !== false && strpos($apiSrc, '30, 600') !== false);
+ck('凭证绑定 IP 且限时', strpos($coreSrc, 'CHESS_PASS_TTL') !== false && strpos($coreSrc, "ip_hash(client_ip())") !== false);
 
-/* 真实探一次：只断言返回值结构合法，不假设当前网络状况 */
-$pr = chess_channel_probe(true);
-ck('探活返回结构合法',
-    is_array($pr) && isset($pr['state']) && in_array($pr['state'], array('up', 'down', 'unknown'), true),
-    (string)($pr['state'] ?? '?'));
+/* 补位题凭证本身可核：签发后能查过，改 IP 就查不过 */
+$card = chess_pass_issue();
+ck('补位题凭证自校验通过', chess_pass_check($card));
+$GLOBALS['CHESS_IP'] = '198.51.100.7';
+ck('换 IP 后凭证失效', !chess_pass_check($card));
+$GLOBALS['CHESS_IP'] = '203.0.113.9';
 
 echo "\n----------------------------------------\n";
 echo "通过 $pass / 失败 $fail\n";

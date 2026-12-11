@@ -138,7 +138,14 @@ def main():
                            capture_output=True, text=True, timeout=60)
         if r.returncode != 0:
             raise SystemExit('设备逻辑自检未通过：\n' + r.stdout + r.stderr)
-    # 验证通道探测阈值 + 8 次失败入口
+    # 准入闸门：channel 必须动态传，脚本失败要能回退补位题
+    if shutil.which('php'):
+        for script in ('tools/verify_gate_chess.php', 'tools/verify_chess.php'):
+            r = subprocess.run(['php', script], cwd=ROOT,
+                               capture_output=True, text=True, timeout=60)
+            if r.returncode != 0:
+                raise SystemExit(script + ' 未通过：\n' + r.stdout + r.stderr)
+    # 验证通道探测阈值 + 脚本重试 + 8 次失败入口
     for script in ('tools/verify_captcha_probe.js', 'tools/verify_monitor_path.js'):
         r = subprocess.run(['node', script], cwd=ROOT,
                            capture_output=True, text=True, timeout=60)

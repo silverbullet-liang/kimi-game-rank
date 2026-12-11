@@ -263,7 +263,7 @@ function gate_page_html(): string
         . '</body></html>';
 }
 
-/** 验证页脚本：只有 Cloudflare Turnstile 一条路，加载不出来就提示刷新 */
+/** 验证页脚本：Turnstile 优先，加载失败自动重试并回退到服务端五子棋补位题 */
 function gate_page_js(): string
 {
     return <<<'JS'
@@ -272,51 +272,125 @@ function gate_page_js(): string
   var slot = document.getElementById('slot');
   var hint = document.getElementById('hint');
   var retry = document.getElementById('retry');
-  var done = false, token = '', tsWidget = null;
+  var done = false, token = '', channel = 'turnstile', tsWidget = null;
 
-  function say(t, ok) { hint.textContent = t; hint.className = ok ? 'ok' : ''; }
+  function say(t, ok) { if (hint) { hint.textContent = t; hint.className = ok ? 'ok' : ''; } }
 
-  function submit() {
-    if (done || !token) { return; }
+  function verify(t, ch) {
+    if (done || !t) { return; }
     done = true; say('验证通过，正在进入…', true);
     fetch('/api/gate.php', {
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
-      body: 'action=verify&cap_token=' + encodeURIComponent(token) + '&cap_channel=turnstile'
+      body: 'action=verify&cap_token=' + encodeURIComponent(t) + '&cap_channel=' + encodeURIComponent(ch)
     }).then(function (r) { return r.json(); }).then(function (j) {
       if (j && j.code === 0) { location.reload(); return; }
       done = false; token = ''; say((j && j.msg) || '验证未通过，请重试'); restart();
     }).catch(function () { done = false; token = ''; say('网络异常，请重试'); restart(); });
   }
 
+  /* 补位题：服务端出题、答案不下发，答对后签发 chess 凭证 */
+  function chessFallback() {
+    if (!slot) { say('验证组件不可用，请刷新页面重试'); return; }
+    say('正在准备备用验证…');
+    slot.innerHTML = '<div id="chessBox"></div>';
+    var box = document.getElementById('chessBox');
+    var board = null, busy = false, tries = 0;
+    function api(action, body) {
+      return fetch('/api/chess.php?action=' + action, {
+        method: 'POST', credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body || {})
+      }).then(function (r) { return r.json(); });
+    }
+    function load() {
+      api('new', {}).then(function (j) {
+        if (!j || j.code !== 0 || !j.data || !j.data.board) { throw new Error('new'); }
+        board = j.data;
+        paint();
+      }).catch(function () {
+        say('备用验证加载失败，请点下方重试');
+      });
+    }
+    function paint() {
+      if (!board || !box) { return; }
+      box.innerHTML = '<div style="text-align:center;margin-bottom:8px">四子已连，补上最后一格</div>'
+        + '<div id="gBoard" style="display:grid;grid-template-columns:repeat(10,1fr);gap:2px;max-width:300px;margin:0 auto"></div>';
+      var g = document.getElementById('gBoard');
+      board.board.forEach(function (row, r) {
+        row.forEach(function (v, c) {
+          var cell = document.createElement('button');
+          cell.type = 'button';
+          cell.textContent = v === 1 ? '●' : (v === 2 ? '○' : '·');
+          cell.style.cssText = 'aspect-ratio:1;padding:0;border:1px solid rgba(124,77,255,.3);border-radius:4px;background:'
+            + (v ? (v === 1 ? '#5b21b6' : '#ddd') : 'transparent') + ';color:inherit;cursor:pointer';
+          if (v === 0) {
+            cell.addEventListener('click', function () { answer(r, c); });
+          } else { cell.disabled = true; }
+          g.appendChild(cell);
+        });
+      });
+      say('');
+    }
+    function answer(r, c) {
+      if (busy || !board) { return; }
+      busy = true; say('验证中…');
+      api('answer', { challenge: board.challenge, r: r, c: c }).then(function (j) {
+        if (j && j.code === 0 && j.data && j.data.pass) {
+          channel = 'chess'; token = j.data.pass; verify(token, channel);
+        } else {
+          busy = false; tries++;
+          say(j && j.msg ? j.msg : '这一格连不成五子，再看看棋盘');
+          if (tries < 3) { load(); } else { say('多次未通过，请点下方重试'); }
+        }
+      }).catch(function () { busy = false; say('网络异常，请点下方重试'); });
+    }
+    load();
+  }
+
+  /* 脚本加载：三次重试，破缓存避免坏响应 */
+  function loadScript(src, tries, cb) {
+    var i = 0;
+    function attempt() {
+      var s = document.createElement('script');
+      s.src = i === 0 ? src : src + (src.indexOf('?') >= 0 ? '&' : '?') + '_r=' + Date.now();
+      s.async = true; s.defer = true;
+      s.onload = function () { cb(true); };
+      s.onerror = function () {
+        i++;
+        if (i < tries) { setTimeout(attempt, 500 * i); }
+        else { cb(false); }
+      };
+      document.head.appendChild(s);
+    }
+    attempt();
+  }
+
   function mount() {
     if (!cfg.sitekey || !cfg.script) { say('人机验证未配置，请联系管理员'); return; }
-    var s = document.createElement('script');
-    s.src = cfg.script;
-    s.onload = function () {
-      if (!window.turnstile) { say('人机验证加载失败，请刷新重试'); return; }
+    say('正在加载验证组件…');
+    loadScript(cfg.script, 3, function (ok) {
+      if (!ok || !window.turnstile) { say('验证组件加载失败，正在切换备用验证…'); chessFallback(); return; }
       var dark = window.matchMedia && window.matchMedia('(prefers-color-scheme:dark)').matches;
-      slot.innerHTML = '';
+      if (slot) { slot.innerHTML = ''; }
       try {
         tsWidget = window.turnstile.render(slot, {
           sitekey: cfg.sitekey,
           theme: dark ? 'dark' : 'light',
           language: (navigator.language || 'zh-CN'),
           size: 'flexible',
-          callback: function (t) { token = t; submit(); },
+          callback: function (t) { channel = 'turnstile'; token = t; verify(t, channel); },
           'expired-callback': function () { token = ''; say('验证已过期，请重新验证'); },
           'timeout-callback': function () { token = ''; say('验证超时，请重新验证'); },
           'error-callback': function () { token = ''; say('验证出错，请点下方重试'); }
         });
         say('');
-      } catch (e) { say('人机验证加载失败，请刷新重试'); }
-    };
-    s.onerror = function () { say('人机验证加载失败，请刷新重试'); };
-    document.head.appendChild(s);
+      } catch (e) { chessFallback(); }
+    });
   }
 
   function restart() {
-    done = false; token = '';
+    done = false; token = ''; channel = 'turnstile';
     if (window.turnstile && tsWidget !== null) { try { window.turnstile.remove(tsWidget); } catch (e) {} tsWidget = null; }
     mount();
   }

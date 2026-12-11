@@ -1141,6 +1141,8 @@
   "点这里重试": "Tap here to retry",
   "验证多次未通过": "Failed several times",
   "换成补位题": "Switch to backup challenge",
+  "验证通道暂不可用，已切换补位题": "Verification channel unavailable — switched to the backup challenge",
+  "验证组件加载失败，已自动切换补位题": "Could not load the verification component — switched to the backup challenge automatically",
   "验证没能完成": "Verification did not complete",
   "验证组件加载失败，请检查网络": "Could not load the verification component. Please check your connection.",
   "验证组件没有响应，可能是网络或浏览器拦截": "Verification is not responding — your network or browser may be blocking it",

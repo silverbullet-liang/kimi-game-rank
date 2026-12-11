@@ -7,6 +7,21 @@ This site keeps evolving. Every version is recorded here — **what was added, w
 
 ---
 
+## 26.12.10 · 2026-12-11 (Prepared for Anything)
+
+### Fixed: a dead end when the verification component fails to load
+
+- When the verification component cannot load, the page no longer stops at "check your network, click to retry". The script now retries three times (with cache-busting, so a bad cached response is not reused). If all three fail, it switches to the backup challenge automatically, with no manual step.
+- A pass from the backup challenge is now accepted in all three places: sign-in, sign-up, and the access gate. The gate page previously hardcoded the verification type to Cloudflare, so even a completed backup challenge could not pass; it now submits the type actually used.
+- The gate page itself also gained the same three retries and backup-challenge fallback, instead of offering only "refresh and retry".
+
+### Fixed: false negatives in the route probe
+
+- One of the probe URLs was a speed-test endpoint that took 2.68 seconds in testing, above the 2.6-second timeout, so it was almost always counted as unreachable. It has been replaced with a lightweight URL, the timeout widened, and each failed route retried once to ride out network jitter.
+- The probe result now only picks the wording of a message; it no longer decides whether to fall back. Whether the real script loads is the reliable signal.
+
+---
+
 ## 26.12.07.1 · 2026-12-07 (Ready to Take Advice)
 
 ### Updated: the credits on the About page
