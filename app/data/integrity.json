@@ -1,12 +1,12 @@
 {
-    "version": "26.12.10",
-    "at": "2026-12-11 09:13:20",
+    "version": "26.12.11",
+    "at": "2026-12-11 11:07:18",
     "algo": "sha256+md5",
     "files": {
         "index.php": {
-            "sha256": "f9e8fcd52381afd7af95640fbd709eef8cf5c60aa3e1a258120b74a18017d101",
-            "md5": "8ab7dea48f574ee4bd64649e2901b2ea",
-            "size": 25647
+            "sha256": "ed8b1a04ca110f1e97603a1dfce276620babaec3b98282e281ceda32ae893315",
+            "md5": "c4bd2234b16cb039f018c633cfddec12",
+            "size": 25728
         },
         ".htaccess": {
             "sha256": "a8ba74c45dc846ab3c78baf526a85ea5950088513ce1650c1514766467d3c23a",
@@ -14,14 +14,19 @@
             "size": 7616
         },
         "assets/js/app.js": {
-            "sha256": "c5f5248489388f70ebde1940838751e94f49f9834c03bbd40301ac752dc20c67",
-            "md5": "4352eda237f2f09e06e6f478f54c3ac6",
-            "size": 665686
+            "sha256": "fd117c92437f03b2ec3358c48306aab00861bb911f6c91009459d43f3f361f14",
+            "md5": "12191da5f4579a640b19137e740607cc",
+            "size": 666680
         },
         "assets/js/monitor.js": {
-            "sha256": "5aa2c75d43679a838c52eb200a7298ee7bdd6a25f3a7567f4ddf08cebc9bf4c8",
-            "md5": "2a124a95d5761d98fae558a62dea6077",
-            "size": 12272
+            "sha256": "29f23f3f587a2a768e1cf7c8eb2b6777db59809209512b245231e81e42a665ec",
+            "md5": "2fed876f94b1a58a2573a5eaf391451b",
+            "size": 12741
+        },
+        "assets/js/consent.js": {
+            "sha256": "f5cd375e4f6fd7713aebc88dace7d656e5c6ffcaf5b37678229523131a1a215c",
+            "md5": "558719a13bf2baa52c8ac17f10fc5145",
+            "size": 15764
         },
         "assets/css/app.css": {
             "sha256": "80310b7a9ca783d7b9b42b0efbf8ac2baf81d69a0ee497a11c1d413667032962",
@@ -29,8 +34,8 @@
             "size": 123413
         },
         "app/bootstrap.php": {
-            "sha256": "1edc317752d667bac64cc22fc32f7e395c281e4dc33931a93a9ea307dde598a2",
-            "md5": "0c482a23c2250a36e1ee28ac525c1015",
+            "sha256": "8d588f64a628d50b076638ba88ec9778bdc4c16bf78269621e5ec574b21a3505",
+            "md5": "aa45573a0396fd3b263c87be87f9e408",
             "size": 15186
         },
         "app/helpers.php": {
@@ -54,9 +59,9 @@
             "size": 32377
         },
         "app/integrity.php": {
-            "sha256": "0c55864b2423b477f64a377d8c59756ba88cf69cbb21ce63d3be62dcaf983afd",
-            "md5": "c7f9a841b18a7cba267d6ca65abaa1c0",
-            "size": 5941
+            "sha256": "901845d15cb6b501af12afbd67f10721011a216582c5171094d13c44396d0497",
+            "md5": "94c9e8e2e70b5388277726c923ee967c",
+            "size": 5973
         },
         "app/upload_guard.php": {
             "sha256": "fbb4b5e9a0cebc5d0ea5be39fd4c3630171c426d64b32d3fd36ebf34f86baee5",
@@ -139,5 +144,5 @@
             "size": 12477
         }
     },
-    "sig": "631da35c447b0cb9ab3b06bc9a41296bc5189fa5e565f43d52d037cb87bafa8d"
+    "sig": "beff28a274dc801a52b936a4de335eccc1cd7dc1e0e6bd5eb98e2b0dc054851f"
 }

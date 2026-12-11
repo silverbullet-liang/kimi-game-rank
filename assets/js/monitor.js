@@ -4,7 +4,7 @@
  *  上报：批量队列 → sendBeacon ▸ XHR ▸ 静默丢弃，绝不影响主站。
  *  自定义埋点：window.__mon.track(name, value)
  */
-(function () {
+function startMonitor() {
   if (window.__mon && window.__mon.__v) { return; }
   var CFG = window.__MON_CFG__ || {};
   var END = CFG.endpoint || 'api/monitor.php';
@@ -274,4 +274,14 @@
   addEvt(window, 'pagehide', function () { flush(true); });
 
   window.__mon = { __v: V, track: function (n, v) { push('custom', { name: str(n, 191), v1: (v | 0) || 0, status: 'ok' }); }, flush: flush };
-})();
+}
+
+/* 统计属于非必要 Cookie：等同意闸门放行，且用户明确勾选了统计才启动采集。
+   没有 consent.js 的老页面（例如独立诊断页）按原行为启动，不影响既有部署。 */
+if (window.__Consent && typeof window.__Consent.ready === 'function') {
+  window.__Consent.ready().then(function (c) {
+    if (c && c.cookie && c.cookie.stat === true) { startMonitor(); }
+  }).catch(function () {});
+} else {
+  startMonitor();
+}

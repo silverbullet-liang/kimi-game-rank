@@ -22,6 +22,7 @@ function integrity_files(): array
         '.htaccess',
         'assets/js/app.js',
         'assets/js/monitor.js',
+        'assets/js/consent.js',
         'assets/css/app.css',
         'app/bootstrap.php',
         'app/helpers.php',

@@ -7,6 +7,26 @@ This site keeps evolving. Every version is recorded here — **what was added, w
 
 ---
 
+## 26.12.11 · 2026-12-11 (Two Stars Shining Together)
+
+### Added: two memorial-day themes
+
+- Lu Xun Memorial Day (19 October): paper white and ink black, with the outline of a pen. The notes in all three languages cover what he wrote, the commemoration that readers and researchers have kept up year after year, and where to start reading today.
+- John Rabe Memorial Day (23 November): plain white and the safety-zone badge. The notes cover how the safety zone was improvised, where the commemoration came from, and the different names used in different languages for these events.
+
+Each theme has its own colours, icons and decoration, follows the light/dark setting, appears automatically on its date and stays out of the way otherwise. Interface strings and notes in Chinese, English and Japanese are complete.
+
+### Added: terms consent and cookie choices before access
+
+On the first visit a window appears (with a hand-drawn cookie illustration). You must tick both the Terms of Use and the Privacy Policy, then choose whether to allow "preferences" and "statistics" cookies. Both terms must be ticked to continue; "Disagree" takes you back to the previous page.
+
+- Necessary cookies keep sessions, sign-in and security working. They are exempt under Article 5(3) of the ePrivacy Directive, always on and cannot be switched off. The other two groups are off by default and never pre-ticked.
+- The consent record carries a timestamp and the policy version; a policy change asks you to confirm again.
+- You can reopen the window at any time from the About page to change or withdraw your choices — withdrawing is as easy as agreeing.
+- Until you agree, the site writes no sign-in token or device identifier locally and starts no statistics collection.
+
+---
+
 ## 26.12.10 · 2026-12-11 (Prepared for Anything)
 
 ### Fixed: a dead end when the verification component fails to load

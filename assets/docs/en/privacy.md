@@ -103,6 +103,22 @@ We use a small number of cookies and browser storage to **provide and protect th
 4. **Private mode and refusal**: you may refuse cookies and local storage in your browser, but sign-in and some features may be affected.
 5. **Local record of a restricted state**: when an access origin is restricted, we keep a minimal marker in **several local storages** (local storage, session storage, IndexedDB, Cache Storage and one marker cookie) so that you **see the restriction notice immediately** on refresh or navigation without waiting for the network; any one of them being present is enough. When the restriction is lifted, all of them are **cleared automatically**. The marker contains only "restricted or not" and necessary timing information, never your content.
 
+### Consent and withdrawal
+
+On your first visit a consent window appears. You must tick both the Terms of Use and the Privacy Policy and choose your cookie settings before continuing; without agreement the site cannot be used and the page returns to where you came from.
+
+Cookies fall into three groups:
+
+- **Necessary**: sessions, sign-in, form security and abuse prevention. These fall under the exemption in Article 5(3) of the ePrivacy Directive, require no consent and cannot be switched off.
+- **Preferences**: remembers your skin, language and display choices. Off by default.
+- **Statistics**: anonymous error and timing data. Off by default; no statistics are collected unless you opt in.
+
+No box is pre-ticked. Your choice is stored on your device with a timestamp and this policy's version as a record of consent; a policy version change triggers a fresh confirmation.
+
+Under Article 7(3) of the GDPR you may withdraw consent at any time, and withdrawing is as easy as giving it — open "Privacy and cookie settings" on the About page. Withdrawal does not affect processing already carried out.
+
+Consent must be freely given, specific, informed and an unambiguous indication by a clear affirmative act (GDPR Article 4(11) and Recital 32); the categories are therefore listed separately and everything except strictly necessary cookies is off by default.
+
 ## 8. Sharing, entrusted processing, transfer and disclosure
 
 We **never sell** your personal information. We share it only in the following **minimum necessary** cases. The table lists the third-party services this site actually calls, by full name; the names link to their official sites or API documentation:

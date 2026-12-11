@@ -574,6 +574,12 @@ function renderAbout(container) {
     </div>
 
     <div class="card">
+      <div class="card-title">${icon(I.doc)}${t('隐私与 Cookie 设置')}</div>
+      <p class="muted">${t('你可以随时重新打开同意窗口，修改或撤回对 Cookie 的授权。撤回与同意一样容易。')}</p>
+      <div class="row-gap"><button class="btn btn-sm" id="consentOpen">${t('隐私与 Cookie 设置')}</button></div>
+    </div>
+
+    <div class="card">
       <div class="card-title">${icon(I.heart)}${t('支持一下')}</div>
       <p class="muted">${t('这个榜单是我利用业余时间、靠 AI 一点点写出来的：作品抓取、六维评分、AI 对话与工具调用，烧的都是我自己的额度。它现在完全免费、也不打算收费。')}</p>
       <p class="muted">${t('如果它帮到了你，欢迎赞助一点，让服务器和 API 能继续跑下去。')}</p>
@@ -595,6 +601,13 @@ function renderAbout(container) {
       <div id="adminList"><div class="skeleton" style="height:56px"></div></div>
       <p class="tiny">${t('名单为实时读取；如需反馈问题，请在「')}<b>${isAdmin ? t('回复反馈') : t('反映问题')}</b>${t('」中提交。')}</p>
     </div>`;
+
+  const consentBtn = container.querySelector('#consentOpen');
+  if (consentBtn) {
+    consentBtn.addEventListener('click', function () {
+      if (window.__Consent && typeof window.__Consent.open === 'function') { window.__Consent.open(); }
+    });
+  }
 
   const clLink = container.querySelector('#changelogLink');
   if (clLink) { clLink.addEventListener('click', () => navigate('#/doc/更新日志')); }
@@ -740,6 +753,12 @@ async function main() {
   // 单例守卫：模块被重复加载时只初始化一次（防止双份事件绑定导致的重复提交）
   if (window.__KIMI_BOOTED__) { return; }
   window.__KIMI_BOOTED__ = true;
+
+  /* 同意闸门：用户协议 / 隐私政策 / Cookie 分类授权未通过前，绝不进入 boot()。
+     boot() 会写登录凭证、设备标识与偏好，必须等用户明确同意（Recital 32）。 */
+  if (window.__Consent && typeof window.__Consent.ready === 'function') {
+    try { await window.__Consent.ready(); } catch (e) { return; }
+  }
 
   await i18nInit();        // 语言：本地选择 > 浏览器首选 > 中文；译文取 assets/i18n/
   applyI18nDom(document);  // 服务端渲染的静态文案（底部导航等）

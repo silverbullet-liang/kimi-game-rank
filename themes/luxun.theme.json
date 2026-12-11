@@ -1,0 +1,105 @@
+{
+  "schema": "theme/1",
+  "id": "luxun-v261211",
+  "name": {
+    "zh": "鲁迅纪念日",
+    "en": "Lu Xun Memorial Day",
+    "ja": "魯迅記念日"
+  },
+  "colour": {
+    "accent": "#2F3430",
+    "accent2": "#7C6A55",
+    "ink": "#FFFFFF"
+  },
+  "colourDesc": {
+    "zh": "纸白与墨黑 · 一支笔",
+    "en": "Paper white · a pen",
+    "ja": "紙白と墨黒 · ペン"
+  },
+  "radius": 6,
+  "background": [
+    {
+      "type": "css",
+      "css": "linear-gradient(160deg, #FAFAF7 0%, #F0F0EA 58%, #E6E7E0 100%)"
+    },
+    {
+      "type": "svg",
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 200' fill='none' stroke='%232F3430' stroke-width='4' stroke-linecap='round'%3E%3Cpath d='M30 10c-7 14-11 28-11 42l11 16 11-16c0-14-4-28-11-42Z'/%3E%3Cpath d='M30 68v116'/%3E%3Cpath d='M30 84h-6M30 100h-6M30 116h-6'/%3E%3C/svg%3E",
+      "position": "top 76px right 46px",
+      "size": "56px 168px",
+      "repeat": "no-repeat",
+      "opacity": 0.3
+    },
+    {
+      "type": "svg",
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400'%3E%3Cdefs%3E%3CradialGradient id='g'%3E%3Cstop offset='0' stop-color='%232F3430' stop-opacity='.30'/%3E%3Cstop offset='1' stop-color='%232F3430' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='200' cy='200' r='200' fill='url(%23g)'/%3E%3C/svg%3E",
+      "position": "bottom -190px left -150px",
+      "size": "540px 540px",
+      "repeat": "no-repeat",
+      "opacity": 0.35,
+      "animate": "float"
+    }
+  ],
+  "force": "auto",
+  "tokens": {
+    "light": {
+      "--bg-1": "#FAF9F6",
+      "--bg-2": "#EEEEE9",
+      "--surface": "rgba(255,255,255,.94)",
+      "--surface-solid": "#FFFFFF",
+      "--border": "rgba(0,0,0,.12)",
+      "--border-soft": "rgba(0,0,0,.06)",
+      "--text": "#1C1C1A",
+      "--text-2": "#4A4A45",
+      "--text-3": "#76766F",
+      "--accent": "#2F3430",
+      "--accent-2": "#7C6A55",
+      "--accent-ink": "#FFFFFF",
+      "--msg-bg": "#F0EFEA",
+      "--msg-fg": "#1C1C1A",
+      "--msg-mine-bg": "#2F3430",
+      "--msg-mine-fg": "#FFFFFF",
+      "--tab-active-bg": "#2F3430",
+      "--tab-active-fg": "#FFFFFF",
+      "--toast-bg": "#1C1C1A",
+      "--toast-fg": "#FAF9F6",
+      "--toggle-on": "#2F3430",
+      "--slider-fill": "#7C6A55",
+      "--shadow": "0 8px 22px rgba(30,30,25,.10)",
+      "--shadow-sm": "0 3px 9px rgba(30,30,25,.06)"
+    },
+    "dark": {
+      "--bg-1": "#141514",
+      "--bg-2": "#1D1E1C",
+      "--surface": "rgba(34,35,32,.92)",
+      "--surface-solid": "#232421",
+      "--border": "rgba(255,255,255,.14)",
+      "--border-soft": "rgba(255,255,255,.07)",
+      "--text": "#F0EFEA",
+      "--text-2": "#B6B6AE",
+      "--text-3": "#888880",
+      "--accent": "#7C6A55",
+      "--accent-2": "#2F3430",
+      "--accent-ink": "#141514",
+      "--msg-bg": "#262724",
+      "--msg-fg": "#F0EFEA",
+      "--msg-mine-bg": "#2F3430",
+      "--msg-mine-fg": "#FFFFFF",
+      "--tab-active-bg": "#2F3430",
+      "--tab-active-fg": "#FFFFFF",
+      "--toast-bg": "#E8E7E1",
+      "--toast-fg": "#141514",
+      "--toggle-on": "#7C6A55",
+      "--slider-fill": "#2F3430",
+      "--shadow": "0 10px 26px rgba(0,0,0,.5)",
+      "--shadow-sm": "0 3px 10px rgba(0,0,0,.35)"
+    }
+  },
+  "icons": {
+    "ui.theme": "M12 3a9 9 0 1 0 0 18h1.5a2.5 2.5 0 0 0 0-5H12.5a2 2 0 0 1 0-4h5A4.5 4.5 0 0 0 22 7.5 4.5 4.5 0 0 0 12 3Z"
+  },
+  "deco": {
+    "html": "",
+    "css": ""
+  }
+}

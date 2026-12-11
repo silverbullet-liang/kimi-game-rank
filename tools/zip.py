@@ -138,6 +138,12 @@ def main():
                            capture_output=True, text=True, timeout=60)
         if r.returncode != 0:
             raise SystemExit('设备逻辑自检未通过：\n' + r.stdout + r.stderr)
+    # 同意闸门：法律要件与接线（ePrivacy / GDPR + 启动顺序）
+    if shutil.which('php'):
+        r = subprocess.run(['php', 'tools/verify_consent.php'], cwd=ROOT,
+                           capture_output=True, text=True, timeout=60)
+        if r.returncode != 0:
+            raise SystemExit('同意闸门自检未通过：\n' + r.stdout + r.stderr)
     # 准入闸门：channel 必须动态传，脚本失败要能回退补位题
     if shutil.which('php'):
         for script in ('tools/verify_gate_chess.php', 'tools/verify_chess.php'):

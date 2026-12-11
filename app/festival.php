@@ -303,6 +303,13 @@ function festival_catalog(): array
                每年自动计算「N 周年」，中英日三份模板各写一份。 */
             'anniv' => array(1936, '长征胜利 %d 周年', '%d Years Since the Long March', '長征勝利 %d 周年'),
         ),
+        /* 鲁迅纪念日：10 月 19 日逝世纪念日，墨色与一支笔 —— 肃穆，不做喜庆装饰 */
+        'luxun' => array(
+            'name' => '鲁迅纪念日',
+            'desc' => '墨色与一支笔 · 10 月 19 日',
+            'dark' => false,
+            'day' => array(10, 19),
+        ),
         'journalist' => array(
             'name' => '记者节',
             'desc' => '铅字与朱批 · 11 月 8 日',
@@ -315,6 +322,13 @@ function festival_catalog(): array
             'desc' => '南瓜与枫叶 · 十一月第四个星期四',
             'dark' => false,
             'nth' => array(11, 4, 4),
+        ),
+        /* 拉贝纪念日：11 月 23 日诞辰，南京拉贝纪念馆每年此日纪念 —— 素白与安全区臂章 */
+        'rabe' => array(
+            'name' => '拉贝纪念日',
+            'desc' => '素白与红卍臂章 · 11 月 23 日',
+            'dark' => false,
+            'day' => array(11, 23),
         ),
         /* 寒衣节：农历十月初一，与清明、中元并称三大鬼节 —— 肃穆为主，不做喜庆装饰 */
         'hanyi' => array(

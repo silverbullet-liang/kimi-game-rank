@@ -46,7 +46,7 @@ $cases = array(
     '2024-10-11' => 'chongyang',
     '2025-10-29' => 'chongyang',
     '2026-10-18' => 'chongyang',
-    '2026-10-19' => '',            // 重阳次日
+    '2026-10-19' => 'luxun',       // 鲁迅逝世纪念日
     '2027-10-08' => 'chongyang',   // 该年重阳落在国庆窗口内 → 单日节日优先
     '2028-10-26' => 'chongyang',
     /* 1024 程序员节 / 5·12 纪念日 */
@@ -55,6 +55,8 @@ $cases = array(
     '2026-05-12' => 'may12',
     '2026-05-11' => '',
     /* 记者节 */
+    '2026-11-23' => 'rabe',        // 拉贝诞辰纪念日
+    '2026-11-22' => '',
     '2026-11-08' => 'journalist',
     '2026-11-07' => '',
     /* 感恩节：11 月第 4 个星期四，逐年不同 */
@@ -181,7 +183,7 @@ if ($todayOk) { $pass++; echo "  ok   today 每项含 key/name/desc\n"; }
 else { $fail++; echo "  FAIL today 项缺少字段\n"; }
 
 /* ============================================================
- * 「关于今天」文档：59 套 × 中英日 = 177 份，每份 4~8 节（版式不限）
+ * 「关于今天」文档：每个节日 × 中英日 = 3 份，每份 4~8 节（版式不限）
  * ============================================================ */
 $docRoot = dirname(__DIR__) . '/assets/docs/festivals';
 $langs = array('zh', 'en', 'ja');
@@ -197,12 +199,37 @@ foreach (array_keys(festival_catalog()) as $k) {
         if (preg_match('/<script|\.css|class="/i', $t)) { $dirty[] = $lg . '/' . $k; }
     }
 }
-if (!$missing) { $pass++; echo "  ok   节日文档齐全：$count 份（59 套 × 3 语言）\n"; }
+if (!$missing) { $pass++; echo "  ok   节日文档齐全：$count 份（" . (int)($count / 3) . " 套 × 3 语言）\n"; }
 else { $fail++; echo "  FAIL 缺少节日文档 " . count($missing) . " 份：" . implode(',', array_slice($missing, 0, 5)) . "\n"; }
 if (!$badSec) { $pass++; echo "  ok   每份文档 4~8 节，版式自由\n"; }
 else { $fail++; echo "  FAIL 节数异常：" . implode(',', array_slice($badSec, 0, 5)) . "\n"; }
 if (!$dirty) { $pass++; echo "  ok   文档内无脚本/样式/类名等实现细节\n"; }
 else { $fail++; echo "  FAIL 文档含实现细节：" . implode(',', array_slice($dirty, 0, 5)) . "\n"; }
+
+/* 每个节日都要有主题 JSON；英日界面还要有 name / desc 词条 */
+$noTheme = array(); $noI18n = array();
+$enI18n = json_decode((string)file_get_contents(dirname(__DIR__) . '/assets/i18n/en.json'), true);
+$jaI18n = json_decode((string)file_get_contents(dirname(__DIR__) . '/assets/i18n/ja.json'), true);
+foreach (festival_catalog() as $k => $f) {
+    if (!is_file(dirname(__DIR__) . '/themes/' . $k . '.theme.json')) { $noTheme[] = $k; }
+    /* longmarch 的名称带周年数（「长征胜利 N 周年」），由 anniv 模板动态生成，不进静态词条表 */
+    if ($k === 'longmarch') { continue; }
+    if (!isset($enI18n[$f['name']], $jaI18n[$f['name']])) { $noI18n[] = $k; }
+    if (isset($f['desc']) && (!isset($enI18n[$f['desc']]) || !isset($jaI18n[$f['desc']]))) { $noI18n[] = $k . '(desc)'; }
+}
+if (!$noTheme) { $pass++; echo "  ok   主题 JSON 齐全：每个节日一份\n"; }
+else { $fail++; echo "  FAIL 缺少主题 JSON：" . implode(',', array_slice($noTheme, 0, 6)) . "\n"; }
+if (!$noI18n) { $pass++; echo "  ok   英日界面词条齐全（name + desc）\n"; }
+else { $fail++; echo "  FAIL 缺少英日词条：" . implode(',', array_slice($noI18n, 0, 6)) . "\n"; }
+
+/* 新增纪念日的日期用例：鲁迅 10/19、拉贝 11/23 */
+$anniv = array('2026-10-19' => 'luxun', '2026-11-23' => 'rabe', '2026-10-20' => '', '2026-11-24' => '');
+foreach ($anniv as $day => $want) {
+    $parts = explode('-', $day);
+    $got = festival_key_for_date((int)$parts[0], (int)$parts[1], (int)$parts[2]);
+    if ($got === $want) { $pass++; printf("  ok   %s → %s\n", $day, $got === '' ? '(无)' : $got); }
+    else { $fail++; printf("  FAIL %s → %s（期望 %s）\n", $day, $got === '' ? '(无)' : $got, $want === '' ? '(无)' : $want); }
+}
 
 echo "\n通过 " . $pass . "，失败 " . $fail . "\n";
 exit($fail === 0 ? 0 : 1);
