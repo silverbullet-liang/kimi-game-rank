@@ -7,6 +7,20 @@ This site keeps evolving. Every version is recorded here — **what was added, w
 
 ---
 
+## 26.12.11.1 · 2026-12-11 (Stones from Other Hills)
+
+### Added: service provider credits
+
+- The About page now has a "Service providers" section: ima, DeepSeek, DNShe, InfinityFree, Let's Encrypt, Google Trust Services, GitHub, Cloudflare, jsDelivr and UNPKG.
+- Each provider has a horizontal logo made from its own official mark (transparent PNG, uniform horizontal canvas), shown at its intended proportions. The page states that the order carries no meaning.
+- Logos are black and white by default; tap one to see its colours and a slight zoom, which resets after about a second. Two columns on mobile, three on wider screens. Devices that prefer reduced motion skip the zoom.
+
+### Added: policy links in My page
+
+- The My page now has a "Terms and information" section linking to the Terms of Use, the Privacy Policy and the About page.
+
+---
+
 ## 26.12.11 · 2026-12-11 (Two Stars Shining Together)
 
 ### Added: two memorial-day themes

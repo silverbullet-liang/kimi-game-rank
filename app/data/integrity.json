@@ -1,6 +1,6 @@
 {
-    "version": "26.12.11",
-    "at": "2026-12-11 11:07:18",
+    "version": "26.12.11.1",
+    "at": "2026-12-11 12:16:16",
     "algo": "sha256+md5",
     "files": {
         "index.php": {
@@ -14,9 +14,9 @@
             "size": 7616
         },
         "assets/js/app.js": {
-            "sha256": "fd117c92437f03b2ec3358c48306aab00861bb911f6c91009459d43f3f361f14",
-            "md5": "12191da5f4579a640b19137e740607cc",
-            "size": 666680
+            "sha256": "de3723db83dfb5b4a47e319699a2d89a43b885d2ef1144334654fd76793fe190",
+            "md5": "9ee8886a27ef971fb4a43b3fad92de70",
+            "size": 669863
         },
         "assets/js/monitor.js": {
             "sha256": "29f23f3f587a2a768e1cf7c8eb2b6777db59809209512b245231e81e42a665ec",
@@ -28,15 +28,65 @@
             "md5": "558719a13bf2baa52c8ac17f10fc5145",
             "size": 15764
         },
+        "assets/img/providers/ima.png": {
+            "sha256": "c870ceddc8441f7a43cbbad55266f8d2211891384624fa5abe7b667029c5c95d",
+            "md5": "a437074ebfa4890d2d5eba4f9d9b1880",
+            "size": 14914
+        },
+        "assets/img/providers/deepseek.png": {
+            "sha256": "f4ae6e4ca349dfdd16254b165b332f93b15b5d5729c25c4b224fba8564a2e99e",
+            "md5": "01a65d4e654ea113cf48eda16f714555",
+            "size": 11122
+        },
+        "assets/img/providers/dnshe.png": {
+            "sha256": "a9e4dbb58f0f85e63f12a782b522eb0554dc4130d9418aa131d61b0efb8b4565",
+            "md5": "2d031b5d01a8309e84c7812a78e51157",
+            "size": 12243
+        },
+        "assets/img/providers/infinityfree.png": {
+            "sha256": "0bbf9e787ddcc485eb94a1f614616242b13dc60739044eedf9b661e4e8732d52",
+            "md5": "be15712ff675e188ed8432a29c23218d",
+            "size": 12700
+        },
+        "assets/img/providers/letsencrypt.png": {
+            "sha256": "6ee792f609e5fb3b93855d583e8b4fa85def1b46491363a3ab57240760bbc4b4",
+            "md5": "6d0702c3e3a4230be160d6ac6f03cc6b",
+            "size": 30125
+        },
+        "assets/img/providers/gts.png": {
+            "sha256": "0c8aea0a3318664b0388c53cbb193777f1fa254c64ff5e26ed830804972e23ad",
+            "md5": "d2bbcb95ca0e2828f1cc5a0363d83056",
+            "size": 26190
+        },
+        "assets/img/providers/github.png": {
+            "sha256": "88f20cf4809ca9c67c2caabf8c030411bcd696fc02eb40ddbd51d55a48bfe034",
+            "md5": "d0bdf4eae688e8b66d5eee52485d5d7d",
+            "size": 3491
+        },
+        "assets/img/providers/cloudflare.png": {
+            "sha256": "4d6b89ddc08be567da188bc33b5d4d2eb32ea869ff5e223fa6699522ed678e98",
+            "md5": "82bfcb22e66d4ed84e142cb926de5e1d",
+            "size": 19308
+        },
+        "assets/img/providers/jsdelivr.png": {
+            "sha256": "55de45135aa127cc146aaa342c935d205eaccd5d04cc64ed6668ba064e3992d6",
+            "md5": "62eeeebe56261d9976237f5c96145a48",
+            "size": 62052
+        },
+        "assets/img/providers/unpkg.png": {
+            "sha256": "7ff28bf131ae480f34a71d0550eefab7f63c5470d87e8f4f0b2cebecc8a3116d",
+            "md5": "3a7288699c71d8b1bfe8fd631153d459",
+            "size": 4601
+        },
         "assets/css/app.css": {
-            "sha256": "80310b7a9ca783d7b9b42b0efbf8ac2baf81d69a0ee497a11c1d413667032962",
-            "md5": "214e3ea302429482b1f78a3ca784a168",
-            "size": 123413
+            "sha256": "66c36ad39c6d68d4187a6954b14d2120295c646b51671831f480fcd1afcc4f50",
+            "md5": "e49ec7f8b7040eec1e42df077c7263d5",
+            "size": 124795
         },
         "app/bootstrap.php": {
-            "sha256": "8d588f64a628d50b076638ba88ec9778bdc4c16bf78269621e5ec574b21a3505",
-            "md5": "aa45573a0396fd3b263c87be87f9e408",
-            "size": 15186
+            "sha256": "f2e10db25994caeb0d96acee2c0a23ff58b51077a313be570f8a6eefc49abc1d",
+            "md5": "33fc901f185de866e41a1f90e1957710",
+            "size": 15188
         },
         "app/helpers.php": {
             "sha256": "282aec8083ffa148dfeb88c8d9c27e18ebe978963108cd7f44ff5bc68000dd97",
@@ -59,9 +109,9 @@
             "size": 32377
         },
         "app/integrity.php": {
-            "sha256": "901845d15cb6b501af12afbd67f10721011a216582c5171094d13c44396d0497",
-            "md5": "94c9e8e2e70b5388277726c923ee967c",
-            "size": 5973
+            "sha256": "5db2dbe6726db0d2e104e38898a61dea7f4351e83acd7db912f6d10678fbc1f8",
+            "md5": "1df9ab11c0e73d46c475a61f975238cd",
+            "size": 6414
         },
         "app/upload_guard.php": {
             "sha256": "fbb4b5e9a0cebc5d0ea5be39fd4c3630171c426d64b32d3fd36ebf34f86baee5",
@@ -144,5 +194,5 @@
             "size": 12477
         }
     },
-    "sig": "beff28a274dc801a52b936a4de335eccc1cd7dc1e0e6bd5eb98e2b0dc054851f"
+    "sig": "d840d4abb597bf148e083f9af681f0e6d8367dbd1cb26dc0e657af9155cc71e0"
 }

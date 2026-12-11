@@ -533,6 +533,29 @@ function adminListHtml(items) {
   }).join('');
 }
 
+/* 鸣谢：服务提供商。图片是各服务方官方 LOGO（透明底 PNG，统一 360×112 横版），
+   放在站点本地避免第三方请求；顺序不分先后，界面上明确说明。 */
+const PROVIDERS = [
+  ['ima', 'ima copilot', 'https://ima.qq.com/'],
+  ['deepseek', 'DeepSeek', 'https://www.deepseek.com/'],
+  ['dnshe', 'DNShe', 'https://www.dnshe.com/'],
+  ['infinityfree', 'InfinityFree', 'https://infinityfree.com/'],
+  ['letsencrypt', "Let's Encrypt", 'https://letsencrypt.org/'],
+  ['gts', 'Google Trust Services', 'https://pki.goog/'],
+  ['github', 'GitHub', 'https://github.com/'],
+  ['cloudflare', 'Cloudflare', 'https://www.cloudflare.com/'],
+  ['jsdelivr', 'jsDelivr', 'https://www.jsdelivr.com/'],
+  ['unpkg', 'UNPKG', 'https://unpkg.com/']
+];
+function PROVIDER_HTML() {
+  const base = (window.__BASE || '') + '/assets/img/providers/';
+  return PROVIDERS.map(function (p) {
+    return '<a class="provider" href="' + esc(p[2]) + '" target="_blank" rel="noopener noreferrer" title="' + esc(p[1]) + '">'
+      + '<img class="provider-img" src="' + base + p[0] + '.png" alt="' + esc(p[1]) + '" draggable="false" loading="lazy">'
+      + '<span class="provider-name">' + esc(p[1]) + '</span></a>';
+  }).join('');
+}
+
 function renderAbout(container) {
   const isAdmin = state.role === 'admin' || state.role === 'subadmin';
   container.innerHTML = `
@@ -574,6 +597,13 @@ function renderAbout(container) {
     </div>
 
     <div class="card">
+      <div class="card-title">${icon(I.plug)}${t('服务提供商')}</div>
+      <p class="muted">${t('下面这些服务让本站得以运行。LOGO 均为各服务方的官方标识，按官方比例展示；排列顺序不分先后。')}</p>
+      <p class="tiny muted">${t('默认以黑白显示 —— 点一下看彩色，稍后自动缩回。')}</p>
+      <div class="provider-grid" id="providerGrid">${PROVIDER_HTML()}</div>
+    </div>
+
+    <div class="card">
       <div class="card-title">${icon(I.doc)}${t('隐私与 Cookie 设置')}</div>
       <p class="muted">${t('你可以随时重新打开同意窗口，修改或撤回对 Cookie 的授权。撤回与同意一样容易。')}</p>
       <div class="row-gap"><button class="btn btn-sm" id="consentOpen">${t('隐私与 Cookie 设置')}</button></div>
@@ -601,6 +631,20 @@ function renderAbout(container) {
       <div id="adminList"><div class="skeleton" style="height:56px"></div></div>
       <p class="tiny">${t('名单为实时读取；如需反馈问题，请在「')}<b>${isAdmin ? t('回复反馈') : t('反映问题')}</b>${t('」中提交。')}</p>
     </div>`;
+
+  /* 服务提供商 LOGO：点击变彩色并放大，1.2 秒后自动缩回；事件委托一次绑定 */
+  const pGrid = container.querySelector('#providerGrid');
+  if (pGrid) {
+    let pTimer = null;
+    pGrid.addEventListener('click', function (e) {
+      const card = e.target.closest ? e.target.closest('.provider') : null;
+      if (!card) { return; }
+      if (pTimer) { clearTimeout(pTimer); }
+      pGrid.querySelectorAll('.provider.on').forEach(function (n) { n.classList.remove('on'); });
+      card.classList.add('on');
+      pTimer = setTimeout(function () { card.classList.remove('on'); pTimer = null; }, 1200);
+    });
+  }
 
   const consentBtn = container.querySelector('#consentOpen');
   if (consentBtn) {

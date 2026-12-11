@@ -187,8 +187,23 @@ export async function renderMine(container) {
       </div>
     </div>
 
+    <div class="card">
+      <div class="card-title">${t('条款与说明')}</div>
+      <div class="setting-row" data-go="#/doc/用户协议" style="cursor:pointer"><span>${t('用户协议')}</span><span class="muted">›</span></div>
+      <div class="setting-row" data-go="#/doc/隐私政策" style="cursor:pointer"><span>${t('隐私政策')}</span><span class="muted">›</span></div>
+      <div class="setting-row" data-go="#/about" style="cursor:pointer"><span>${t('关于')}</span><span class="muted">›</span></div>
+    </div>
+
     <button class="btn-ghost" id="logoutBtn" style="width:100%;margin-bottom:16px">${IC('user.logout', 'ico-sm')}<span>${t('退出登录')}</span></button>
   `;
+
+  /* 条款与说明：用户协议 / 隐私政策 / 关于 */
+  Array.prototype.forEach.call(container.querySelectorAll('[data-go]'), function (row) {
+    row.addEventListener('click', function () {
+      const to = row.getAttribute('data-go');
+      if (to) { navigate(to); }
+    });
+  });
 
   mountDevices(container);
 

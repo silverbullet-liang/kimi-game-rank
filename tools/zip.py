@@ -138,6 +138,12 @@ def main():
                            capture_output=True, text=True, timeout=60)
         if r.returncode != 0:
             raise SystemExit('设备逻辑自检未通过：\n' + r.stdout + r.stderr)
+    # 鸣谢 LOGO 与我的页跳转
+    if shutil.which('php'):
+        r = subprocess.run(['php', 'tools/verify_providers.php'], cwd=ROOT,
+                           capture_output=True, text=True, timeout=60)
+        if r.returncode != 0:
+            raise SystemExit('服务提供商自检未通过：\n' + r.stdout + r.stderr)
     # 同意闸门：法律要件与接线（ePrivacy / GDPR + 启动顺序）
     if shutil.which('php'):
         r = subprocess.run(['php', 'tools/verify_consent.php'], cwd=ROOT,
