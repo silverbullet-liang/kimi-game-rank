@@ -5,7 +5,7 @@ $root = dirname(__DIR__);
 $pass=0; $fail=0;
 function ck(string $n, bool $ok) { global $pass,$fail; echo ($ok?'ok  ':'FAIL').'  '.$n."\n"; if($ok){$pass++;}else{$fail++;} }
 
-$names = array('ima','deepseek','dnshe','infinityfree','letsencrypt','gts','github','cloudflare','jsdelivr','unpkg');
+$names = array('ima','deepseek','dnshe','infinityfree','letsencrypt','gts','github','cloudflare','jsdelivr','unpkg','uapis');
 $dir = $root . '/assets/img/providers';
 $all = true;
 foreach ($names as $n) {
@@ -16,8 +16,8 @@ foreach ($names as $n) {
         $all = false; echo '  BAD ' . $n . ' ' . json_encode($info) . "\n";
     }
 }
-ck('十家官方 LOGO 均为 360×112 透明 PNG', $all);
-ck('目录内无临时文件', count(glob($dir . '/_*.png')) === 0 && count(glob($dir . '/*.png')) === 10);
+ck('全部官方 LOGO 均为 360×112 透明 PNG', $all);
+ck('目录内无临时文件且数量与名单一致', count(glob($dir . '/_*.png')) === 0 && count(glob($dir . '/*.png')) === count($names));
 
 $app = (string)file_get_contents($root . '/assets/js/src/app.js');
 $mine = (string)file_get_contents($root . '/assets/js/src/pages/mine.js');
@@ -38,6 +38,10 @@ ck('移动端两列', strpos($css, '.provider-grid { display: grid; grid-templat
 ck('减少动态效果时禁用放大', strpos($css, 'prefers-reduced-motion') !== false);
 ck('事件委托一次绑定', strpos($app, "pGrid.addEventListener('click'") !== false);
 ck('LOGO 纳入完整性签名', strpos($integ, "'assets/img/providers/ima.png'") !== false);
+ck('UApiPro LOGO 已登记', strpos($app, "['uapis', 'UApiPro'") !== false);
+ck('UApiPro LOGO 文件存在', is_file($dir . '/uapis.png'));
+$up = @getimagesize($dir . '/uapis.png');
+ck('UApiPro LOGO 为 360×112 横版', is_array($up) && (int)$up[0] === 360 && (int)$up[1] === 112);
 
 /* 我的页三跳转 */
 ck('我的页有用户协议跳转', strpos($mine, "data-go=\"#/doc/用户协议\"") !== false);

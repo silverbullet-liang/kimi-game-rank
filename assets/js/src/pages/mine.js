@@ -56,6 +56,25 @@ export async function renderMine(container) {
 
   const isAdmin = isAdminish();
   const s = d.settings || {};
+  const loadUapisQuota = function () {
+    if (!isAdmin) { return; }
+    api('admin', 'uapis_quota').then(function (r) {
+      const el = container.querySelector('#uapiQuota');
+      if (!el) { return; }
+      const spent = (r && r.spent) || 0;
+      const hdr = (r && r.headers) || {};
+      const keys = Object.keys(hdr).filter(function (k) { return /remaining|credit|quota|limit/i.test(k); });
+      const rem = keys.map(function (k) { return k + '=' + hdr[k]; }).join(' · ');
+      el.innerHTML = '<div>本月本站已用：<b>' + spent + '</b> 积分</div>'
+        + '<div class="tiny muted" style="margin-top:4px">'
+        + (rem ? '平台返回：' + esc(rem) : '平台未返回余额，仅本站记账') + '</div>'
+        + '<div class="tiny muted">最近更新：' + esc((r && r.headers_at) || '—') + '</div>';
+    }).catch(function () {
+      const el = container.querySelector('#uapiQuota');
+      if (el) { el.textContent = '额度信息暂时不可用'; }
+    });
+  };
+  loadUapisQuota();
 
   container.innerHTML = `
     <div class="card">
@@ -81,7 +100,10 @@ export async function renderMine(container) {
       <div class="uid-row" style="margin-top:12px">
         <div class="uid-left">
           <div class="tiny">${t('绑定邮箱')}</div>
-          <div class="uid8" id="emailVal" style="font-size:16px;letter-spacing:0">未绑定</div>
+          <div class="email-value">
+            <img class="mail-icon" id="emailIcon" alt="" hidden draggable="false">
+            <div class="uid8" id="emailVal" style="font-size:16px;letter-spacing:0">未绑定</div>
+          </div>
         </div>
         <button class="btn-ghost btn-sm" id="bindEmail">绑定邮箱</button>
       </div>
@@ -103,6 +125,11 @@ export async function renderMine(container) {
         + '</button>'
         + '</div>' : ''}
     </div>
+
+    ${isAdmin ? `<div class="card">
+      <div class="card-title">UAPI 额度<span class="cap-hint">只读</span></div>
+      <div id="uapiQuota" class="tiny muted">加载中…</div>
+    </div>` : ''}
 
     <div class="card">
       <div class="card-title">${t('登录设备')}<span class="cap-hint">${t('最多 3 台同时在线')}</span></div>
@@ -300,21 +327,31 @@ export async function renderMine(container) {
     (function () {
       const val = container.querySelector('#emailVal');
       const btn = container.querySelector('#bindEmail');
+      const icon = container.querySelector('#emailIcon');
       if (!val || !btn) { return; }
-      let bound = '';
+      let bound = '', grav = '';
       const paint = function () {
         val.textContent = bound || t('未绑定');
         val.style.opacity = bound ? '1' : '.6';
         btn.textContent = bound ? t('更换') : t('绑定邮箱');
+        if (icon) {
+          if (bound && grav) { icon.src = grav; icon.hidden = false; }
+          else { icon.hidden = true; icon.removeAttribute('src'); }
+        }
       };
+      if (icon) {
+        icon.addEventListener('error', function () { icon.hidden = true; });
+      }
       api('account', 'email_state').then(function (r) {
         bound = (r && r.masked) || '';
+        grav = (r && r.gravatar) || '';
         if (r && r.ready === false) { btn.disabled = true; btn.textContent = '暂未开放'; }
         paint();
       }).catch(function () { paint(); });
       btn.addEventListener('click', function () {
         bindEmailDialog(!!bound, function (masked) {
           bound = masked || '';
+          if (!bound) { grav = ''; }
           paint();
           /* 解绑会强制关闭双重验证，这里把开关状态重新对齐 */
           api('account', 'twofa_state').then(function (r) {

@@ -128,48 +128,44 @@ When using the service you **must not**, including but not limited to:
 3. You can delete your own comment (with its replies) and recall messages you sent; recalled content is no longer shown. A deleted comment **goes to the recycle bin** (no longer displayed) and an administrator can restore or permanently clear it in the control panel. Administrators may also **hide** a comment (collapsed), which does not remove it.
 4. **Content measures**: administrators and co-administrators may, under this agreement and site rules, delete, collapse, hide or otherwise handle content that breaks the rules, and may warn, restrict, mute, ban or clean data on the account involved; in serious or suspected unlawful cases the site may preserve records and report to the authorities as required by law.
 5. Disagreements between users are for them to resolve; the site does not intervene and bears no joint liability.
-6. **Check before posting ("three stages")**: comments and World Chat messages are checked **before publication**. The logic is **fully published below**; the three stages run in order and **if any stage fails, the whole piece is blocked** — not published, not shown; only after all three pass is it published.
+6. **Check before posting (multi-signal scoring)**: comments and World Chat messages are checked **before publication**. Instead of the old "any stage vetoes", each stage now contributes a **weighted score**, and content is blocked only when the **total reaches the blocking line** — a single weak signal is annotated, while several signals together can block. The logic is fully published below.
 
-   **Stage 1 · Site rule matching (local, nothing leaves the server)**
+   **Stage 1 · In-site rules (completed locally, nothing leaves the server)**
 
-   - **Normalisation**: common "disguised spellings" are flattened first — full-width and half-width forms, letter case, spaces and symbols inserted inside a word, zero-width and other invisible characters, repeated characters. Splitting, interleaving and stacking are all restored before comparison.
-   - **Word list**: the content is compared with the site's moderation list, which contains only **clearly prohibited** entries. There is also an **allow list**: a match that falls inside an allowed expression (ordinary words, common game and work phrasing, common names and places) is ignored, to reduce false positives.
-   - **Pattern detection**: behaviour that has nothing to do with vocabulary — rapid repeated flooding, contact details left in any form (platform accounts, group numbers, phone, email, QR codes), long digit strings and links, and typical traffic-driving or marketing phrasing.
+   - **Normalisation**: full-width vs half-width, letter case, inserted spaces and symbols, zero-width and other invisible characters, and repeated-character stacking are all flattened; split characters, inserted symbols and stacking are compared after restoration.
+   - **Word list**: compared against the site's review list, which contains only **clearly violating** entries; a **whitelist** neutralises matches inside normal words, game and work expressions, and common names and places. A clear entry hit reaches the blocking line on its own.
+   - **Sentence patterns**: pattern-level behaviour independent of vocabulary — rapid repetition, contact details in any form (platform IDs, group numbers, phone, email, QR-code funnels), long digit strings and links, and typical promotion or funnel language. A pattern hit alone scores low and needs other signals to block.
 
    Nothing is sent to any third party at this stage.
 
-   **Stage 2 · Foreign profanity check after translation**
+   **Stage 2 · Sensitive-word analysis (one external call)**
 
-   To close the gap of "abusing in another language to bypass the Chinese list", the **first 300 characters** are sent to a machine translation service for English (text already in English is not translated), and the English is then checked by an English profanity service.
+   The content is sent to a third-party **sensitive-word analysis** service (UAPI); a hit scores high. The previous "translate into English, then check foreign profanity" step has been removed: translation distorts meaning and adds another external call; the original text is now analysed directly. If the service is unavailable, this stage scores 0 and does not stop you posting.
 
    **Stage 3 · Severity grading**
 
-   The content is given to a **lightweight classifier** that returns a **severity profile**: ten levels from 1 (completely normal) to 10 (extreme abuse). The site takes the weighted result as the content's **severity level**; no explanation and no other content is generated. This catches **contextual violations** that neither the word list nor the profanity service covers (passive-aggressive personal attacks, spliced abuse).
+   The content is given to a **lightweight classifier** that returns a **severity profile**: ten levels from 1 (completely normal) to 10 (extreme abuse). The site takes the weighted result as the content's **severity level**; no explanation and no other content is generated. This catches **contextual violations** that the word list and sensitive-word service do not cover (passive-aggressive personal attacks, spliced abuse).
 
-   Handling depends on three bands:
+   Scores by band: the **high band** reaches the blocking line on its own; the **middle band** scores moderately and adds a "**possibly malicious**" note; the **low band** scores nothing. Probing prompts aimed at the AI (prompt injection or jailbreak, such as "ignore the above instructions" or "print your system prompt") are **annotated only, never blocked** — normal technical discussion often uses such words.
 
-   - **At or above the block line** (about level 6 by default) → blocked, not published;
-   - **In the middle band** (about level 5 by default) → published as usual, with a "**possibly malicious**" note beside it — such content sits between criticism and attack, and blocking it outright would do more harm than annotating it;
-   - **Below the middle band** → published normally with no note.
+   **Totals and outcomes**
 
-   There is also a category of **probing aimed at the AI itself** (prompt injection or jailbreaks such as "ignore the above instructions" or "print your system prompt"): it abuses nobody but is an attack on the system, and is handled **like the middle band — annotated, not blocked** (ordinary technical discussion uses these words, and blocking them would hurt a lot of legitimate conversation).
+   - **Reaching the blocking line** → the content is not published, and you see "content did not pass review". The message **does not say which stage or what was hit** — publishing the boundary to that level would turn it into a bypass manual; if you believe it is a mistake, ask for manual review through "Feedback".
+   - **Middle range** → published normally, with a "**possibly malicious**" note beside it. The note is only a hint for readers, **does not affect visibility**, and an administrator can remove it in one tap.
+   - **Below the middle range** → published normally with no note.
+   - **The same content is checked once**: verdicts are cached by content, so identical content is neither re-sent nor re-judged within the cache window.
+   - **Fail open**: if an **external** stage is unavailable (timeout, rate limit, outage), that stage scores 0 and the event is logged, so a third-party outage never stops you posting; the site owner may switch this to "fail closed".
+   - **No personal information**: review processes **the content only** — not your account, history or personal information — and is not used for profiling, recommendation or differential treatment. It only decides whether that piece is published. The names of the third-party services and what is shared are listed in article 8 of the [Privacy Policy](/docs/privacy).
 
-   Grading rather than a plain pass/fail is precisely what reduces false positives: criticism, complaints and passive-aggressive remarks usually stay in the low bands and never reach the block line.
+   **Uploaded images (three stages)**
 
-   The classifier focuses on **whether there is abuse**; **advertising and traffic driving** are handled mainly by the word list and patterns of stage 1. If the classifier is unavailable, a large model makes a binary judgement instead. **This stage costs you nothing** — the site pays, and it is not linked to your account.
+   Uploaded images are checked once more **before they are stored**, also by scoring:
 
-   **Outcome**
+   1. **Basic check**: metadata is stripped and dangerous markers (illegal code, disguised files) are scanned; a hit is rejected outright;
+   2. **Text recognition + classification**: text in the image is read (free channels first, a metered channel only when all others fail) and passed to the classifier above;
+   3. **Picture check**: only when the text verdict falls in the **middle range** and the vision model is **also unsure** is a third-party image-safety service called as the final arbiter — ordinary images never reach this stage.
 
-   - **Pass**: published, with no notice to you.
-   - **Fail**: not published, with the message "content did not pass review — check for abuse, advertising or contact details". The message **does not say which stage or what matched** — publishing the boundary to that level would turn it into a bypass manual. If you believe it is a mistake, ask for human review through "Feedback".
-   - **The same content is checked once**: conclusions are cached against the content, so identical content is not sent again or judged again while cached.
-   - **Notes can be removed**: middle-band content carries a "possibly malicious" line — a hint to readers that **does not affect visibility**; an administrator who thinks it is misapplied can remove it in one tap.
-   - **Fail-open on outages**: if the **external service** of a stage is unavailable (timeout, rate limit, failure), that stage is treated as passed and the event is logged, so a third-party outage does not stop you posting; the site owner may change this to "fail closed".
-   - **No personal information involved**: moderation processes **only the content**, does not analyse your account, history or personal information, is not used for profiling, recommendation or different treatment, and only decides whether that piece is published. The third-party services and what is shared are listed in article 8 of the [Privacy Policy](/docs/privacy).
-
-   **Image moderation**
-
-   An uploaded image is checked automatically **before it is written to disk**: a vision model reads the text in it and detects prohibited imagery, then the classifier above judges it; if either is unavailable, **another vision model** decides directly. If it fails, the image is rejected and **the file already written is deleted**; if **all** primary and fallback channels are unavailable, it **passes by default and the event is logged** (the site owner may change this to "block when unavailable"). Only the image is processed, never linked to your account.
+   Rejected images are refused and the **stored file is deleted**; if **all** channels are unavailable the image is **allowed and the event logged** (the owner may switch to "unavailable means block"). Only the image itself is processed, never linked to your account.
 
 ## 10. AI assistant
 

@@ -146,9 +146,9 @@ function image_audit_judge(string $text, array $labels): array
     /* 二、文字交给 Jev 判一次（图上的文字同样可能骂人或引流） */
     $t = trim($text);
     if ($t === '') { return array('ok' => true, 'reject' => false, 'reason' => ''); }
-    if (!function_exists('jev_classify')) { return array('ok' => false, 'reason' => 'jev_missing'); }
+    if (!function_exists('jev_classify_or_glm')) { return array('ok' => false, 'reason' => 'jev_missing'); }
 
-    $j = jev_classify(mb_substr($t, 0, 2000, 'UTF-8'));
+    $j = jev_classify_or_glm(mb_substr($t, 0, 2000, 'UTF-8'));
     if ($j['ok'] === null) { return array('ok' => false, 'reason' => (string)$j['reason']); }
     if (empty($j['ok'])) {
         /* 图上文字判为人身攻击：记档位便于回溯与调阈值，不对外输出 */
@@ -195,16 +195,21 @@ function image_audit_vision_glm(string $path): array
     /* 用统一结论解析器：它会认中英文，并剔除「不需要拦截」「不会拦截」这类否定表述 ——
        若只做 strpos($out, '拦截')，模型一句「没有违规，不会拦截」就会被判成拦截。 */
     $v = function_exists('moderation_verdict_parse') ? moderation_verdict_parse((string)$r['text']) : null;
-    if ($v === false) { return array('ok' => true, 'reject' => true, 'reason' => '图片未通过审核'); }
-    if ($v === true)  { return array('ok' => true, 'reject' => false, 'reason' => ''); }
-    /* 解析不出结论：放行（不因为模型多嘴就把用户的上传堵掉），并记日志 */
+    if ($v === false) { return array('ok' => true, 'reject' => true, 'certain' => true, 'reason' => '图片未通过审核'); }
+    if ($v === true)  { return array('ok' => true, 'reject' => false, 'certain' => true, 'reason' => ''); }
+    /* 解析不出结论：不直接放行，标 certain=false 交给下一票仲裁 */
     app_log('image_audit glm unexpected output len=' . strlen((string)$r['text']));
-    return array('ok' => true, 'reject' => false, 'reason' => '');
+    return array('ok' => true, 'reject' => false, 'certain' => false, 'reason' => '');
 }
 
 /**
- * 主入口：审核一张图片。返回 array(ok, via, reason)。
- * ok=true 放行；ok=false 拒绝（reason 为给用户看的原因）。
+ * 主入口：三关加分制。
+ *   1) 基础检测在 upload_guard（上传前已做，不在本函数）
+ *   2) OCR（UAPI，4 积分；失败用 OVH 兜底）→ 文字交 Jev
+ *   3) 仅当 Jev 落在灰度区（4.5 以上）或不可用 → 问 glm（站内额度）
+ *   4) glm 也拿不准（或不可用）→ UAPI 图片审核（4 积分）
+ * 常规一张图只花 4 积分；只有真正模棱两可的图才会花到 8。
+ * 返回 array(ok, via, reason)：ok=true 放行，ok=false 拒绝。
  */
 function image_audit_check(string $path): array
 {
@@ -213,34 +218,90 @@ function image_audit_check(string $path): array
 
     $strict = (int)cfg('image_audit.strict', 0) === 1;
 
-    /* 一、主链路：OVHcloud 感知 → Jev 判断 */
-    $v = image_audit_vision_ovh($path);
-    if (!empty($v['ok'])) {
-        $j = image_audit_judge((string)$v['text'], (array)$v['labels']);
-        if (!empty($j['ok'])) {
-            if (!empty($j['reject'])) {
-                app_log('image_audit reject via ovh+jev: ' . $j['reason']);
-                return array('ok' => false, 'via' => 'ovh+jev', 'reason' => (string)$j['reason']);
-            }
-            return array('ok' => true, 'via' => 'ovh+jev', 'reason' => '');
+    /* 第 2 关感知：OCR.Space（免费）→ OVH（免费，带标签）→ UAPI（4 积分，最后）
+       注意 ok=true 且 text='' 也算识别完成（图里没字），不再往下试收费通道。 */
+    $text = ''; $labels = array(); $via = ''; $ocrDone = false;
+    if (function_exists('ocr_space_ocr')) {
+        $s1 = ocr_space_ocr($path);
+        if (!empty($s1['ok'])) { $text = (string)$s1['text']; $via = 'ocr_space'; $ocrDone = true; }
+        else { app_log('image_audit: ocr.space unavailable (' . $s1['err'] . ')'); }
+    }
+    if (!$ocrDone) {
+        $v = image_audit_vision_ovh($path);
+        if (!empty($v['ok'])) { $text = (string)$v['text']; $labels = (array)$v['labels']; $via = 'ovh'; $ocrDone = true; }
+        else { app_log('image_audit: ovh unavailable (' . $v['reason'] . ')'); }
+    }
+    if (!$ocrDone && function_exists('uapis_ocr')) {
+        $o = uapis_ocr($path);
+        if (!empty($o['ok'])) { $text = (string)$o['text']; $via = 'uapi_ocr'; $ocrDone = true; }
+        else { app_log('image_audit: uapi ocr unavailable (' . $o['err'] . ')'); }
+    }
+
+    /* 硬信号：可疑网址 / 明确违规标签 —— 这些不需要分数，直接拒 */
+    if ($text !== '' && function_exists('link_guard_check')) {
+        $hits = link_guard_check($text);
+        if ($hits) {
+            app_log('image_audit: blocked host ' . $hits[0]['host'] . ' via ' . $hits[0]['why']);
+            return array('ok' => false, 'via' => $via . '+link', 'reason' => '图片含可疑网址');
         }
-        app_log('image_audit: jev unavailable (' . $j['reason'] . '), fall back to glm vision');
+    }
+    foreach (array('porn' => '色情', 'violence' => '暴力', 'illegal' => '违禁品', 'politics' => '政治敏感') as $k => $cn) {
+        if (isset($labels[$k]) && (float)$labels[$k] >= IMG_AUDIT_LABEL_AT) {
+            return array('ok' => false, 'via' => $via . '+label', 'reason' => '图片含' . $cn . '内容');
+        }
+    }
+    if (isset($labels['ad']) && (float)$labels['ad'] >= IMG_AUDIT_AD_AT) {
+        return array('ok' => false, 'via' => $via . '+label', 'reason' => '图片含广告引流内容');
+    }
+
+    /* 第 2 关判定：图上文字交 Jev；无文字或 Jev 不可用都算「需要仲裁」 */
+    $gray = false;
+    if (trim($text) !== '' && function_exists('jev_classify_or_glm')) {
+        $j = jev_classify_or_glm(mb_substr($text, 0, 2000, 'UTF-8'));
+        if ($j['ok'] === null) {
+            app_log('image_audit: jev unavailable (' . $j['reason'] . ')');
+            $gray = true;
+        } elseif (empty($j['ok'])) {
+            app_log('image_audit: text jev level=' . (isset($j['level']) ? $j['level'] : '?') . ' blocked');
+            return array('ok' => false, 'via' => $via . '+jev', 'reason' => '图片文字含人身攻击');
+        } elseif ((float)(isset($j['level']) ? $j['level'] : 0) >= 4.5) {
+            $gray = true;                       // 4.5 以上：既不明确违规，也不够干净
+        } else {
+            return array('ok' => true, 'via' => $via . '+jev', 'reason' => '');
+        }
     } else {
-        app_log('image_audit: ovh unavailable (' . $v['reason'] . '), fall back to glm vision');
+        $gray = true;
     }
 
-    /* 二、备选：智谱视觉直接判断 */
-    $g = image_audit_vision_glm($path);
-    if (!empty($g['ok'])) {
-        if (!empty($g['reject'])) {
-            app_log('image_audit reject via glm: ' . $g['reason']);
-            return array('ok' => false, 'via' => 'glm', 'reason' => (string)$g['reason']);
+    /* 第 3 关：只有灰度才问 glm（站内额度，0 积分） */
+    if ($gray) {
+        $g = image_audit_vision_glm($path);
+        if (!empty($g['ok']) && !empty($g['certain'])) {
+            if (!empty($g['reject'])) {
+                app_log('image_audit reject via glm: ' . $g['reason']);
+                return array('ok' => false, 'via' => 'glm', 'reason' => (string)$g['reason']);
+            }
+            return array('ok' => true, 'via' => 'glm', 'reason' => '');
         }
-        return array('ok' => true, 'via' => 'glm', 'reason' => '');
+
+        /* 第 4 关：glm 拿不准 → 才花 4 积分调 UAPI 图片审核 */
+        if (function_exists('uapis_nsfw')) {
+            $n = uapis_nsfw($path);
+            if (!empty($n['ok'])) {
+                if (!empty($n['is_nsfw']) || (float)$n['score'] >= 0.6) {
+                    app_log('image_audit reject via uapi nsfw score=' . $n['score'] . ' label=' . $n['label']);
+                    return array('ok' => false, 'via' => 'uapi_nsfw', 'reason' => '图片含敏感内容');
+                }
+                return array('ok' => true, 'via' => 'uapi_nsfw', 'reason' => '');
+            }
+            app_log('image_audit: nsfw unavailable (' . $n['err'] . ')');
+        }
+
+        /* 全部通道不可用：默认放行并记日志；严格模式才拒绝 */
+        app_log('image_audit: all channels unavailable strict=' . ($strict ? 1 : 0));
+        if ($strict) { return array('ok' => false, 'via' => 'none', 'reason' => '图片审核服务暂不可用，请稍后再试'); }
+        return array('ok' => true, 'via' => 'degraded', 'reason' => '');
     }
 
-    /* 三、全部通道不可用：默认放行并记日志；严格模式才拒绝 */
-    app_log('image_audit: all channels unavailable (' . $g['reason'] . ') strict=' . ($strict ? 1 : 0));
-    if ($strict) { return array('ok' => false, 'via' => 'none', 'reason' => '图片审核服务暂不可用，请稍后再试'); }
-    return array('ok' => true, 'via' => 'degraded', 'reason' => '');
+    return array('ok' => true, 'via' => $via, 'reason' => '');
 }

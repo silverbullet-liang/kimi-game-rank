@@ -7,7 +7,38 @@ This site keeps evolving. Every version is recorded here — **what was added, w
 
 ---
 
-## 26.12.13 · 2026-12-12 (A Thousand Miles in Search)
+## 26.12.12.2 · 2026-12-12 (Fresh Water from the Source)
+
+### Review now scores instead of vetoing
+
+- Pre-publication review of comments and messages no longer blocks on any single stage; signals are scored and content is blocked only when the total reaches the threshold. A single weak signal is just a note. The blocked message and the appeal route are unchanged.
+- The second text stage now analyses the original text for sensitive words instead of translating into English first — one less distortion and one less external call.
+- Image review has three stages: a basic check (illegal code and similar), text recognition followed by a violation judgement, and a picture check. Ordinary images only go through the first two; the metered picture check is used only when the verdict sits in the middle and the vision model is also unsure.
+- Image text recognition uses free channels first, and a metered channel only when all free ones are unavailable.
+
+### More accurate IP geolocation
+
+- Geolocation now queries five sources in parallel and takes the weighted majority; one failing source does not change the result.
+- Foreign place names are translated into Chinese before counting.
+
+### AI assistant
+
+- Weather now supports forecasts, hourly, minutely precipitation, life indices and multiple languages.
+- Web search can be limited by site, file type, sort order and time range, with paging.
+- When someone posts a picture in World Chat, the assistant reads the text in it first; it can also see its own earlier replies and stops repeating itself.
+
+### My page
+
+- After binding an email, a small avatar generated from the email hash appears left of the address.
+- Administrators can see, directly on My page, the external-service credits used by the site this month and the latest quota returned by the provider (read-only; there is no field for entering a key).
+
+### Credits
+
+- UApiPro added to the service providers list.
+
+---
+
+## 26.12.12.1 · 2026-12-12 (A Thousand Miles in Search)
 
 ### New: find works by author
 
@@ -21,14 +52,10 @@ This site keeps evolving. Every version is recorded here — **what was added, w
 
 ---
 
-## 26.12.12.1 · 2026-12-12 (Clear for All to See)
+### Work link recognition
 
-### Updated: two more hosting platforms recognised
-
-- deed.page and html2.link are now registered as work hosts. Links on these domains are no longer treated as hop pages to be replaced, and can be used directly as work sources.
-- Both are also listed as strong platform-share signals: a link to them found inside a hop page is recognised as the real work address.
-- Six new self-checks were added (host list, priority, hop-card recognition); all 53 pass.
-
+- deed.page and html2.link are registered as work hosts: links on these domains are no longer treated as hop pages to be replaced and can be used directly as work sources.
+- Both are also strong platform-share signals: a link to them inside a hop page is recognised as the real work address.
 ---
 
 ## 26.12.12 · 2026-12-12 (No Need to Look Outside)

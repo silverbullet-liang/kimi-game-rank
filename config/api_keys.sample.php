@@ -44,4 +44,22 @@ return array(
         'secret'  => '',
     ),
 
+    /* UAPI（uapis.cn）：IP 归属地、OCR、图片/文本审核、天气、智能搜索。
+       key 留空 = 匿名访客额度（每月 1500 积分）；填了归属账号。
+       控制台可给 key 设 IP 白名单——带上白名单外的 IP 会被 403 拒绝，
+       本站遇到这种情况会自动降级匿名重试，不会因此不可用。 */
+    'uapis' => array(
+        'enabled' => 1,
+        'base'    => 'https://uapis.cn/api/v1',
+        'key'     => '',
+    ),
+
+    /* OCR.Space：免费的图片文字识别，图片审核的 OCR 第一顺位。
+       默认 demo key 限速且仅供测试；到 https://ocr.space/ocrapi/freekey 领个人 Key 后替换。 */
+    'ocr_space' => array(
+        'key'      => 'helloworld',
+        'language' => 'chs',
+        'engine'   => 2,
+    ),
+
 );

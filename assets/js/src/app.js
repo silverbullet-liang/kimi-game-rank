@@ -545,7 +545,8 @@ const PROVIDERS = [
   ['github', 'GitHub', 'https://github.com/'],
   ['cloudflare', 'Cloudflare', 'https://www.cloudflare.com/'],
   ['jsdelivr', 'jsDelivr', 'https://www.jsdelivr.com/'],
-  ['unpkg', 'UNPKG', 'https://unpkg.com/']
+  ['unpkg', 'UNPKG', 'https://unpkg.com/'],
+  ['uapis', 'UApiPro', 'https://uapis.cn/']
 ];
 function PROVIDER_HTML() {
   const base = (window.__BASE || '') + '/assets/img/providers/';

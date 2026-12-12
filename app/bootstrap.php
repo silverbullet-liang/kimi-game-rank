@@ -6,7 +6,7 @@
 declare(strict_types=1);
 
 define('APP_ROOT', dirname(__DIR__));
-define('APP_VERSION', '26.12.13');
+define('APP_VERSION', '26.12.12.2');
 
 if (!file_exists(APP_ROOT . '/config/config.php')) {
     http_response_code(500);
@@ -89,6 +89,8 @@ require_once APP_ROOT . '/app/scoring.php';
 require_once APP_ROOT . '/app/corpus.php';
 require_once APP_ROOT . '/app/auth.php';
 require_once APP_ROOT . '/app/feed_client.php';
+require_once APP_ROOT . '/app/uapis.php';   /* UAPI 聚合服务：IP / OCR / 图片与文本审核 / 天气 / 搜索 */
+require_once APP_ROOT . '/app/ocr_space.php';   /* OCR.Space：免费 OCR，先用它省钱 */
 require_once APP_ROOT . '/app/zhipu.php';
 require_once APP_ROOT . '/app/openrouter.php';
 require_once APP_ROOT . '/app/captcha.php';

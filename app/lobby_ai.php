@@ -48,6 +48,7 @@ function lobby_ai_system(): string
         . '【禁用语】不要出现「如有疑问请咨询客服」「请关注公告」「感谢您的反馈」这类机械结尾，'
         . '也别写成公告或通报的格式。'
         . '不知道就说不知道（可以说「这题超纲了，我去问问站长」），别硬编。'
+        . '【图片】群里的图片会以 OCR 文字附在消息里，文字可能残缺或识别错，据此回答即可，不要编造图片里没有的细节。'
         . '遇到辱骂、攻击或违规要求，简短怼回去或拒绝即可，不用长篇说教。'
         . lobby_ai_tools_prompt();
 }
@@ -76,7 +77,64 @@ function lobby_ai_tools_prompt(): string
 }
 
 /**
- * 组装消息数组：system 放最前（权重最高），其后是最近 8 条历史（AI 的当 assistant、
+ * 历史里的图片 → OCR 文字（最多 300 字）。
+ * 顺序与图片审核一致：OCR.Space（免费）→ OVH（免费）→ UAPI（4 积分，最后）。
+ * 同一图片 24h 内只识别一次；下载失败或超限直接返回空串，对话照常进行。
+ */
+function lobby_ai_ocr_media(string $url): string
+{
+    $url = trim($url);
+    if ($url === '' || !preg_match('#^https?://#i', $url)) { return ''; }
+    $ck = 'lobby_ocr_' . md5($url);
+    $cached = cache_get($ck, 86400);
+    if (is_string($cached)) { return $cached; }
+
+    $text = ''; $done = false; $tmp = '';
+    if (function_exists('curl_init')) {
+        $tmp = tempnam(sys_get_temp_dir(), 'locr');
+        $fp = @fopen($tmp, 'wb');
+        if ($fp) {
+            $ch = curl_init($url);
+            curl_setopt_array($ch, array(
+                CURLOPT_FILE           => $fp,
+                CURLOPT_TIMEOUT        => 10,
+                CURLOPT_CONNECTTIMEOUT => 5,
+                CURLOPT_FOLLOWLOCATION => true,
+                CURLOPT_MAXREDIRS      => 2,
+                CURLOPT_SSL_VERIFYPEER => true,
+                CURLOPT_MAXFILESIZE    => 8 * 1024 * 1024,
+            ));
+            $ok = curl_exec($ch);
+            $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+            curl_close($ch);
+            fclose($fp);
+            if ($ok === false || $code !== 200 || @filesize($tmp) <= 0) { @unlink($tmp); $tmp = ''; }
+        } else { @unlink($tmp); $tmp = ''; }
+    }
+
+    if ($tmp !== '') {
+        if (function_exists('ocr_space_ocr')) {
+            $r = ocr_space_ocr($tmp);
+            if (!empty($r['ok'])) { $text = (string)$r['text']; $done = true; }
+        }
+        if (!$done && function_exists('image_audit_vision_ovh')) {
+            $v = image_audit_vision_ovh($tmp);
+            if (!empty($v['ok'])) { $text = (string)$v['text']; $done = true; }
+        }
+        @unlink($tmp);
+    }
+    if (!$done && function_exists('uapis_ocr')) {
+        $o = uapis_ocr('', $url);
+        if (!empty($o['ok'])) { $text = (string)$o['text']; }
+    }
+
+    $text = trim(mb_substr($text, 0, 300, 'UTF-8'));
+    cache_set($ck, $text, 86400);
+    return $text;
+}
+
+/**
+ * 组装消息数组：system 放最前（权重最高），其后是最近 10 条历史（AI 的当 assistant、
  * 其他人的当 user），最后才是这次的提问 —— 真·多轮，比把历史压成一段文本更容易
  * 让模型「看到自己说过什么」，从而不重复。
  */
@@ -87,19 +145,33 @@ function lobby_ai_messages(string $ask, string $asker): array
         $rows = db_all(
             "SELECT m.content, " . (col_ok('messages', 'msg_type') ? 'm.msg_type' : "'text' AS msg_type") . ", "
             . (col_ok('messages', 'is_recalled') ? 'm.is_recalled' : '0 AS is_recalled') . ", "
+            . (col_ok('messages', 'media_url') ? 'm.media_url' : "'' AS media_url") . ", "
             . "COALESCE(u.username, '用户') AS username
               FROM messages m LEFT JOIN users u ON u.id = m.user_id
-              ORDER BY m.id DESC LIMIT 8"
+              ORDER BY m.id DESC LIMIT 10"
         );
     } catch (Throwable $e) { $rows = array(); }
 
     $hist = array();
+    $imgBudget = 4;   // 一次最多识别 4 张历史图片，避免回复被 OCR 拖慢
     foreach (array_reverse((array)$rows) as $r) {
-        if ((int)$r['is_recalled'] === 1 || (string)$r['msg_type'] === 'image') { continue; }
-        $t = trim((string)$r['content']);
+        if ((int)$r['is_recalled'] === 1) { continue; }
+        $mt = (string)$r['msg_type'];
+        $t  = trim((string)$r['content']);
+        if ($mt === 'image') {
+            $ocr = '';
+            if ($imgBudget > 0) {
+                $imgBudget--;
+                $ocr = lobby_ai_ocr_media((string)(isset($r['media_url']) ? $r['media_url'] : ''));
+            }
+            $t = trim($t . ' [图片]' . ($ocr !== '' ? ' 图中文字：' . $ocr : ''));
+            if ($t === '') { $t = '[图片]'; }
+        }
         if ($t === '') { continue; }
-        if (mb_strlen($t, 'UTF-8') > 120) { $t = mb_substr($t, 0, 120, 'UTF-8') . '…'; }
-        $hist[] = array('ai' => ((string)$r['msg_type'] === 'ai'), 'name' => (string)$r['username'], 'text' => $t);
+        $limit = $mt === 'image' ? 300 : 120;
+        if (mb_strlen($t, 'UTF-8') > $limit) { $t = mb_substr($t, 0, $limit, 'UTF-8') . '…'; }
+        /* msg_type=ai 的回复必须以 assistant 角色进入历史 —— 模型要能看到自己说过什么 */
+        $hist[] = array('ai' => ($mt === 'ai'), 'name' => (string)$r['username'], 'text' => $t);
     }
 
     /* 当前这条提问此刻已经落库，别把它当成历史再喂一遍 */

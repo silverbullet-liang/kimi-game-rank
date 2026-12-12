@@ -29,7 +29,8 @@ switch ($action) {
             $at = ($r !== null && !empty($r['email_at'])) ? (string)$r['email_at'] : '';
         }
         ok(array('ready' => email_ready(), 'email' => $e,
-                 'masked' => $e !== '' ? mail_mask($e) : '', 'at' => $at));
+                 'masked' => $e !== '' ? mail_mask($e) : '', 'at' => $at,
+                 'gravatar' => ($e !== '' && function_exists('uapis_gravatar_url')) ? uapis_gravatar_url($e, 64) : ''));
         break;
     }
 

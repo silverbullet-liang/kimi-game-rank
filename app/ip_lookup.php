@@ -69,7 +69,7 @@ function ip_normalize(array $d): array
 function ip_payload_clean(array $d): array
 {
     $keep = array();
-    foreach (array('country', 'province', 'city', 'location', 'isp') as $k) {
+    foreach (array('country', 'province', 'city', 'location', 'isp', 'consensus') as $k) {
         if (isset($d[$k]) && $d[$k] !== '') { $keep[$k] = $d[$k]; }
     }
     return $keep;
@@ -158,6 +158,228 @@ function ip_api_fetch_backup(string $ip): array
     );
 }
 
+/* ============================================================
+ * 五源并行查询 + 加权投票
+ * ------------------------------------------------------------
+ * 来源与权重：UAPI 3 / 米人 3 / ip-api 2 / ipinfo.io 1 / ipwho.is 1。
+ * 投票单位是「省+市」。海外源给的是英文/拼音，统一用审核链路同款
+ * MyMemory 翻译成中文后再投票——不维护硬编码映射表，翻译结果缓存 7 天。
+ * 平票按来源优先级取前者；单源超时不影响其余源。
+ * ============================================================ */
+
+/** 来源定义（顺序即平票优先级） */
+function ip_sources(): array
+{
+    return array(
+        'uapi'   => array('weight' => 3, 'label' => 'UAPI'),
+        'mir6'   => array('weight' => 3, 'label' => '米人'),
+        'ipapi'  => array('weight' => 2, 'label' => 'ip-api'),
+        'ipinfo' => array('weight' => 1, 'label' => 'ipinfo.io'),
+        'ipwho'  => array('weight' => 1, 'label' => 'ipwho.is'),
+    );
+}
+
+/** 是否已经全是中文（含中日韩字符即视为无需翻译） */
+function ip_is_zh(string $s): bool
+{
+    return (bool)preg_match('/[\x{3400}-\x{9FFF}\x{F900}-\x{FAFF}]/u', $s);
+}
+
+/**
+ * 英文 / 拼音 → 中文：复用审核所用的 MyMemory 翻译（免费、无 Key）。
+ * 失败或翻不出中文时原样返回——宁可投票对不上，也不把地名丢掉。
+ * 结果按原文哈希缓存 7 天，避免同一地名反复外呼。
+ */
+function ip_translate_zh(string $text): string
+{
+    $text = trim($text);
+    if ($text === '' || ip_is_zh($text)) { return $text; }
+
+    $ck = 'ipzh_' . md5(strtolower($text));
+    if (function_exists('cache_get')) {
+        $c = cache_get($ck, 604800);
+        if (is_string($c) && $c !== '') { return $c; }
+    }
+
+    $raw = '';
+    if (function_exists('curl_init')) {
+        $url = 'https://api.mymemory.translated.net/get?q=' . rawurlencode($text)
+             . '&langpair=' . rawurlencode('en|zh-CN');
+        $ch = curl_init($url);
+        curl_setopt_array($ch, array(
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_TIMEOUT        => 4,
+            CURLOPT_CONNECTTIMEOUT => 3,
+            CURLOPT_SSL_VERIFYPEER => true,
+            CURLOPT_USERAGENT      => 'KimiGameRank/' . (defined('APP_VERSION') ? APP_VERSION : '1.0'),
+        ));
+        $raw = (string)curl_exec($ch);
+        curl_close($ch);
+    }
+    $zh = '';
+    if ($raw !== '') {
+        $j = json_decode($raw, true);
+        if (is_array($j) && isset($j['responseData']['translatedText'])) {
+            $zh = trim((string)$j['responseData']['translatedText']);
+        }
+    }
+    if ($zh === '' || !ip_is_zh($zh)) { return $text; }
+    if (function_exists('cache_set')) { cache_set($ck, $zh, 604800); }
+    return $zh;
+}
+
+/** 单源的请求（并行用） */
+function ip_source_request(string $id, string $ip): array
+{
+    switch ($id) {
+        case 'uapi':
+            $hd = array();
+            if (function_exists('uapis_key') && uapis_key() !== '') { $hd[] = 'Authorization: Bearer ' . uapis_key(); }
+            return array('url' => uapis_base() . '/network/ipinfo?' . http_build_query(array('ip' => $ip)), 'headers' => $hd);
+        case 'mir6':
+            return array('url' => IP_API_ENDPOINT . '?ip=' . urlencode($ip), 'headers' => array());
+        case 'ipapi':
+            return array('url' => 'http://ip-api.com/json/' . urlencode($ip) . '?lang=zh-CN', 'headers' => array());
+        case 'ipinfo':
+            return array('url' => 'https://ipinfo.io/' . urlencode($ip) . '/json', 'headers' => array());
+        case 'ipwho':
+            return array('url' => 'https://ipwho.is/' . urlencode($ip), 'headers' => array());
+    }
+    return array('url' => '', 'headers' => array());
+}
+
+/** 单源的响应解析 → array(country, province, city, isp)；解析不出返回空数组 */
+function ip_source_parse(string $id, array $j): array
+{
+    $co = ''; $pr = ''; $ci = ''; $isp = '';
+    if ($id === 'uapi') {
+        if (empty($j['region'])) { return array(); }
+        $p = preg_split('/\s+/u', trim((string)$j['region']));
+        $p = array_values(array_filter((array)$p, function ($x) { return $x !== ''; }));
+        if ($p) {
+            $co = (string)array_shift($p);
+            if (count($p) >= 2) { $pr = (string)array_shift($p); $ci = implode(' ', $p); }
+            elseif (count($p) === 1) { $ci = (string)$p[0]; }
+        }
+        $isp = (string)($j['isp'] ?? ($j['llc'] ?? ''));
+    } elseif ($id === 'mir6') {
+        $d = isset($j['data']) && is_array($j['data']) ? $j['data'] : array();
+        $co = (string)($d['country'] ?? ''); $pr = (string)($d['province'] ?? '');
+        $ci = (string)($d['city'] ?? ''); $isp = (string)($d['isp'] ?? ($d['ispName'] ?? ''));
+        if ($co === '' && $pr === '' && $ci === '') {
+            $f = location_parts((string)($d['location'] ?? ''));
+            if ($f[0] !== '' && $f[0] !== '其他') { $co = $f[0]; }
+            $pr = $f[1]; $ci = $f[2];
+        }
+    } elseif ($id === 'ipapi') {
+        if (isset($j['status']) && $j['status'] !== 'success') { return array(); }
+        $co = (string)($j['country'] ?? ''); $pr = (string)($j['regionName'] ?? '');
+        $ci = (string)($j['city'] ?? ''); $isp = (string)($j['isp'] ?? '');
+    } elseif ($id === 'ipinfo') {
+        $co = (string)($j['country'] ?? ''); $pr = (string)($j['region'] ?? '');
+        $ci = (string)($j['city'] ?? ''); $isp = (string)($j['org'] ?? '');
+    } elseif ($id === 'ipwho') {
+        if (isset($j['success']) && !$j['success']) { return array(); }
+        $co = (string)($j['country'] ?? ''); $pr = (string)($j['region'] ?? '');
+        $ci = (string)($j['city'] ?? ''); $isp = (string)($j['connection']['isp'] ?? '');
+    }
+    $co = ip_clean_name(ip_translate_zh($co));
+    $pr = ip_clean_name(ip_translate_zh($pr));
+    $ci = ip_clean_name(ip_translate_zh($ci));
+    if ($co === '' && $pr === '' && $ci === '') { return array(); }
+    return array('country' => $co, 'province' => $pr, 'city' => $ci, 'isp' => trim($isp));
+}
+
+/** 并行抓 5 源；返回 array(id => 归一化结果) */
+function ip_fetch_all(string $ip, int $budget = 6): array
+{
+    if (!function_exists('curl_multi_init')) { return array(); }
+    $mh = curl_multi_init();
+    $hs = array();
+    foreach (ip_sources() as $id => $meta) {
+        $r = ip_source_request($id, $ip);
+        if ($r['url'] === '') { continue; }
+        $ch = curl_init($r['url']);
+        curl_setopt_array($ch, array(
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_TIMEOUT        => 4,
+            CURLOPT_CONNECTTIMEOUT => 3,
+            CURLOPT_SSL_VERIFYPEER => true,
+            CURLOPT_HTTPHEADER     => $r['headers'],
+        ));
+        curl_multi_add_handle($mh, $ch);
+        $hs[$id] = $ch;
+    }
+    $deadline = microtime(true) + $budget;
+    $running = 0;
+    do {
+        curl_multi_exec($mh, $running);
+        if ($running) {
+            if (curl_multi_select($mh, 0.3) === -1) { usleep(100000); }
+        }
+    } while ($running && microtime(true) < $deadline);
+
+    $out = array();
+    foreach ($hs as $id => $ch) {
+        $body = (string)curl_multi_getcontent($ch);
+        $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_multi_remove_handle($mh, $ch);
+        curl_close($ch);
+        if ($code !== 200 || $body === '') {
+            if (function_exists('app_log')) { app_log('ip: source ' . $id . ' http ' . $code); }
+            continue;
+        }
+        $j = json_decode($body, true);
+        if (!is_array($j)) { continue; }
+        $p = ip_source_parse($id, $j);
+        if ($p) { $out[$id] = $p; }
+    }
+    curl_multi_close($mh);
+
+    /* UAPI 并行失败（多半是 Key 的 IP 白名单）→ 走客户端，内部会降级匿名重试 */
+    if (!isset($out['uapi']) && function_exists('uapis_ipinfo')) {
+        $a = uapis_ipinfo($ip);
+        if ($a) {
+            $p = ip_source_parse('uapi', array('region' => $a['location'], 'isp' => $a['isp']));
+            if ($p) { $out['uapi'] = $p; }
+        }
+    }
+    return $out;
+}
+
+/** 加权投票：按「省+市」累计权重，平票按来源优先级 */
+function ip_consensus(array $rows): array
+{
+    if (!$rows) { return array(); }
+    $specs = ip_sources();
+    $score = array(); $pick = array();
+    foreach ($specs as $id => $meta) {          // 按优先级遍历，保证平票时先到先得
+        if (!isset($rows[$id])) { continue; }
+        $r = $rows[$id];
+        $w = (int)$meta['weight'];
+        $key = $r['province'] . '|' . $r['city'];
+        if ($r['province'] === '' && $r['city'] === '') { $key = 'C|' . $r['country']; }
+        if ($key === '|' || $key === 'C|') { continue; }
+        if (!isset($score[$key])) { $score[$key] = 0; $pick[$key] = $r; }
+        $score[$key] += $w;
+    }
+    if (!$score) { return array(); }
+    $best = ''; $bestScore = -1;
+    foreach ($score as $k => $v) {               // 保持插入顺序，> 严格比较实现平票优先
+        if ($v > $bestScore) { $bestScore = $v; $best = $k; }
+    }
+    $win = $pick[$best];
+    $out = ip_normalize(array(
+        'country'  => $win['country'],
+        'province' => $win['province'],
+        'city'     => $win['city'],
+        'isp'      => $win['isp'],
+        'location' => trim($win['province'] . ' ' . $win['city']),
+    ));
+    $out['consensus'] = $score;
+    return $out;
+}
+
 /**
  * 查询 IP 归属地信息（返回 data 数组；失败返回空数组）
  */
@@ -179,11 +401,13 @@ function ip_lookup(string $ip, bool $useCache = true): array
         }
     }
 
-    $data = ip_normalize(ip_api_fetch($ip));
+    $rows = ip_fetch_all($ip);
+    $data = ip_consensus($rows);
     if (empty($data['location'])) {
-        /* 主源没给出归属地 → 试备用源 */
-        $bak = ip_normalize(ip_api_fetch_backup($ip));
-        if (!empty($bak['location'])) { $data = $bak; }
+        /* 投票没结果：退最早的主源单条结果，保证有值可用 */
+        $first = null;
+        foreach ($rows as $r) { $first = $r; break; }
+        if ($first) { $data = ip_normalize($first); }
     }
     if (!empty($data)) {
         $sql = 'INSERT INTO ip_cache (ip_hash, ip_masked, payload, created_at) VALUES (?, ?, ?, UTC_TIMESTAMP())
@@ -191,28 +415,4 @@ function ip_lookup(string $ip, bool $useCache = true): array
         db_exec($sql, array($h, mask_ip($ip), json_encode(ip_payload_clean($data), JSON_UNESCAPED_UNICODE)));
     }
     return $data;
-}
-
-function ip_api_fetch(string $ip): array
-{
-    $url = IP_API_ENDPOINT . '?ip=' . urlencode($ip);
-    $raw = null;
-    if (function_exists('curl_init')) {
-        $ch = curl_init($url);
-        curl_setopt_array($ch, array(
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_TIMEOUT        => 4,
-            CURLOPT_CONNECTTIMEOUT => 2,
-            CURLOPT_SSL_VERIFYPEER => true,
-        ));
-        $raw = curl_exec($ch);
-        curl_close($ch);
-    } else {
-        $ctx = stream_context_create(array('http' => array('timeout' => 4)));
-        $raw = @file_get_contents($url, false, $ctx);
-    }
-    if (!is_string($raw) || $raw === '') { return array(); }
-    $j = json_decode($raw, true);
-    if (!is_array($j) || !isset($j['data']) || !is_array($j['data'])) { return array(); }
-    return $j['data'];
 }

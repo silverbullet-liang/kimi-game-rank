@@ -127,52 +127,36 @@ We **never sell** your personal information. We share it only in the following *
 | --- | --- | --- | --- |
 | Cloudflare, Inc. (reverse proxy & CDN) | [cloudflare.com](https://www.cloudflare.com) | Your IP address, request headers, request path | **Origin protection**: the site accepts only requests forwarded by Cloudflare; direct connections to the origin are refused |
 | Moonshot AI · Kimi Community | [www.kimi.com](https://www.kimi.com) | No personal information (public work information only); when an administrator chooses "fill in by QR code", their browser submits a login code once to the Kimi login service | Retrieving work data and pages; letting an administrator obtain their own community credential |
-| Miren API (BugPk resolver) | [api.mir6.com](https://api.mir6.com) | The Bilibili video link / BV number you submit | Resolving video information and playback address (used only for the pre-send preview and playback) |
-| Bilibili | [www.bilibili.com](https://www.bilibili.com) | Public information about the Bilibili video (video page) | Getting title, description, cover and duration for display and moderation |
-| Zhipu AI (Beijing Zhipu Huazhang) | [open.bigmodel.cn](https://open.bigmodel.cn) | Question content in AI conversations; the **search keyword** used for the AI summary; comments and messages awaiting publication; uploaded images (fallback image-moderation channel) | Generating AI answers, content moderation (text and images) |
-| OpenRouter | [openrouter.ai](https://openrouter.ai) | Question content in AI conversations (only when using its free model) | Generating AI answers (free-model gateway) |
-| Cloudflare Turnstile (primary) | [cloudflare.com](https://www.cloudflare.com/products/turnstile/) | Your access IP and browser environment signals | Human verification for sign-in and registration |
-| classifier.dev (Jev classifier) | [classifier.dev](https://classifier.dev) | Comments and messages awaiting publication; work titles and descriptions | Model judgement for content moderation and category assignment |
-| quiet-mail (anonymous delivery) | [quiet-mail.com](https://quiet-mail.com) | The address you linked, and the code email body | Delivering the verification code needed for sign-in and linking (on failure a different anonymous sending account is used for the retry; what is shared does not change) |
-| OVHcloud AI Endpoints | [OVHcloud AI Endpoints](https://www.ovhcloud.com/en/public-cloud/ai-endpoints/) | Images you upload | Image moderation (reading text in the image and detecting prohibited imagery) |
-| MyMemory translation | [mymemory.translated.net](https://mymemory.translated.net) | Comments and messages awaiting publication (first 300 characters) | Translating to English for profanity detection |
-| PurgoMalum | [purgomalum.com](https://www.purgomalum.com) | The English rendering above | English profanity detection |
-| mir6 region lookup | [www.mir6.com](https://www.mir6.com) | Your access IP | Resolving the access region |
-| ip-api | [ip-api.com](https://ip-api.com) | Your access IP (fallback channel) | Resolving the access region |
-| Tencent Yuanbao Search (so.qq.com) | [so.qq.com](https://so.qq.com/isearch) | The **search keywords** submitted for web search | Web search (preferred channel for Chinese) |
-| AnySearch | [api.anysearch.com](https://api.anysearch.com) | The **search keywords** submitted for web search | Web search (fallback for structured results) |
-| Shenma Search (Alibaba) | [m.sm.cn](https://m.sm.cn) | The **search keywords** submitted for web search | Web search (third fallback) |
-| Open-Meteo | [open-meteo.com](https://open-meteo.com) | The city name you query (not personal information) | Weather and geocoding |
-| wttr.in | [wttr.in](https://wttr.in) | The city name you query (not personal information) | Weather (fallback channel) |
-| Bilibili | [www.bilibili.com](https://www.bilibili.com) | None (emoji artwork is cached locally and nothing is sent when used) | Source of site emoji artwork |
-| InfinityFree (shared hosting) | [www.infinityfree.com](https://www.infinityfree.com) | All site data is hosted there | Server and database hosting |
-
-Notes:
-
-- **API endpoints**: Kimi Community data comes from its public API `www.kimi.com/apiv2/*`; the Zhipu API is `open.bigmodel.cn/api/paas/v4/*`; OpenRouter's model and quota endpoints are `openrouter.ai/api/v1/*`; Open-Meteo provides `geocoding-api.open-meteo.com` and `api.open-meteo.com`.
-- **Off-site images**: images from other sites in works and chat are fetched by your browser directly from the origin; this site no longer proxies them. **The image host therefore receives your access information (including IP) as if you had visited it yourself**, and its own privacy policy applies. This site no longer shields that layer for you.
-- **AI web lookups**: when you ask the AI to read a page, the request originates from this site's server; when you ask the AI to search, the search keywords are sent to the providers listed above as "web search". Third-party sites cited in AI answers (weather, news and similar) are for you to judge; their content and privacy practices follow their own policies.
-- **Search summaries**: the AI summary on search results sends the model provider only the **search keyword** and **public information** about matching works (title, category, score, description). **No account, IP or identifier is included.** Results are cached per keyword, are not personalised and are not linked to your account.
-- **Content moderation ("three stages")**: before a comment or message is posted it is checked — first against the site word list and sentence patterns, then the first 300 characters are translated to English and checked by an English profanity service, and finally a classifier returns a 1–10 severity level (only content reaching the blocking level is stopped; mid-range content is published with a "possibly malicious" note; prompts aimed at the AI and passive-aggressive wording are annotated, never blocked; if the classifier is unavailable a large model makes a binary judgement). The full logic is published in article 9 of the [Terms of Service](/docs/terms). **Only the content itself is sent** — no account, UID, IP or other identifier. Conclusions are cached against the content, so identical content is not sent again.
-- **Image moderation**: an uploaded image is judged by a vision model (reading text and detecting prohibited imagery) and by the classifier before it is written to disk; if one is unavailable the other vision model decides directly, and conclusions are cached against the image. **Only the image itself is sent**, with no account, UID or IP.
-- **Services may change**: if a service becomes unavailable we switch to an equivalent fallback channel, whose name and purpose fall within this table. The services listed are independent of one another, and this site has no affiliation with or joint control over them.
-
-1. **Entrusted processing**: the model services and region lookups above are entrusted processing. We provide the minimum necessary information and require processors to handle it as agreed. Processing a processor does for its own purposes is governed by its own privacy policy.
-2. **No joint processing**: this site does not jointly decide the purposes and means of processing with any third party.
-3. **Legally required disclosure**: we may disclose necessary information where required by law or by a binding order of a judicial or administrative authority.
-4. **Protection of rights**: we may disclose necessary information within the limits of the law to protect the lawful rights of this site, users or the public (for example when investigating fraud or a security incident).
-5. **Transfer**: if this site is merged, acquired or its operator changes, your information may be transferred as an asset; we will require the successor to remain bound by this policy.
-6. Each third party above has its **own privacy policy and terms**; their collection and processing are governed by those, and this site is not responsible for them. Please read their policies before submitting information to them. All the official entries above are clickable in the table.
+| UAPI (uapis.cn · UApiPro) | [uapis.cn](https://uapis.cn) | Your IP (geolocation); uploaded images (text and safety checks); comments and messages awaiting publication (sensitive-word analysis); AI web-search keywords; city names for weather; a **hash** of your bound email (avatar) | IP geolocation, image and text review, weather, web search, avatar |
+| OCR.Space | [ocr.space](https://ocr.space) | Uploaded images | Image text recognition (free channel, used for review and conversation understanding) |
+| Miren API (geolocation) | [api.mir6.com](https://api.mir6.com) | Your IP address | Access-region lookup (one of five sources) |
+| ip-api | [ip-api.com](https://ip-api.com) | Your IP address | Access-region lookup (one of five sources) |
+| ipinfo.io | [ipinfo.io](https://ipinfo.io) | Your IP address | Access-region lookup (one of five sources) |
+| ipwho.is | [ipwho.is](https://ipwho.is) | Your IP address | Access-region lookup (one of five sources) |
+| MyMemory translation | [mymemory.translated.net](https://mymemory.translated.net) | **Foreign place names** returned by geolocation (never the IP) | Translating place names into Chinese for consistent display and statistics |
+| Zhipu AI (GLM) | [open.bigmodel.cn](https://open.bigmodel.cn) | Questions in AI chats; **search keywords** used for the AI summary; comments and messages awaiting publication; uploaded images (backup review channel) | Generating AI answers; text and image review |
+| OpenRouter | [openrouter.ai](https://openrouter.ai) | Questions in AI chats (only when a free model is used) | Generating AI answers (free model gateway) |
+| Cloudflare Turnstile (primary) | [cloudflare.com](https://www.cloudflare.com/products/turnstile/) | Your IP address and browser environment | Human verification for sign-in and registration |
+| classifier.dev (Jev) | [classifier.dev](https://classifier.dev) | Comments and messages awaiting publication; work titles and summaries | Model judgement for content review and work classification |
+| quiet-mail (anonymous delivery) | [quiet-mail.com](https://quiet-mail.com) | Your bound email address and the verification email body | Delivering sign-in and binding codes (on failure another anonymous sender is used automatically; the scope of shared data is unchanged) |
+| OVHcloud AI Endpoints | [OVHcloud AI Endpoints](https://www.ovhcloud.com/en/public-cloud/ai-endpoints/) | Uploaded images | Image text recognition and unsafe-picture detection (free backup channel) |
+| Tencent Yuanbao Search (so.qq.com) | [so.qq.com](https://so.qq.com/isearch) | **Search keywords** submitted for AI web search | Web search (backup when UAPI is unavailable) |
+| AnySearch | [api.anysearch.com](https://api.anysearch.com) | **Search keywords** submitted for AI web search | Web search (structured results backup) |
+| Shenma Search (Alibaba) | [m.sm.cn](https://m.sm.cn) | **Search keywords** submitted for AI web search | Web search (third backup) |
+| Open-Meteo | [open-meteo.com](https://open-meteo.com) | City names (not personal information) | Weather (backup when UAPI is unavailable) |
+| wttr.in | [wttr.in](https://wttr.in) | City names (not personal information) | Weather (last-resort channel) |
+| Bilibili | [www.bilibili.com](https://www.bilibili.com) | None (emoji assets are cached locally; nothing is sent when they are used) | Source of in-site emoji assets |
 
 ## 9. Special note on IP addresses
 
-1. **Purpose**: security only (sign-in rate limiting, anti-manipulation, troubleshooting) and access-origin statistics.
-2. **Masked storage**: the database keeps only the **first 3 and last 2 characters** of an IP (for example `114****89`), with the middle masked; **the full address cannot be reconstructed**.
-3. **Sign-in rate limiting**: verification uses an **irreversible hash** of the IP, never the plain address.
-4. **Your control**: you can **turn visit history off** at any time under "Mine → Settings". No new entries are recorded afterwards, and you may request deletion of existing ones.
-5. **Region resolution**: to obtain region and carrier information an IP is sent to third-party lookup services (see section 8), which receive only the IP, never your account information.
-6. **Human verification**: human verification is provided by Cloudflare Turnstile, which receives your access IP and browser environment signals; our server then validates the result with Cloudflare once more and keeps only "passed or not", never anything else it returns. The check does not use cookies for cross-site tracking.
-7. **Protection against collateral blocking**: a single exit address is often shared by many people (schools, companies, public networks). To avoid affecting unrelated people, a restricted origin that **you actively authorise location for** is compared with the restricted area; if clearly outside it, the access is judged to be a different person and restored. The tolerance is about **30 km** (adjustable). Refusing location keeps the normal rules and never adds restrictions.
+1. **Purpose**: security only (sign-in rate limiting, anti-abuse, incident investigation) and visit-source statistics.
+2. **Masked storage**: the database stores only the **first 3 and last 2 characters** of an IP (for example `114****89`); the middle is masked and **cannot be used to reconstruct the full address**.
+3. **Sign-in rate limiting**: checks use an **irreversible hash** of the IP, not the plain address.
+4. **Your control**: you can turn off visit logging at any time under "Mine → Settings". No new entries are recorded afterwards, and you may ask for existing entries to be deleted.
+5. **Geolocation (weighted vote of five sources)**: to improve accuracy, the IP is sent to **five independent** lookup services (UAPI, Miren, ip-api, ipinfo.io, ipwho.is), whose weighted votes are combined and the most common result is cached. They receive the IP only, never your account information; stored results keep only the region structure, never the plain IP. One unavailable service does not affect the others or your access.
+6. **Foreign place-name translation**: some services return place names in a foreign language; those **name strings** (never the IP) are machine-translated into Chinese before statistics. Translations are cached and not re-sent.
+7. **Human verification**: sign-in and registration use Cloudflare Turnstile, which receives your IP and browser environment; our server verifies the result once more and keeps only "passed / not passed", not other returned data. It sets no tracking cookies.
+8. **Protection against shared-connection false positives**: many people often share one egress address (schools, offices, public networks). To avoid involving unrelated people, a restricted source that **grants location permission** is compared against the restricted area; if clearly outside it, the visitor is treated as a different person and access is restored. The tolerance is about **30 km** (adjustable); without permission the existing rules apply and no extra restriction is added.
 
 ## 10. Storage and cross-border transfer
 

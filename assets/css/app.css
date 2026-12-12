@@ -867,6 +867,9 @@ html[data-theme="dark"] .table th, html[data-theme="dark"] .table td { border-co
   font-feature-settings: "tnum" 1;
 }
 .uid8.babao { color: color-mix(in srgb, #b8860b 82%, var(--text)); }
+.email-value { display:flex; align-items:center; gap:8px; min-width:0; }
+.email-value .mail-icon { width:20px; height:20px; border-radius:50%; flex:none; object-fit:cover;
+  user-select:none; -webkit-user-drag:none; outline:none; }
 .uid-cell { font-variant-numeric: tabular-nums; letter-spacing: 1px; font-size: 12.5px; }
 
 /* ---------- 榜单条目缩略图 ---------- */

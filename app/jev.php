@@ -174,6 +174,42 @@ function jev_level_from_scores(array $scores): float
  *     'reason'    => string,
  *   )
  */
+/**
+ * Jev 优先，失败自动回退 glm-4-flash 当分类模型用。
+ * 返回结构与 jev_classify 一致（ok / level / flag / reason）；
+ * ok=null 表示两路都不可用，调用方自行决定降级。
+ */
+function jev_classify_or_glm(string $text): array
+{
+    if (function_exists('jev_classify')) {
+        $j = jev_classify($text);
+        if (isset($j['ok']) && $j['ok'] !== null) { return $j; }
+        app_log('jev unavailable (' . (isset($j['reason']) ? $j['reason'] : '?') . '), fallback to glm-4-flash classifier');
+    }
+    if (!function_exists('zhipu_chat')) {
+        return array('ok' => null, 'reason' => 'no_glm', 'level' => 0, 'flag' => '');
+    }
+    $sys = "你是内容分类器。判断用户提交的内容是否需要拦截。\n"
+         . "【需要拦截】只有四类：辱骂与人身攻击、色情暴力与违法、广告引流、重复刷屏。\n"
+         . "【一律放行】寒暄闲聊、正常讨论、对作品或评分的批评、技术术语与 AI 模型名、看不出明确违规的内容。\n"
+         . "只输出一个词：放行 或 拦截。不要解释。";
+    $msgs = array(
+        array('role' => 'system', 'content' => $sys),
+        array('role' => 'user',   'content' => "待判内容：\n" . mb_substr($text, 0, 500, 'UTF-8')),
+    );
+    try {
+        $r = zhipu_chat($msgs, (string)cfg('moderation.model', 'glm-4-flash'));
+    } catch (Throwable $e) {
+        app_log('glm classifier failed: ' . $e->getMessage());
+        return array('ok' => null, 'reason' => 'glm_unavailable', 'level' => 0, 'flag' => '');
+    }
+    if (!empty($r['usage'])) { ai_usage_record(0, $r['usage'], 'glm'); }
+    $v = function_exists('moderation_verdict_parse') ? moderation_verdict_parse((string)$r['text']) : null;
+    if ($v === false) { return array('ok' => false, 'reason' => 'glm_reject',  'level' => 8.0, 'flag' => ''); }
+    if ($v === true)  { return array('ok' => true,  'reason' => '',            'level' => 1.5, 'flag' => ''); }
+    return array('ok' => null, 'reason' => 'glm_unexpected', 'level' => 0, 'flag' => '');
+}
+
 function jev_classify(string $text): array
 {
     $text = trim($text);

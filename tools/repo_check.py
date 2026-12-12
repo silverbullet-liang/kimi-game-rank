@@ -36,6 +36,7 @@ ALLOW = ['storage/logs/.gitkeep', 'storage/cache/.gitkeep',
 SECRET_RE = [
     (r'ghp_[A-Za-z0-9]{20,}', 'GitHub PAT'),
     (r'sk-[A-Za-z0-9\-_]{20,}', 'OpenAI 风格密钥'),
+    (r'uapi-[A-Za-z0-9]{20,}', 'UAPI 密钥'),
     (r'\b[0-9a-f]{32}\.[A-Za-z0-9]{16}\b', '智谱 Key 形态'),
     (r'-----BEGIN [A-Z ]*PRIVATE KEY-----', '私钥'),
 ]

@@ -220,12 +220,12 @@ function moderation_check1(string $text): array
     if ($hit === '' && $n['squeezed'] !== $n['plain']) {
         $hit = moderation_scan(moderation_shield($n['squeezed']));
     }
-    if ($hit !== '') { return array('ok' => false, 'reason' => 'wordlist'); }
+    if ($hit !== '') { return array('ok' => false, 'reason' => 'wordlist', 'score' => 60); }
 
     $p = moderation_patterns($n['plain']);
-    if ($p !== '') { return array('ok' => false, 'reason' => 'pattern:' . $p); }
+    if ($p !== '') { return array('ok' => false, 'reason' => 'pattern:' . $p, 'score' => 55); }
 
-    return array('ok' => true, 'reason' => '');
+    return array('ok' => true, 'reason' => '', 'score' => 0);
 }
 
 /** 外部接口取文本（短超时；失败返回 ''，由调用方决定降级） */
@@ -259,30 +259,26 @@ function moderation_has_cjk(string $s): bool
 }
 
 /**
- * 第二验：翻译成英文 → 英文脏词接口。
- * 任一环节不可用时返回 unknown（默认放行、记日志，绝不因为外部服务抽风就封住发言）。
+ * 第二验：UAPI 敏感词分析（不再翻译成英文）。
+ * 原实现先经 MyMemory 译英、再查英文脏词接口，翻译失真且多一次外呼；
+ * 现在直接把原文交给 UAPI 的敏感词能力，命中即记 +50 分。
+ * 外部不可用时记 0 分并标 unknown，绝不因此封住发言。
  */
 function moderation_check2(string $text): array
 {
-    $en = $text;
-    if (moderation_has_cjk($text)) {
-        $q   = mb_substr($text, 0, 300, 'UTF-8');
-        $raw = moderation_http('https://api.mymemory.translated.net/get?q='
-             . rawurlencode($q) . '&langpair=' . rawurlencode('zh-CN|en'), 5);
-        if ($raw === '') { return array('ok' => true, 'unknown' => true, 'reason' => 'translate_unavailable'); }
-        $j = json_decode($raw, true);
-        $t = is_array($j) && isset($j['responseData']['translatedText']) ? (string)$j['responseData']['translatedText'] : '';
-        if ($t === '') { return array('ok' => true, 'unknown' => true, 'reason' => 'translate_empty'); }
-        $en = $t;
+    if (!function_exists('uapis_sensitive')) {
+        return array('ok' => true, 'unknown' => true, 'reason' => 'uapi_absent', 'score' => 0);
     }
-    if (trim($en) === '') { return array('ok' => true, 'reason' => ''); }
-
-    $raw = moderation_http('https://www.purgomalum.com/service/containsprofanity?text=' . rawurlencode(mb_substr($en, 0, 500, 'UTF-8')), 4);
-    if ($raw === '') { return array('ok' => true, 'unknown' => true, 'reason' => 'profanity_unavailable'); }
-    $verdict = strtolower(trim($raw));
-    if ($verdict === 'true')  { return array('ok' => false, 'reason' => 'english_profanity'); }
-    if ($verdict === 'false') { return array('ok' => true, 'reason' => ''); }
-    return array('ok' => true, 'unknown' => true, 'reason' => 'profanity_unexpected');
+    $r = uapis_sensitive($text);
+    if (empty($r['ok'])) {
+        return array('ok' => true, 'unknown' => true, 'reason' => 'uapi_unavailable', 'score' => 0);
+    }
+    $hits = isset($r['hits']) && is_array($r['hits']) ? $r['hits'] : array();
+    if (!empty($r['total']) || $hits) {
+        return array('ok' => false, 'reason' => 'uapi_sensitive', 'score' => 50,
+                     'hits' => count($hits));
+    }
+    return array('ok' => true, 'reason' => '', 'score' => 0);
 }
 
 /**
@@ -326,17 +322,19 @@ function moderation_check3(string $text): array
     /* 一、Jev 先行：非自回归分类模型，单条 150–220ms，比大模型快一个数量级，
        且按 IP 免费、无需 Key。它判不了广告（会把「加我微信」判成 normal），
        但那类内容本来就由词库与句式正则负责，这里只需要它判「有没有骂人」。 */
-    if ((int)cfg('moderation.jev', 1) === 1 && function_exists('jev_classify')) {
-        $j = jev_classify($text);
+    if ((int)cfg('moderation.jev', 1) === 1 && function_exists('jev_classify_or_glm')) {
+        $j = jev_classify_or_glm($text);
         if ($j['ok'] !== null) {
             $lv = isset($j['level']) ? (float)$j['level'] : 0.0;
             if (empty($j['ok'])) {
                 /* 记档位便于回溯与调阈值；不对外输出 */
                 app_log('moderation: jev level=' . $lv . ' blocked');
-                return array('ok' => false, 'reason' => 'jev_reject', 'level' => $lv);
+                return array('ok' => false, 'reason' => 'jev_reject', 'level' => $lv, 'score' => 55);
             }
             /* 灰度区：放行，但带上标注，前端会在内容旁显示「可能有恶意」 */
+            /* 4.5 以上进灰度区：只累加弱分并标注，不单独拦截 */
             return array('ok' => true, 'reason' => '', 'level' => $lv,
+                         'score' => ($lv >= 4.5 ? 20 : 0),
                          'flag' => (string)(isset($j['flag']) ? $j['flag'] : ''));
         }
         app_log('moderation: jev unavailable (' . $j['reason'] . '), fall back to glm');
@@ -366,17 +364,17 @@ function moderation_check3(string $text): array
         $r = zhipu_chat($msgs, (string)cfg('moderation.model', 'glm-4-flash'));
     } catch (Throwable $e) {
         app_log('moderation_check3 failed: ' . $e->getMessage());
-        return array('ok' => true, 'unknown' => true, 'reason' => 'ai_unavailable');
+        return array('ok' => true, 'unknown' => true, 'reason' => 'ai_unavailable', 'score' => 0);
     }
     if (!empty($r['usage'])) { ai_usage_record(0, $r['usage'], 'glm'); }   // 站点承担
 
     $out = (string)$r['text'];
     $v   = moderation_verdict_parse($out);
-    if ($v === false) { return array('ok' => false, 'reason' => 'ai_reject'); }
-    if ($v === true)  { return array('ok' => true,  'reason' => ''); }
+    if ($v === false) { return array('ok' => false, 'reason' => 'ai_reject', 'score' => 55); }
+    if ($v === true)  { return array('ok' => true,  'reason' => '', 'score' => 0); }
     /* 解析不出结论：默认放行（不因模型多嘴就封住发言），并记日志便于回溯 */
     app_log('moderation_check3 unexpected output len=' . strlen($out));
-    return array('ok' => true, 'unknown' => true, 'reason' => 'ai_unexpected');
+    return array('ok' => true, 'unknown' => true, 'reason' => 'ai_unexpected', 'score' => 0);
 }
 
 /**
@@ -481,7 +479,9 @@ function moderate_text(string $text, string $scope = 'comment', int $uid = 0): a
     if (is_array($hit) && isset($hit['ok'])) {
         return array('ok' => (bool)$hit['ok'], 'stage' => (int)($hit['stage'] ?? 0),
                      'reason' => (string)($hit['reason'] ?? ''), 'cached' => true,
-                     'flag' => (string)($hit['flag'] ?? ''));
+                     'flag' => (string)($hit['flag'] ?? ''),
+                     'score' => (int)($hit['score'] ?? 0),
+                     'signals' => (array)($hit['signals'] ?? array()));
     }
 
     /* 第 0 关：本地链接初筛 —— 规律数字域名（111111.com 这类）与广告/恶意域名
@@ -497,10 +497,10 @@ function moderate_text(string $text, string $scope = 'comment', int $uid = 0): a
 
     /* 二次判断（仅消息域）：把最近几条短消息与新内容拼起来再看一次。
        拆字骂人（「傻」+「逼」两条单字）单条都无害，拼起来才现形。 */
-    if ($scope === 'message' && $uid > 0 && (int)cfg('moderation.jev', 1) === 1 && function_exists('jev_classify')) {
+    if ($scope === 'message' && $uid > 0 && (int)cfg('moderation.jev', 1) === 1 && function_exists('jev_classify_or_glm')) {
         $ctx = moderation_context_text($uid, $text);
         if ($ctx !== '' && $ctx !== $text) {
-            $jc = jev_classify($ctx);
+            $jc = jev_classify_or_glm($ctx);
             if (isset($jc['ok']) && $jc['ok'] === false) {
                 app_log('moderation: context jev level=' . (isset($jc['level']) ? $jc['level'] : '?') . ' blocked');
                 return array('ok' => false, 'stage' => 1, 'reason' => '内容含人身攻击',
@@ -517,6 +517,7 @@ function moderate_text(string $text, string $scope = 'comment', int $uid = 0): a
 
     $strict  = (int)cfg('moderation.strict', 0) === 1;
     $verdict = array('ok' => true, 'stage' => 0, 'reason' => '', 'flag' => '');
+    $score = 0; $signals = array(); $unavailable = false;
 
     /* 送审前屏蔽表情名与模型名（整段等长占位）：这两类内容最容易误判，
        屏蔽只影响那几段，其余文字照常判定。缓存指纹仍用原文，互不干扰。 */
@@ -525,30 +526,46 @@ function moderate_text(string $text, string $scope = 'comment', int $uid = 0): a
     foreach ($steps as $s) {
         if (!$s['on']) { continue; }
         $r = call_user_func($s['fn'], $masked);
-        if (empty($r['ok'])) {
-            $verdict = array('ok' => false, 'stage' => $s['stage'], 'reason' => (string)$r['reason'], 'flag' => '');
-            break;
-        }
-        /* 灰度标注（第三关分级产生）：放行但标注，不影响是否发布 */
+        /* 加分制：每一关返回分值，累计到阈值才拦截。旧实现是任一关否决。 */
+        $sc = isset($r['score']) ? (int)$r['score'] : (empty($r['ok']) ? 55 : 0);
+        if ($sc > 0) { $score += $sc; $signals[] = $s['stage'] . ':' . $sc; }
+        if ($sc >= 50 && $verdict['stage'] === 0) { $verdict['stage'] = $s['stage']; }
+        /* 灰度标注（分级产生）：放行但标注，不影响是否发布 */
         if (!empty($r['flag'])) { $verdict['flag'] = (string)$r['flag']; }
         if (!empty($r['unknown'])) {
-            /* 外部环节故障：默认放行（社区不该被第三方服务拖停），严格模式则拒绝 */
+            $unavailable = true;
             app_log('moderation degraded scope=' . $scope . ' stage=' . $s['stage']
                   . ' reason=' . $r['reason'] . ' strict=' . ($strict ? 1 : 0));
-            if ($strict) { $verdict = array('ok' => false, 'stage' => $s['stage'], 'reason' => 'unavailable', 'flag' => ''); break; }
-            $verdict = array('ok' => true, 'stage' => 0, 'reason' => 'degraded', 'flag' => '');
         }
+        if ($score >= 50) { break; }   // 已过阈值，后面的外部调用不必再花钱
+    }
+
+    if ($score >= 50) {
+        $verdict['ok'] = false;
+        $verdict['reason'] = $score >= 60 ? '内容违规' : '内容可疑';
+        $verdict['flag'] = '';
+    } elseif ($strict && $unavailable && $score === 0) {
+        $verdict['ok'] = false;
+        $verdict['reason'] = 'unavailable';
+    } elseif ($score >= 25) {
+        $verdict['ok'] = true;
+        $verdict['reason'] = 'score_mid';
+        if ($verdict['flag'] === '') { $verdict['flag'] = 'middle'; }
+    } else {
+        $verdict['ok'] = true;
+        $verdict['reason'] = $unavailable ? 'degraded' : '';
     }
 
     cache_set($key, array('ok' => $verdict['ok'] ? 1 : 0, 'stage' => $verdict['stage'],
-                          'reason' => $verdict['reason'],
+                          'reason' => $verdict['reason'], 'score' => $score,
+                          'signals' => $signals,
                           'flag' => (string)$verdict['flag']), $ttl);
     if (!$verdict['ok']) {
         app_log('moderation blocked scope=' . $scope . ' stage=' . $verdict['stage'] . ' reason=' . $verdict['reason']);
     }
     return array('ok' => (bool)$verdict['ok'], 'stage' => (int)$verdict['stage'],
                  'reason' => (string)$verdict['reason'], 'cached' => false,
-                 'flag' => (string)$verdict['flag']);
+                 'flag' => (string)$verdict['flag'], 'score' => $score, 'signals' => $signals);
 }
 
 /* ============================================================

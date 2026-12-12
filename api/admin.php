@@ -130,6 +130,13 @@ switch ($action) {
         break;
     }
 
+    /* UAPI 额度：管理员在我的页直接看（只读，Key 在配置文件里，不开放前端填写） */
+    case 'uapis_quota': {
+        require_panel();
+        ok(function_exists('uapis_quota_view') ? uapis_quota_view() : array('spent' => 0));
+        break;
+    }
+
     /* 搜索社区用户：选人后按用户列出作品，供面板「按作者找」 */
     case 'community_users': {
         require_panel();

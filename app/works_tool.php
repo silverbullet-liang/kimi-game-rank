@@ -32,9 +32,14 @@ function works_tool_specs(): array
         'rank'       => array('label' => '总榜排名区间', 'args' => array('action' => 'rank', 'from' => 1, 'to' => 10)),
         'comments'   => array('label' => '某作品评论区', 'args' => array('action' => 'comments', 'id' => '作品ID', 'limit' => 15)),
         'web_open'   => array('label' => '读取任意网页正文', 'args' => array('action' => 'web_open', 'url' => 'https://...')),
-        'web_search' => array('label' => '联网搜索（engine= yuanbao|anysearch|shenma，page 可翻页）',
-                              'args' => array('action' => 'web_search', 'q' => '关键词', 'engine' => 'yuanbao', 'page' => 1)),
-        'weather'    => array('label' => '查询任意城市实时天气', 'args' => array('action' => 'weather', 'city' => '北京')),
+        'web_search' => array('label' => '联网搜索（默认 UAPI 聚合，失败回退站内引擎；可限站点/文件类型/时间范围）',
+                              'args' => array('action' => 'web_search', 'q' => '关键词', 'provider' => 'auto|uapi|yuanbao|anysearch|shenma',
+                                              'site' => '限定站点(可选)', 'filetype' => 'pdf/doc(可选)', 'sort' => 'relevance|date(可选)',
+                                              'time_range' => 'day|week|month|year(可选)', 'n' => 8)),
+        'weather'    => array('label' => '查询天气（实时 / 预报 / 逐小时 / 生活指数 / 可指定语言）',
+                              'args' => array('action' => 'weather', 'city' => '北京', 'adcode' => '行政区划码(可选)',
+                                              'forecast' => '未来预报(可选)', 'hourly' => '逐小时(可选)', 'minutely' => '分钟级降水(可选)',
+                                              'indices' => '生活指数(可选)', 'extended' => '扩展字段(可选)', 'lang' => 'zh(可选)')),
         'time'       => array('label' => '获取当前日期与时间（可指定时区）', 'args' => array('action' => 'time')),
         'docs'       => array('label' => '查站内文档（列出清单 / 关键词检索 / 读某篇）', 'args' => array('action' => 'docs', 'query' => '关键词')),
         'stats'      => array('label' => '站点概览（作品 / 用户 / 评论 / 消息数）', 'args' => array('action' => 'stats')),
@@ -185,10 +190,45 @@ function works_tool_execute(array $params): array
             return array('ok' => false, 'action' => 'web_search', 'error' => '缺少 q 参数',
                          'hint' => 'web_search 必须带 q，例如 {"action":"web_search","q":"深圳天气","engine":"yuanbao","page":1}');
         }
-        $eng = strtolower(trim((string)(isset($params['engine']) ? $params['engine'] : 'auto')));
-        if (!isset(web_search_engines()[$eng]) && $eng !== 'auto') { $eng = 'auto'; }
+        $prov = strtolower(trim((string)(isset($params['provider']) ? $params['provider'] : 'auto')));
         $page = max(1, min(6, (int)(isset($params['page']) ? $params['page'] : 1)));
         $n    = max(1, min(10, (int)(isset($params['n']) ? $params['n'] : 8)));
+
+        /* UAPI 聚合搜索：默认先试它；不可用再回退站内引擎，保证「搜索」这个工具永远有结果 */
+        if (($prov === 'auto' || $prov === 'uapi') && function_exists('uapis_search')) {
+            $opts = array();
+            foreach (array('site', 'filetype', 'sort', 'time_range', 'fetch_full') as $k) {
+                if (isset($params[$k]) && $params[$k] !== '' && $params[$k] !== false) { $opts[$k] = $params[$k]; }
+            }
+            $u = uapis_search($q, $opts);
+            if (!empty($u['ok'])) {
+                $d = (array)$u['data'];
+                $items = array();
+                foreach ((array)(isset($d['results']) ? $d['results'] : array()) as $x) {
+                    if (!is_array($x)) { continue; }
+                    $items[] = array(
+                        'title'   => (string)(isset($x['title']) ? $x['title'] : ''),
+                        'url'     => (string)(isset($x['url']) ? $x['url'] : (isset($x['link']) ? $x['link'] : '')),
+                        'snippet' => (string)(isset($x['snippet']) ? $x['snippet'] : (isset($x['summary']) ? $x['summary'] : (isset($x['description']) ? $x['description'] : ''))),
+                    );
+                    if (count($items) >= $n) { break; }
+                }
+                if ($items) {
+                    return array(
+                        'ok' => true, 'action' => 'web_search', 'q' => $q, 'engine' => 'uapi',
+                        'page' => 1, 'count' => count($items), 'results' => $items,
+                        'answer' => '', 'note' => '',
+                    );
+                }
+            }
+            if ($prov === 'uapi') {
+                return array('ok' => false, 'action' => 'web_search', 'error' => 'UAPI 搜索暂不可用，请稍后重试');
+            }
+            app_log('works_tool: uapi search unavailable, fallback to engines');
+        }
+
+        $eng = strtolower(trim((string)(isset($params['engine']) ? $params['engine'] : 'auto')));
+        if (!isset(web_search_engines()[$eng]) && $eng !== 'auto') { $eng = 'auto'; }
         $r = web_search_do($q, $eng, $page, $n);
         return array(
             'ok'      => !empty($r['items']),
@@ -266,8 +306,54 @@ function works_tool_execute(array $params): array
     }
 
     if ($action === 'weather') {
-        $city = isset($params['city']) ? trim((string)$params['city']) : '';
-        if ($city === '') { return array('ok' => false, 'error' => '缺少 city 参数', 'hint' => 'weather 必须带 city，例如 {"action":"weather","city":"北京"}'); }
+        $city   = isset($params['city']) ? trim((string)$params['city']) : '';
+        $adcode = isset($params['adcode']) ? trim((string)$params['adcode']) : '';
+        if ($city === '' && $adcode === '') {
+            return array('ok' => false, 'error' => '缺少 city 参数',
+                         'hint' => 'weather 必须带 city 或 adcode，例如 {"action":"weather","city":"北京","forecast":1}');
+        }
+        $opts = array();
+        foreach (array('extended', 'forecast', 'hourly', 'minutely', 'indices', 'lang') as $k) {
+            if (isset($params[$k]) && $params[$k] !== '' && $params[$k] !== false) { $opts[$k] = $params[$k]; }
+        }
+        if ($adcode !== '') { $opts['adcode'] = $adcode; }
+
+        if (function_exists('uapis_weather')) {
+            $u = uapis_weather($city !== '' ? $city : $adcode, $opts);
+            if (!empty($u['ok'])) {
+                $d = (array)$u['data'];
+                $fd = null;
+                if (isset($d['forecast']['daily'][0])) { $fd = $d['forecast']['daily'][0]; }
+                elseif (isset($d['forecast'][0]))      { $fd = $d['forecast'][0]; }
+                elseif (isset($d['daily'][0]))          { $fd = $d['daily'][0]; }
+                $today = null;
+                if (is_array($fd)) {
+                    $today = array(
+                        'condition' => (string)(isset($fd['text_day']) ? $fd['text_day'] : (isset($fd['weather']) ? $fd['weather'] : '')),
+                        'max' => isset($fd['temp_max']) ? $fd['temp_max'] : (isset($fd['high']) ? $fd['high'] : null),
+                        'min' => isset($fd['temp_min']) ? $fd['temp_min'] : (isset($fd['low']) ? $fd['low'] : null),
+                    );
+                }
+                return array(
+                    'ok' => true, 'action' => 'weather',
+                    'city' => (string)(isset($d['city']) ? $d['city'] : $city),
+                    'admin' => (string)(isset($d['district']) ? $d['district'] : ''),
+                    'country' => (string)(isset($d['province']) ? $d['province'] : ''),
+                    'observed_at' => (string)(isset($d['report_time']) ? $d['report_time'] : ''),
+                    'temperature' => isset($d['temperature']) ? (float)$d['temperature'] : null,
+                    'feels_like' => isset($d['feels_like']) ? (float)$d['feels_like'] : null,
+                    'humidity' => isset($d['humidity']) ? (int)$d['humidity'] : null,
+                    'wind_speed' => null,
+                    'wind_direction' => (string)(isset($d['wind_direction']) ? $d['wind_direction'] : ''),
+                    'wind_power' => (string)(isset($d['wind_power']) ? $d['wind_power'] : ''),
+                    'condition' => (string)(isset($d['weather']) ? $d['weather'] : ''),
+                    'today' => $today,
+                    'source' => 'UAPI',
+                    'raw' => $d,
+                );
+            }
+            app_log('works_tool: uapi weather unavailable (' . $u['err'] . '), fallback');
+        }
         return weather_lookup($city);
     }
 

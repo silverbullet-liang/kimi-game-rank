@@ -157,6 +157,12 @@ def main():
                                capture_output=True, text=True, timeout=60)
             if r.returncode != 0:
                 raise SystemExit(script + ' 未通过：\n' + r.stdout + r.stderr)
+    # UAPI 接入：客户端、IP 五源投票、审核分值、OCR 顺序、我的页与鸣谢
+    if shutil.which('php'):
+        r = subprocess.run(['php', 'tools/verify_uapis.php'], cwd=ROOT,
+                           capture_output=True, text=True, timeout=90)
+        if r.returncode != 0:
+            raise SystemExit('UAPI 接入自检未通过：\n' + r.stdout + r.stderr)
     # 社区作品搜索：搜用户 / 按作者分页看作品，两个入口都要接线
     if shutil.which('php'):
         r = subprocess.run(['php', 'tools/verify_community_picker.php'], cwd=ROOT,
