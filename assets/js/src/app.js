@@ -550,7 +550,7 @@ const PROVIDERS = [
 function PROVIDER_HTML() {
   const base = (window.__BASE || '') + '/assets/img/providers/';
   return PROVIDERS.map(function (p) {
-    return '<a class="provider" href="' + esc(p[2]) + '" target="_blank" rel="noopener noreferrer" title="' + esc(p[1]) + '">'
+    return '<a class="provider" href="' + esc(p[2]) + '" data-href="' + esc(p[2]) + '" target="_blank" rel="noopener noreferrer" title="' + esc(p[1]) + '">'
       + '<img class="provider-img" src="' + base + p[0] + '.png" alt="' + esc(p[1]) + '" draggable="false" loading="lazy">'
       + '<span class="provider-name">' + esc(p[1]) + '</span></a>';
   }).join('');
@@ -599,7 +599,7 @@ function renderAbout(container) {
     <div class="card">
       <div class="card-title">${icon(I.plug)}${t('服务提供商')}</div>
       <p class="muted">${t('下面这些服务让本站得以运行。LOGO 均为各服务方的官方标识，按官方比例展示；排列顺序不分先后。')}</p>
-      <p class="tiny muted">${t('默认以黑白显示 —— 点一下看彩色，稍后自动缩回。')}</p>
+      <p class="tiny muted">${t('默认黑白显示 —— 点一下看彩色，再点一下打开官网；稍后自动缩回。')}</p>
       <div class="provider-grid" id="providerGrid">${PROVIDER_HTML()}</div>
     </div>
 
@@ -632,17 +632,35 @@ function renderAbout(container) {
       <p class="tiny">${t('名单为实时读取；如需反馈问题，请在「')}<b>${isAdmin ? t('回复反馈') : t('反映问题')}</b>${t('」中提交。')}</p>
     </div>`;
 
-  /* 服务提供商 LOGO：点击变彩色并放大，1.2 秒后自动缩回；事件委托一次绑定 */
+  /* 服务提供商 LOGO：两段式 —— 第一次点击放大变彩，第二次点击才打开官网。
+     超时后自动缩回并取消待跳转状态；事件委托一次绑定。 */
   const pGrid = container.querySelector('#providerGrid');
   if (pGrid) {
     let pTimer = null;
+    let armed = null;
+    const disarm = function () {
+      if (pTimer) { clearTimeout(pTimer); pTimer = null; }
+      if (armed) { armed.classList.remove('on'); armed = null; }
+    };
     pGrid.addEventListener('click', function (e) {
       const card = e.target.closest ? e.target.closest('.provider') : null;
       if (!card) { return; }
-      if (pTimer) { clearTimeout(pTimer); }
-      pGrid.querySelectorAll('.provider.on').forEach(function (n) { n.classList.remove('on'); });
+      e.preventDefault();                       // 链接跳转由下面显式控制
+      if (armed === card) {                     // 第二次点击：打开官网
+        const url = card.getAttribute('data-href');
+        disarm();
+        if (url) { window.open(url, '_blank', 'noopener,noreferrer'); }
+        return;
+      }
+      disarm();
+      armed = card;
       card.classList.add('on');
-      pTimer = setTimeout(function () { card.classList.remove('on'); pTimer = null; }, 1200);
+      pTimer = setTimeout(disarm, 1200);
+    });
+    pGrid.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter' && e.key !== ' ') { return; }
+      const card = e.target.closest ? e.target.closest('.provider') : null;
+      if (card) { e.preventDefault(); card.click(); }
     });
   }
 

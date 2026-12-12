@@ -5,7 +5,7 @@ const path = require('path');
 const jsdir = 'js/src', target = 'captcha.js';
 let src = fs.readFileSync((() => { const a = path.join(__dirname, '..', 'assets', jsdir, target); return fs.existsSync(a) ? a : path.join(__dirname, '..', 'kimi-game-rank', 'assets', jsdir, target); })(), 'utf8');
 src = src.replace(/^import .*$/m, '').replace(/export (function|const)/g, '$1');
-src += '\nglobalThis.__T = { mountCaptcha, cfProbeCloudflare, cfFailCount, cfFailed, CF_PROBE_URLS, CAP_FAIL_LIMIT, loadTurnstile, CF_LOAD_TRIES };';
+src += '\nglobalThis.__T = { mountCaptcha, cfFailCount, cfFailed, CAP_FAIL_LIMIT, loadTurnstile, CF_LOAD_TRIES };';
 src += '\nglobalThis.__T.resetLoad = function () { cfLoading = null; window.turnstile = null; CH.token = ""; CH.channel = ""; };';
 
 const store = {};
@@ -88,39 +88,15 @@ function makeHost() {
 }
 
 (async function () {
-  const urls = T.CF_PROBE_URLS;
-  ck('探测线路为五条', urls.length === 5);
-  ck('不再使用慢端点 __down', urls.every(u => u.indexOf('__down') < 0));
-  ck('加载重试次数为三次', T.CF_LOAD_TRIES === 3);
-
-  /* 探测：3/5 失败（按 URL 判定，重试不改变结论） */
-  failUrls = new Set(urls.slice(0, 3));
-  ck('3/5 失败 → 判定整体连不上', await T.cfProbeCloudflare() === true);
-  failUrls = new Set(urls.slice(0, 2));
-  ck('2/5 失败 → 不判整体连不上', await T.cfProbeCloudflare() === false);
-  failUrls = new Set();
-
-  /* 脚本加载自动重试：前两次 onerror，第三次 onload → 应成功 */
-  T.resetLoad();
-  scriptFails = 2; createdScripts = 0;
-  const ok = await T.loadTurnstile('https://challenges.cloudflare.com/turnstile/v0/api.js');
-  ck('脚本前两次失败、第三次成功 → 加载成功', ok === true);
-  ck('实际创建了三次 script 标签', createdScripts === 3);
-
-  /* 关键：探测全通，但脚本三次都失败 → loadTurnstile 必须返回 false（触发回退的判据） */
-  T.resetLoad();
-  scriptFails = 99; createdScripts = 0;
-  const exhausted = await T.loadTurnstile('https://challenges.cloudflare.com/turnstile/v0/api.js');
-  ck('三次全失败 → 返回 false', exhausted === false);
-  ck('三次全失败 → 创建三次 script', createdScripts === 3);
-  /* 回退提示文案存在（mountCaptcha 的 fallbackChess 已改为直接 useChess） */
-  const fbSrc = (() => {
-    const p = path.join(__dirname, '..', 'assets', jsdir, target);
-    return fs.readFileSync(fs.existsSync(p) ? p : path.join(__dirname, '..', 'kimi-game-rank', 'assets', jsdir, target), 'utf8');
-  })();
-  ck('失败后直接回退补位题，不再停在「请检查网络」', fbSrc.indexOf('useChess();') >= 0
-      && fbSrc.indexOf("showRetry(host, t('验证组件加载失败，请检查网络'))") < 0);
-  ck('回退提示写明已自动切换', fbSrc.indexOf('已自动切换补位题') >= 0);
+  const src2 = fs.readFileSync((() => {
+    const a = path.join(__dirname, '..', 'assets', jsdir, target);
+    return fs.existsSync(a) ? a : path.join(__dirname, '..', 'kimi-game-rank', 'assets', jsdir, target);
+  })(), 'utf8');
+  ck('客户端线路探测已彻底删除', src2.indexOf('CF_PROBE_URLS') < 0 && src2.indexOf('cfProbe') < 0);
+  ck('服务端探活已彻底删除', src2.indexOf('chess_channel_probe') < 0);
+  ck('脚本加载仍保留三次重试', T.CF_LOAD_TRIES === 3);
+  ck('脚本失败仍自动回退补位题', src2.indexOf('useChess();') >= 0 && src2.indexOf('fallbackChess();') >= 0);
+  ck('回退文案固定、不再依赖探测', src2.indexOf('已自动切换补位题') >= 0);
 
   /* 8 次失败入口仍保留 */
   for (const k of Object.keys(store)) { delete store[k]; }

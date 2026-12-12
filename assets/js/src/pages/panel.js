@@ -2197,12 +2197,23 @@ async function loadWorks(container, q, readOnly, page) {
   }
 }
 
-/** 访问排行：国家 / 省份 / 城市 三个维度各前十五 */
-async function loadVisitsTop(container) {
+/** 访问排行：国家 / 省份 / 城市 三个维度各前十五。
+    结果按次数缓存到本次页面生命周期，服务端另有 10 分钟缓存。 */
+let __visitsCache = null;
+async function loadVisitsTop(container, force = false) {
   const box = container.querySelector('#visitsTop');
   if (!box || !box.isConnected) { return; }
+  if (__visitsCache && !force) { paintVisitsTop(box, __visitsCache); return; }
   try {
     const d = await api('admin', 'visits_top');
+    __visitsCache = d;
+    paintVisitsTop(box, d);
+  } catch (e) {
+    box.innerHTML = `<div class="tiny muted">${esc(e.message || t('加载失败'))}</div>`;
+  }
+}
+
+function paintVisitsTop(box, d) {
     const col = (title, arr) => {
       if (!arr || !arr.length) { return `<div class="tp-col"><div class="tp-h">${title}</div><div class="tiny muted">暂无数据</div></div>`; }
       const max = arr.reduce((m, x) => Math.max(m, Number(x.count) || 0), 1);
@@ -2227,9 +2238,6 @@ async function loadVisitsTop(container) {
       ${empty ? '' : `<div class="tp-grid">
         ${col(t('国家 / 地区'), d.country)}${col(t('省份'), d.province)}${col(t('城市'), d.city)}
       </div>`}`;
-  } catch (e) {
-    box.innerHTML = `<div class="tiny muted">${esc(e.message || t('加载失败'))}</div>`;
-  }
 }
 
 /* ============================================================
@@ -3097,10 +3105,10 @@ function startPanelPolling(container) {
       loadUsers(container, uqEl ? uqEl.value.trim() : '', state.role === 'subadmin',
                 uPgEl ? Number(uPgEl.dataset.page || '1') : 1);
       loadSubs(container);
-      loadVisitsTop(container);
+      /* 访问排行不进轮询：进面板或手动刷新时才拉一次 */
     } catch (e) { /* 静默：下一轮再试 */ }
   };
-  /* 刷新节奏 60s：这一轮要打七个接口（概览、统计、作品、用户、副管理员、访问、分区状态），
+  /* 刷新节奏 60s：这一轮要打六个接口（概览、统计、作品、用户、副管理员、分区状态）。
      免费主机按「入口进程」计额度，30s 一轮相当于每分钟十四个进程，纯属浪费。
      面板数据没有秒级时效性，60s 足够，且仍然在标签页不可见 / 正在输入 / 弹窗打开时跳过。 */
   window.__addPageTimer(setInterval(tick, 60000));

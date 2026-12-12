@@ -56,6 +56,7 @@ function thanks_issues(): array
         array('id' => 'REQ-021', 'title' => '作品上传额度只有两次，希望扩充', 'sev' => 'P3', 'who' => array('OhShare')),
         array('id' => 'BUG-022', 'title' => '远程登出其他设备时，本机也被一起登出', 'sev' => 'P1/P2', 'who' => array('Leaf')),
         array('id' => 'BUG-023', 'title' => '榜单排名数字不在圆圈正中', 'sev' => 'P3', 'who' => array('Leaf')),
+        array('id' => 'BUG-024', 'title' => '控制面板访问排行加载慢，反复重算重排序', 'sev' => 'P2', 'who' => array('Leaf')),
     );
 }
 

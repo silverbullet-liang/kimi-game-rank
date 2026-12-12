@@ -3345,17 +3345,6 @@ const LANG_MAP = { zh: 'zh-cn', en: 'en', ja: 'ja' };
 const GATE_TIMEOUT = 20000;
 const CAP_FAIL_KEY = 'kimgr_cap_fail';
 const CAP_FAIL_LIMIT = 8;
-/* 探测只用于「选文案」，不再决定是否降级 —— fetch 与真实 <script> 是两条路径，
-   探测通过不代表组件能加载。路径也避开慢端点：speed.cloudflare.com/__down 实测 2.68s，
-   会被 2.6s 超时误判成连不上。这里全换成同域轻量资源。 */
-const CF_PROBE_URLS = [
-  'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit',
-  'https://challenges.cloudflare.com/cdn-cgi/trace',
-  'https://www.cloudflare.com/cdn-cgi/trace',
-  'https://cloudflare.com/cdn-cgi/trace',
-  'https://www.cloudflare.com/favicon.ico'
-];
-
 function cfFailCount() {
   try { return parseInt(localStorage.getItem(CAP_FAIL_KEY) || '0', 10) || 0; } catch (e) { return 0; }
 }
@@ -3367,32 +3356,6 @@ function cfFailBump() {
 function cfFailClear() {
   try { localStorage.removeItem(CAP_FAIL_KEY); } catch (e) {}
 }
-function cfProbeOnce(url) {
-  return new Promise(function (resolve) {
-    let done = false;
-    let ctl = null;
-    try { ctl = new AbortController(); } catch (e) {}
-    const finish = function (ok) { if (!done) { done = true; clearTimeout(timer); resolve(ok); } };
-    const timer = setTimeout(function () { if (ctl) { try { ctl.abort(); } catch (e) {} } finish(false); }, 4200);
-    try {
-      fetch(url, { mode: 'no-cors', cache: 'no-store', credentials: 'omit', signal: ctl ? ctl.signal : undefined })
-        .then(function () { finish(true); }, function () { finish(false); });
-    } catch (e) { finish(false); }
-  });
-}
-/* 单条失败再试一次：一次 DNS 抖动不该算「连不上」 */
-function cfProbeOne(url) {
-  return cfProbeOnce(url).then(function (ok) { return ok ? true : cfProbeOnce(url); });
-}
-/** 六成以上线路连不上才降级：单点失败不误伤 */
-function cfProbeCloudflare() {
-  return Promise.all(CF_PROBE_URLS.map(cfProbeOne)).then(function (rs) {
-    let bad = 0;
-    rs.forEach(function (ok) { if (!ok) { bad++; } });
-    return bad / rs.length >= 0.6;
-  });
-}
-
 function captchaConfig() {
   return (typeof window !== 'undefined' && window.__CAPTCHA) || { on: false, sitekey: '', script: '' };
 }
@@ -3555,7 +3518,7 @@ function mountCaptcha(host, onChange) {
       }
       return;
     }
-    /* 组件压根没起来：直接自动回退，探测只用来定文案 */
+    /* 组件压根没起来：直接自动回退 */
     fallbackChess();
   }, GATE_TIMEOUT);
 
@@ -3568,16 +3531,14 @@ function mountCaptcha(host, onChange) {
       if (host.__onCfToken) { host.__onCfToken(pass, 'chess'); }
     });
   };
-  /* 重试耗尽仍起不来：直接自动回退补位题，不让用户卡在「请检查网络」。
-     探测只用来选一句提示文案，绝不反过来阻止回退 —— fetch 探测会误判，
-     真实脚本加载失败才是最可靠的证据。 */
+  /* 重试耗尽仍起不来：直接自动回退补位题。
+     不再做任何线路探测 —— 服务端与客户端的探测都判断不了用户浏览器里
+     这个组件到底能不能加载；脚本三次加载失败本身就是唯一可靠依据。 */
   const fallbackChess = function () {
     killWidget(host);
     useChess();
-    cfProbeCloudflare().then(function (down) {
-      const tip = host && host.querySelector ? host.querySelector('#chessHint') : null;
-      if (tip) { tip.textContent = t(down ? '验证通道暂不可用，已切换补位题' : t('验证组件加载失败，已自动切换补位题')); }
-    });
+    const tip = host && host.querySelector ? host.querySelector('#chessHint') : null;
+    if (tip) { tip.textContent = t('验证组件加载失败，已自动切换补位题'); }
   };
 
   loadTurnstile(cfg.script).then((ok) => {
@@ -3691,26 +3652,12 @@ function mountChess(host, onPass) {
     });
   };
 
-  let retried = 0;
   const load = async () => {
     setHint('');
     try {
       data = await chessApi('new', {});
       paint();
     } catch (e) {
-      /* 服务端探活说通道正常 / 还在确认：不发题，给提示与重试入口。
-         这不是"棋盘加载失败"，别把两件事混成一句。 */
-      if (e.code === 409) {
-        setHint(e.message + ' · ', 'bad');
-        const a = document.createElement('a');
-        a.href = 'javascript:void(0)';
-        a.textContent = t('点这里重试');
-        a.style.textDecoration = 'underline';
-        a.addEventListener('click', function (ev) { ev.preventDefault(); retried = 0; load(); });
-        hint.appendChild(a);
-        if (retried < 1) { retried++; setTimeout(load, 3000); }
-        return;
-      }
       setHint(t('棋盘加载失败，请重试'), 'bad');
     }
   };
@@ -11076,12 +11023,23 @@ async function loadWorks(container, q, readOnly, page) {
   }
 }
 
-/** 访问排行：国家 / 省份 / 城市 三个维度各前十五 */
-async function loadVisitsTop(container) {
+/** 访问排行：国家 / 省份 / 城市 三个维度各前十五。
+    结果按次数缓存到本次页面生命周期，服务端另有 10 分钟缓存。 */
+let __visitsCache = null;
+async function loadVisitsTop(container, force = false) {
   const box = container.querySelector('#visitsTop');
   if (!box || !box.isConnected) { return; }
+  if (__visitsCache && !force) { paintVisitsTop(box, __visitsCache); return; }
   try {
     const d = await api('admin', 'visits_top');
+    __visitsCache = d;
+    paintVisitsTop(box, d);
+  } catch (e) {
+    box.innerHTML = `<div class="tiny muted">${esc(e.message || t('加载失败'))}</div>`;
+  }
+}
+
+function paintVisitsTop(box, d) {
     const col = (title, arr) => {
       if (!arr || !arr.length) { return `<div class="tp-col"><div class="tp-h">${title}</div><div class="tiny muted">暂无数据</div></div>`; }
       const max = arr.reduce((m, x) => Math.max(m, Number(x.count) || 0), 1);
@@ -11106,9 +11064,6 @@ async function loadVisitsTop(container) {
       ${empty ? '' : `<div class="tp-grid">
         ${col(t('国家 / 地区'), d.country)}${col(t('省份'), d.province)}${col(t('城市'), d.city)}
       </div>`}`;
-  } catch (e) {
-    box.innerHTML = `<div class="tiny muted">${esc(e.message || t('加载失败'))}</div>`;
-  }
 }
 
 /* ============================================================
@@ -11976,10 +11931,10 @@ function startPanelPolling(container) {
       loadUsers(container, uqEl ? uqEl.value.trim() : '', state.role === 'subadmin',
                 uPgEl ? Number(uPgEl.dataset.page || '1') : 1);
       loadSubs(container);
-      loadVisitsTop(container);
+      /* 访问排行不进轮询：进面板或手动刷新时才拉一次 */
     } catch (e) { /* 静默：下一轮再试 */ }
   };
-  /* 刷新节奏 60s：这一轮要打七个接口（概览、统计、作品、用户、副管理员、访问、分区状态），
+  /* 刷新节奏 60s：这一轮要打六个接口（概览、统计、作品、用户、副管理员、分区状态）。
      免费主机按「入口进程」计额度，30s 一轮相当于每分钟十四个进程，纯属浪费。
      面板数据没有秒级时效性，60s 足够，且仍然在标签页不可见 / 正在输入 / 弹窗打开时跳过。 */
   window.__addPageTimer(setInterval(tick, 60000));
@@ -14017,7 +13972,7 @@ const PROVIDERS = [
 function PROVIDER_HTML() {
   const base = (window.__BASE || '') + '/assets/img/providers/';
   return PROVIDERS.map(function (p) {
-    return '<a class="provider" href="' + esc(p[2]) + '" target="_blank" rel="noopener noreferrer" title="' + esc(p[1]) + '">'
+    return '<a class="provider" href="' + esc(p[2]) + '" data-href="' + esc(p[2]) + '" target="_blank" rel="noopener noreferrer" title="' + esc(p[1]) + '">'
       + '<img class="provider-img" src="' + base + p[0] + '.png" alt="' + esc(p[1]) + '" draggable="false" loading="lazy">'
       + '<span class="provider-name">' + esc(p[1]) + '</span></a>';
   }).join('');
@@ -14066,7 +14021,7 @@ function renderAbout(container) {
     <div class="card">
       <div class="card-title">${icon(I.plug)}${t('服务提供商')}</div>
       <p class="muted">${t('下面这些服务让本站得以运行。LOGO 均为各服务方的官方标识，按官方比例展示；排列顺序不分先后。')}</p>
-      <p class="tiny muted">${t('默认以黑白显示 —— 点一下看彩色，稍后自动缩回。')}</p>
+      <p class="tiny muted">${t('默认黑白显示 —— 点一下看彩色，再点一下打开官网；稍后自动缩回。')}</p>
       <div class="provider-grid" id="providerGrid">${PROVIDER_HTML()}</div>
     </div>
 
@@ -14099,17 +14054,35 @@ function renderAbout(container) {
       <p class="tiny">${t('名单为实时读取；如需反馈问题，请在「')}<b>${isAdmin ? t('回复反馈') : t('反映问题')}</b>${t('」中提交。')}</p>
     </div>`;
 
-  /* 服务提供商 LOGO：点击变彩色并放大，1.2 秒后自动缩回；事件委托一次绑定 */
+  /* 服务提供商 LOGO：两段式 —— 第一次点击放大变彩，第二次点击才打开官网。
+     超时后自动缩回并取消待跳转状态；事件委托一次绑定。 */
   const pGrid = container.querySelector('#providerGrid');
   if (pGrid) {
     let pTimer = null;
+    let armed = null;
+    const disarm = function () {
+      if (pTimer) { clearTimeout(pTimer); pTimer = null; }
+      if (armed) { armed.classList.remove('on'); armed = null; }
+    };
     pGrid.addEventListener('click', function (e) {
       const card = e.target.closest ? e.target.closest('.provider') : null;
       if (!card) { return; }
-      if (pTimer) { clearTimeout(pTimer); }
-      pGrid.querySelectorAll('.provider.on').forEach(function (n) { n.classList.remove('on'); });
+      e.preventDefault();                       // 链接跳转由下面显式控制
+      if (armed === card) {                     // 第二次点击：打开官网
+        const url = card.getAttribute('data-href');
+        disarm();
+        if (url) { window.open(url, '_blank', 'noopener,noreferrer'); }
+        return;
+      }
+      disarm();
+      armed = card;
       card.classList.add('on');
-      pTimer = setTimeout(function () { card.classList.remove('on'); pTimer = null; }, 1200);
+      pTimer = setTimeout(disarm, 1200);
+    });
+    pGrid.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter' && e.key !== ' ') { return; }
+      const card = e.target.closest ? e.target.closest('.provider') : null;
+      if (card) { e.preventDefault(); card.click(); }
     });
   }
 

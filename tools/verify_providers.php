@@ -29,7 +29,11 @@ ck('LOGO 取站点本地（不依赖第三方）', strpos($app, "'/assets/img/pr
 ck('界面说明顺序不分先后', strpos($app, '排列顺序不分先后') !== false);
 ck('默认黑白 grayscale', strpos($css, 'grayscale(1)') !== false);
 ck('点击变彩色', strpos($css, '.provider.on .provider-img') !== false && strpos($css, 'grayscale(0)') !== false);
-ck('放大后自动缩回（1.2 秒）', strpos($app, '}, 1200)') !== false && strpos($css, 'transform: scale(1.14)') !== false);
+ck('两段式：链接地址存 data-href', strpos($app, "data-href=\"' + esc(p[2])") !== false);
+ck('两段式：首次点击阻止默认跳转', strpos($app, "e.preventDefault();                       // 链接跳转由下面显式控制") !== false);
+ck('两段式：再次点击才打开官网', strpos($app, "window.open(url, '_blank', 'noopener,noreferrer')") !== false);
+ck('两段式：超时自动解除待跳转状态', strpos($app, 'pTimer = setTimeout(disarm, 1200)') !== false);
+ck('放大后自动缩回（1.2 秒）', strpos($app, 'setTimeout(disarm, 1200)') !== false && strpos($css, 'transform: scale(1.14)') !== false);
 ck('移动端两列', strpos($css, '.provider-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr))') !== false);
 ck('减少动态效果时禁用放大', strpos($css, 'prefers-reduced-motion') !== false);
 ck('事件委托一次绑定', strpos($app, "pGrid.addEventListener('click'") !== false);

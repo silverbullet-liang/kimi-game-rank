@@ -119,6 +119,20 @@
     return v;
   }
 
+  /* 阅读白名单：必须先能读到协议与隐私政策，才谈得上「同意」。
+     带 read=1 的链接或三个文档页本身只读放行：不写凭证、不启动统计、不弹窗。 */
+  var READ_DOCS = ['用户协议', '隐私政策', '关于'];
+  function isReadDoc() {
+    try {
+      var u = new URL(location.href);
+      if (u.searchParams.get('read') === '1') { return true; }
+      var p = decodeURIComponent(u.pathname + u.hash);
+      return READ_DOCS.some(function (d) { return p.indexOf(d) >= 0; });
+    } catch (e) { return false; }
+  }
+  var readonly = { readonly: true, terms: false, priv: false,
+                   cookie: { necessary: true, pref: false, stat: false } };
+
   var current = read();
   var resolvers = [];
   var settled = !!current;
@@ -202,8 +216,8 @@
     card.appendChild(terms); card.appendChild(priv);
 
     var links = el('div', 'cs-links');
-    var a1 = el('a', '', '《用户协议》'); a1.href = '/doc/用户协议'; a1.target = '_blank'; a1.rel = 'noopener';
-    var a2 = el('a', '', '《隐私政策》'); a2.href = '/doc/隐私政策'; a2.target = '_blank'; a2.rel = 'noopener';
+    var a1 = el('a', '', '《用户协议》'); a1.href = '/docs/用户协议?read=1'; a1.target = '_blank'; a1.rel = 'noopener';
+    var a2 = el('a', '', '《隐私政策》'); a2.href = '/docs/隐私政策?read=1'; a2.target = '_blank'; a2.rel = 'noopener';
     links.appendChild(a1); links.appendChild(document.createTextNode(' · ')); links.appendChild(a2);
     links.appendChild(el('span', 'cs-muted', ' · ' + D.policyLink));
     card.appendChild(links);
@@ -294,11 +308,21 @@
     (document.head || document.documentElement).appendChild(s);
   }
 
+  /* 从文档页跳到站内其它页：只读态失效，补一次同意窗口 */
+  window.addEventListener('hashchange', function () {
+    if (!settled || !current || !current.readonly) { return; }
+    if (isReadDoc()) { return; }
+    current = null; settled = false;
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    injectStyle(); render();
+  });
+
   window.__Consent = {
     __v: VERSION,
     state: function () { return current ? JSON.parse(JSON.stringify(current)) : null; },
     ready: function () {
       if (settled) { return Promise.resolve(current); }
+      if (isReadDoc()) { return Promise.resolve(readonly); }
       return new Promise(function (resolve) {
         resolvers.push(resolve);
         injectStyle();

@@ -196,65 +196,6 @@ function chess_layout(string $seed): array
     return array('board' => $board, 'answer' => array('r' => $ansR, 'c' => $ansC, 'color' => 1));
 }
 
-/* ---------- 主通道可达性探活（决定「谁能降级」） ---------- */
-
-/**
- * 从**服务端**探测 Turnstile 是否可达。
- * ------------------------------------------------------------
- * 不能只听前端的「20 秒没响应」：用户（或攻击者）只要在本地用代理、DNS 黑洞
- * 或拦截扩展把 challenges.cloudflare.com 掐掉，前端必然超时，于是白拿一道弱验证。
- * 这里由服务端自己去连一次，连得上就说明通道本身没坏，那就不许降级。
- *
- * 结果缓存 30 秒；连续两次探测失败才算「通道故障」，避免一次网络抖动就开闸。
- * 返回 array('reachable' => bool, 'state' => 'up'|'down'|'unknown', 'fail' => int)
- */
-function chess_channel_probe(bool $force = false): array
-{
-    if (!$force) {
-        $hit = cache_get('captcha_probe', 30);
-        if (is_array($hit) && isset($hit['state'])) { return $hit; }
-    }
-
-    $prev = cache_get('captcha_probe_fail', 3600);
-    $fail = is_array($prev) && isset($prev['n']) ? (int)$prev['n'] : 0;
-
-    $ok = false;
-    if (function_exists('curl_init')) {
-        foreach (array(
-            'https://challenges.cloudflare.com/turnstile/v0/api.js',
-            'https://challenges.cloudflare.com/cdn-cgi/trace',
-        ) as $url) {
-            $ch = curl_init($url);
-            curl_setopt_array($ch, array(
-                CURLOPT_NOBODY         => true,      /* 只要头，别下整份脚本 */
-                CURLOPT_RETURNTRANSFER => true,
-                CURLOPT_CONNECTTIMEOUT => 2,
-                CURLOPT_TIMEOUT        => 3,
-                CURLOPT_FOLLOWLOCATION => true,
-                CURLOPT_SSL_VERIFYPEER => true,
-                CURLOPT_USERAGENT      => 'kimgr/probe',
-            ));
-            curl_exec($ch);
-            $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
-            curl_close($ch);
-            if ($code >= 200 && $code < 500) { $ok = true; break; }
-        }
-    }
-
-    if ($ok) {
-        cache_set('captcha_probe_fail', array('n' => 0), 3600);
-        $state = 'up';
-    } else {
-        $fail++;
-        cache_set('captcha_probe_fail', array('n' => $fail), 3600);
-        $state = $fail >= 2 ? 'down' : 'unknown';
-    }
-
-    $res = array('reachable' => ($state === 'up'), 'state' => $state, 'fail' => $fail);
-    cache_set('captcha_probe', $res, 30);
-    return $res;
-}
-
 /* ---------- 题目下发 / 答案校验 ---------- */
 
 /** 新题：seed 加密后下发，答案留在服务端（可随时按 seed 重算） */

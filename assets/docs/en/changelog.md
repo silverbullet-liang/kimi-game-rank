@@ -7,6 +7,35 @@ This site keeps evolving. Every version is recorded here — **what was added, w
 
 ---
 
+## 26.12.12 · 2026-12-12 (No Need to Look Outside)
+
+### Fixed: no more route probing for human verification
+
+- All Cloudflare reachability probes, on both the server and the client, have been removed. Server-side probing gave wrong answers when the server could not reach Cloudflare, and client-side probing used a different path from real script loading; having both decide the fallback only made them disagree.
+- Falling back now depends on one thing only: the verification script still fails to load after three retries, or the component fails to render. The backup challenge is issued as usual, regardless of any probe result.
+- The option to switch to the backup challenge after eight failed attempts is unchanged.
+
+### Fixed: provider logos now use two-step clicks
+
+- First tap: zoom in and show colours. Second tap: open the provider's official site.
+- It resets after about a second and cancels the pending navigation; Enter / Space work the same way.
+- The on-page hint now reads "tap once for colour, tap again to open the official site".
+
+### Fixed: the terms can be read without agreeing first
+
+- Previously you could not read the Terms of Use or Privacy Policy until you had agreed to them — but you need to read them before deciding. That was a loop.
+- The two links in the consent window now open the documents directly, with no need to tick anything first. Reading them writes no consent record and starts no statistics collection.
+- Moving from a document page to another part of the site still brings up the consent window.
+
+### Fixed: slow visit ranking in the control panel
+
+- The visit ranking used to group and sort every visit record each time it was opened, and the panel polls every 60 seconds — the more records accumulated, the slower it got.
+- It now runs a lightweight count first: if nothing changed, the cached result is returned; if it did, the ranking is recomputed. Results are cached for ten minutes.
+- The ranking is no longer part of the polling cycle; it loads when you open the panel or trigger a manual update, and reuses the result within the same page session.
+- In a local test with 30,000 records, the full grouping took 49.4 ms on average versus 30.3 ms for the count check, with no grouping query at all on a cache hit.
+
+---
+
 ## 26.12.11.1 · 2026-12-11 (Stones from Other Hills)
 
 ### Added: service provider credits
@@ -65,15 +94,6 @@ On the first visit a window appears (with a hand-drawn cookie illustration). You
 
 ---
 
-## 26.12.07 · 2026-12-07 (Telling True from False)
-
-### Fixed: external resource failures now show their real source in the error log
-
-- Failed loads of fonts and other resources served by outside providers now include the provider's domain, so it is clear whether the problem is outside the site or in a site file.
-- Previously such entries showed only a path, which made an outside font failure look like a broken file on this site.
-- This changes reporting clarity only; how pages load and display is unchanged.
-
----
 
 ## 26.12.07 · 2026-12-07 (Telling True from False)
 

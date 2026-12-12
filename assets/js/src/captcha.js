@@ -24,17 +24,6 @@ const LANG_MAP = { zh: 'zh-cn', en: 'en', ja: 'ja' };
 const GATE_TIMEOUT = 20000;
 const CAP_FAIL_KEY = 'kimgr_cap_fail';
 const CAP_FAIL_LIMIT = 8;
-/* 探测只用于「选文案」，不再决定是否降级 —— fetch 与真实 <script> 是两条路径，
-   探测通过不代表组件能加载。路径也避开慢端点：speed.cloudflare.com/__down 实测 2.68s，
-   会被 2.6s 超时误判成连不上。这里全换成同域轻量资源。 */
-const CF_PROBE_URLS = [
-  'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit',
-  'https://challenges.cloudflare.com/cdn-cgi/trace',
-  'https://www.cloudflare.com/cdn-cgi/trace',
-  'https://cloudflare.com/cdn-cgi/trace',
-  'https://www.cloudflare.com/favicon.ico'
-];
-
 function cfFailCount() {
   try { return parseInt(localStorage.getItem(CAP_FAIL_KEY) || '0', 10) || 0; } catch (e) { return 0; }
 }
@@ -46,32 +35,6 @@ function cfFailBump() {
 function cfFailClear() {
   try { localStorage.removeItem(CAP_FAIL_KEY); } catch (e) {}
 }
-function cfProbeOnce(url) {
-  return new Promise(function (resolve) {
-    let done = false;
-    let ctl = null;
-    try { ctl = new AbortController(); } catch (e) {}
-    const finish = function (ok) { if (!done) { done = true; clearTimeout(timer); resolve(ok); } };
-    const timer = setTimeout(function () { if (ctl) { try { ctl.abort(); } catch (e) {} } finish(false); }, 4200);
-    try {
-      fetch(url, { mode: 'no-cors', cache: 'no-store', credentials: 'omit', signal: ctl ? ctl.signal : undefined })
-        .then(function () { finish(true); }, function () { finish(false); });
-    } catch (e) { finish(false); }
-  });
-}
-/* 单条失败再试一次：一次 DNS 抖动不该算「连不上」 */
-function cfProbeOne(url) {
-  return cfProbeOnce(url).then(function (ok) { return ok ? true : cfProbeOnce(url); });
-}
-/** 六成以上线路连不上才降级：单点失败不误伤 */
-function cfProbeCloudflare() {
-  return Promise.all(CF_PROBE_URLS.map(cfProbeOne)).then(function (rs) {
-    let bad = 0;
-    rs.forEach(function (ok) { if (!ok) { bad++; } });
-    return bad / rs.length >= 0.6;
-  });
-}
-
 export function captchaConfig() {
   return (typeof window !== 'undefined' && window.__CAPTCHA) || { on: false, sitekey: '', script: '' };
 }
@@ -234,7 +197,7 @@ export function mountCaptcha(host, onChange) {
       }
       return;
     }
-    /* 组件压根没起来：直接自动回退，探测只用来定文案 */
+    /* 组件压根没起来：直接自动回退 */
     fallbackChess();
   }, GATE_TIMEOUT);
 
@@ -247,16 +210,14 @@ export function mountCaptcha(host, onChange) {
       if (host.__onCfToken) { host.__onCfToken(pass, 'chess'); }
     });
   };
-  /* 重试耗尽仍起不来：直接自动回退补位题，不让用户卡在「请检查网络」。
-     探测只用来选一句提示文案，绝不反过来阻止回退 —— fetch 探测会误判，
-     真实脚本加载失败才是最可靠的证据。 */
+  /* 重试耗尽仍起不来：直接自动回退补位题。
+     不再做任何线路探测 —— 服务端与客户端的探测都判断不了用户浏览器里
+     这个组件到底能不能加载；脚本三次加载失败本身就是唯一可靠依据。 */
   const fallbackChess = function () {
     killWidget(host);
     useChess();
-    cfProbeCloudflare().then(function (down) {
-      const tip = host && host.querySelector ? host.querySelector('#chessHint') : null;
-      if (tip) { tip.textContent = t(down ? '验证通道暂不可用，已切换补位题' : t('验证组件加载失败，已自动切换补位题')); }
-    });
+    const tip = host && host.querySelector ? host.querySelector('#chessHint') : null;
+    if (tip) { tip.textContent = t('验证组件加载失败，已自动切换补位题'); }
   };
 
   loadTurnstile(cfg.script).then((ok) => {
@@ -370,26 +331,12 @@ export function mountChess(host, onPass) {
     });
   };
 
-  let retried = 0;
   const load = async () => {
     setHint('');
     try {
       data = await chessApi('new', {});
       paint();
     } catch (e) {
-      /* 服务端探活说通道正常 / 还在确认：不发题，给提示与重试入口。
-         这不是"棋盘加载失败"，别把两件事混成一句。 */
-      if (e.code === 409) {
-        setHint(e.message + ' · ', 'bad');
-        const a = document.createElement('a');
-        a.href = 'javascript:void(0)';
-        a.textContent = t('点这里重试');
-        a.style.textDecoration = 'underline';
-        a.addEventListener('click', function (ev) { ev.preventDefault(); retried = 0; load(); });
-        hint.appendChild(a);
-        if (retried < 1) { retried++; setTimeout(load, 3000); }
-        return;
-      }
       setHint(t('棋盘加载失败，请重试'), 'bad');
     }
   };

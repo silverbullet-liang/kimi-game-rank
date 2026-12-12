@@ -42,5 +42,12 @@ ck('隐私政策英文同步', strpos($privEn, 'Necessary') !== false && strpos(
 ck('隐私政策写明 ePrivacy 与 GDPR 依据', strpos($priv, 'ePrivacy') !== false && strpos($priv, 'GDPR') !== false);
 ck('用户协议改为显式勾选', strpos((string)file_get_contents($root . '/assets/docs/用户协议.md'), '明确勾选后') !== false);
 
+
+/* 阅读白名单：不同意也能读文档 */
+ck('弹窗文档链接带阅读参数', strpos($cs, "/docs/用户协议?read=1") !== false && strpos($cs, "/docs/隐私政策?read=1") !== false);
+ck('只读文档直接放行不弹窗', strpos($cs, 'if (isReadDoc()) { return Promise.resolve(readonly); }') !== false);
+ck('只读凭证不写同意记录', strpos($cs, 'var readonly = { readonly: true, terms: false, priv: false') !== false);
+ck('只读凭证不开统计', strpos($cs, "cookie: { necessary: true, pref: false, stat: false }") !== false);
+ck('离开文档路由补弹同意窗', strpos($cs, "window.addEventListener('hashchange'") !== false);
 echo "\n通过 {$pass}，失败 {$fail}\n";
 exit($fail ? 1 : 0);

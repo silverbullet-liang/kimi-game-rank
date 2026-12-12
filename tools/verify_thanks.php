@@ -64,6 +64,7 @@ foreach ($issues as $it) {
     if (in_array('Leaf', $it['who'], true)) { $hasLeafDev = true; }
     if (in_array('OhShare', $it['who'], true)) { $hasOhSubmit = true; }
 }
+okk(in_array('BUG-024', array_column(thanks_issues(), 'id'), true), '鸣谢清单含访问排行反馈');
 okk($hasLeafDev, '鸣谢清单含 Leaf（mc小叶）的反馈');
 okk($hasOhSubmit, '鸣谢清单含 OhShare 的反馈');
 

@@ -740,6 +740,14 @@ switch ($action) {
            早先是对拼接好的 location 串做正则解析，字段边界已丢失，
            于是出现「省份里是中国[CN]」「城市里是四川省」这类错位；
            历史记录已在迁移时回填到这三列，新旧数据同样适用。 */
+        /* 访问记录只增不减，全表 GROUP BY 越来越慢；面板却每 60 秒轮询一次。
+           先用主键上的轻量 COUNT 校验：总数没变就直接回缓存，变了才重算。 */
+        $total = (int)db_val('SELECT COUNT(*) FROM user_visits');
+        $hit   = function_exists('cache_get') ? cache_get('visits_top', 600) : null;
+        if (is_array($hit) && isset($hit['total']) && (int)$hit['total'] === $total) {
+            ok($hit);
+            break;
+        }
         $rows = db_all('SELECT country, province, city, COUNT(*) c FROM user_visits GROUP BY country, province, city');
         $B = array('co' => array(), 'pr' => array(), 'ci' => array());   // 国家 / 省份 / 城市
         $located = 0; $unknown = 0;
@@ -768,11 +776,13 @@ switch ($action) {
             return $out;
         };
         if ($unknown > 0) { $B['co']['未知（归属地服务未返回）'] = $unknown; }
-        ok(array(
+        $out = array(
             'country' => $top($B['co']), 'province' => $top($B['pr']), 'city' => $top($B['ci']),
-            'total' => (int)db_val('SELECT COUNT(*) FROM user_visits'),
+            'total' => $total,
             'located' => $located, 'unknown' => $unknown,
-        ));
+        );
+        if (function_exists('cache_set')) { cache_set('visits_top', $out, 600); }
+        ok($out);
         break;
     }
 

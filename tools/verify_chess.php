@@ -110,8 +110,9 @@ ck('captcha_verify 认 chess 通道',
 echo "\n7. 降级门槛：由客户端决定，服务端照常发题\n";
 $apiSrc  = (string)file_get_contents(__DIR__ . '/../api/chess.php');
 $coreSrc = (string)file_get_contents(__DIR__ . '/../app/captcha_chess.php');
-ck('发题前不再用服务端探活否决', strpos($apiSrc, 'chess_channel_probe()') === false);
-ck('不会因通道可达回 409', strpos($apiSrc, 'fail(409') === false);
+ck('服务端探活函数已彻底删除', strpos($coreSrc, 'chess_channel_probe') === false);
+ck('发题接口不再调用探活', strpos($apiSrc, 'chess_channel_probe') === false);
+ck('不会因通道可达回 409', strpos($apiSrc, 'fail(409') === false && strpos((string)file_get_contents(__DIR__ . '/../assets/js/src/captcha.js'), 'e.code === 409') === false);
 ck('补位题照常发题', strpos($apiSrc, 'ok(chess_new());') !== false);
 ck('限速仍在（30 次/10 分钟）', strpos($apiSrc, "chess_new_' . ip_hash") !== false && strpos($apiSrc, '30, 600') !== false);
 ck('凭证绑定 IP 且限时', strpos($coreSrc, 'CHESS_PASS_TTL') !== false && strpos($coreSrc, "ip_hash(client_ip())") !== false);
