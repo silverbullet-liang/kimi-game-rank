@@ -7,6 +7,17 @@ This site keeps evolving. Every version is recorded here — **what was added, w
 
 ---
 
+## 26.12.12.5 · 2026-12-12 (Gold Comes Only After Hard Sifting)
+
+### Hardened security headers (per the ScyScan report)
+
+- The Content-Security-Policy now allows Cloudflare analytics and verification components, so the analytics script is no longer blocked by the policy.
+- Anti-clickjacking headers are confirmed on every page (the site cannot be embedded by other sites).
+- The two medium findings in the ScyScan report (missing CSP, missing anti-clickjacking header) are addressed by these changes.
+- The low finding "Unix timestamp disclosure" only exposes a time value in a response and is not exploitable; the informational items are normal characteristics and are left as is.
+
+---
+
 ## 26.12.12.4 · 2026-12-12 (Undeterred by Passing Clouds)
 
 ### New "Security and performance" section on the About page

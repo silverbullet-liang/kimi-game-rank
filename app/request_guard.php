@@ -126,7 +126,7 @@ function rg_page_headers()
 function rg_csp(): string
 {
     return "default-src 'self'; "
-        . "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://gcore.jsdelivr.net https://cdn.jsdelivr.net https://captcha.gurl.eu.org https://cap-pow.wuw.li; "
+        . "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://gcore.jsdelivr.net https://cdn.jsdelivr.net https://static.cloudflareinsights.com https://challenges.cloudflare.com; "
         . "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; "
         . "img-src 'self' data: blob: https:; "
         . "font-src 'self' data: https://cdn.jsdelivr.net; "
