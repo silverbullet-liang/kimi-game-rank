@@ -605,13 +605,21 @@ function renderAbout(container) {
           <span class="sec-go">${t('查看报告')} →</span>
           <span class="sec-meta">v26.12.12.4 · 2026-12-12 22:03</span>
         </a>
-        <a class="sec-card" href="https://app.diagnoseo.com/zh/tools/website-security-test/" target="_blank" rel="noopener noreferrer">
+        <a class="sec-card" href="${(window.__BASE || '')}/assets/reports/diagnoseo-security-2026-12-12.pdf" target="_blank" rel="noopener noreferrer">
           <span class="sec-logo"><img src="${(window.__BASE || '')}/assets/img/badge/diagnoseo.png" alt="DiagnoSEO" draggable="false" loading="lazy"></span>
           <span class="sec-grade g-c">C</span>
           <span class="sec-title">DiagnoSEO</span>
           <span class="sec-sub">${t('安全检测 64 分')}</span>
-          <span class="sec-go">${t('查看报告')} →</span>
+          <span class="sec-go">${t('查看报告 PDF')} →</span>
           <span class="sec-meta">v26.12.12.6 · 2026-12-12 22:47</span>
+        </a>
+        <a class="sec-card" href="https://t.bt.cn/result/dns/kimi-game-rank.de5.net.html?utm_campaign=boce_result&utm_source=boce_result" target="_blank" rel="noopener noreferrer">
+          <span class="sec-logo"><img src="${(window.__BASE || '')}/assets/img/badge/bt.svg" alt="宝塔 DNS" draggable="false" loading="lazy"></span>
+          <span class="sec-grade g-aplus">99.76%</span>
+          <span class="sec-title">${t('宝塔 DNS 测速')}</span>
+          <span class="sec-sub sec-dns">A 99.76% · AAAA 98.56% · MX 99.73%<br>TXT 99.24% · NS 99.50% · CNAME 0.24%</span>
+          <span class="sec-go">${t('查看明细')} →</span>
+          <span class="sec-meta">v26.12.12.8 · 2026-12-12 23:23</span>
         </a>
         <a class="sec-card" href="https://t.bt.cn/ssl/kimi-game-rank.de5.net.html?request=true" target="_blank" rel="noopener noreferrer">
           <span class="sec-logo"><img src="${(window.__BASE || '')}/assets/img/badge/bt.svg" alt="宝塔 SSL" draggable="false" loading="lazy"></span>

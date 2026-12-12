@@ -47,7 +47,10 @@ ck('宝塔测速成功率与链接', strpos($app, '87.78%') !== false && strpos(
 ck('ScyScan 报告链接', strpos($app, 'scyscan.com/report/1743596362987098671') !== false);
 ck('DiagnoSEO C 级已展示', strpos($app, 'DiagnoSEO') !== false && strpos($app, '安全检测 64 分') !== false);
 ck('宝塔 SSL 检测已展示', strpos($app, '宝塔 SSL 检测') !== false && strpos($app, 't.bt.cn/ssl/kimi-game-rank.de5.net.html') !== false);
-ck('每项标注版本与时间', substr_count($app, 'sec-meta') >= 4);
+ck('每项标注版本与时间', substr_count($app, 'sec-meta') >= 5);
+ck('宝塔 DNS 测速已展示', strpos($app, '宝塔 DNS 测速') !== false && strpos($app, 't.bt.cn/result/dns/kimi-game-rank.de5.net.html') !== false);
+ck('DiagnoSEO 指向站内 PDF', strpos($app, '/assets/reports/diagnoseo-security-2026-12-12.pdf') !== false);
+ck('DiagnoSEO PDF 文件存在', is_file($root . '/assets/reports/diagnoseo-security-2026-12-12.pdf'));
 foreach (array('myssl.png','bt.svg','scyscan.svg','diagnoseo.png') as $b) {
     ck('机构徽章文件存在 ' . $b, is_file($root . '/assets/img/badge/' . $b));
 }

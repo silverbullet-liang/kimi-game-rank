@@ -7,6 +7,15 @@ This site keeps evolving. Every version is recorded here — **what was added, w
 
 ---
 
+## 26.12.12.8 · 2026-12-12 (One Floor Higher)
+
+### Security and performance updates
+
+- Added Baota DNS test: A 99.76%, AAAA 98.56%, MX 99.73%, TXT 99.24%, NS 99.50%, CNAME 0.24%.
+- The DiagnoSEO report is now self-hosted as a PDF inside the site; tapping the badge opens the report file directly.
+
+---
+
 ## 26.12.12.7 · 2026-12-12 (A Village Beyond the Willows)
 
 ### Security and performance updates
