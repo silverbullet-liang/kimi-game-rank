@@ -7,6 +7,16 @@ This site keeps evolving. Every version is recorded here — **what was added, w
 
 ---
 
+## 26.12.12.6 · 2026-12-12 (Always a Step Further)
+
+### "Security and performance" redesigned on the About page
+
+- The four testing services are now official badge cards: MySSL A+, Baota speed test 87.78%, ScyScan B, and DiagnoSEO C (64 points).
+- Four columns on desktop, two on mobile; tap any badge to open the original report.
+- The DiagnoSEO findings are included: TLS, HSTS, anti-clickjacking and security.txt pass; remaining items are the inline exemptions in the content policy and sensitive paths listed in robots.txt.
+
+---
+
 ## 26.12.12.5 · 2026-12-12 (Gold Comes Only After Hard Sifting)
 
 ### Hardened security headers (per the ScyScan report)

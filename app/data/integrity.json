@@ -1,6 +1,6 @@
 {
-    "version": "26.12.12.5",
-    "at": "2026-12-12 14:25:50",
+    "version": "26.12.12.6",
+    "at": "2026-12-12 14:50:26",
     "algo": "sha256+md5",
     "files": {
         "index.php": {
@@ -14,9 +14,9 @@
             "size": 7727
         },
         "assets/js/app.js": {
-            "sha256": "4386f4af5c7f3b2a6a89848d533dcd3ac08e948ee3d528b56588c01a2f27bdc5",
-            "md5": "1977cae7375fc3e807536c664fa58784",
-            "size": 442421
+            "sha256": "7c3bd5b4567e1a2ba68f7164c6df12c114e57dcd41b9e72dfc940cc580391118",
+            "md5": "79bdb93a61bf1eed6123c708e207e73a",
+            "size": 443394
         },
         "assets/js/monitor.js": {
             "sha256": "29f23f3f587a2a768e1cf7c8eb2b6777db59809209512b245231e81e42a665ec",
@@ -79,13 +79,13 @@
             "size": 4601
         },
         "assets/css/app.css": {
-            "sha256": "0a5f58f2a963235fa52ce81effb29cbd282cb52dc129c76beeb8ef9b5b9b1a05",
-            "md5": "71fc09a1626339d5493f1d4659aad79f",
-            "size": 126984
+            "sha256": "7a35e7fb4bd999788eececc26bbd3aea01588a7e9bdf7df324b64fb2b336dc01",
+            "md5": "c7cc192da9aef3929a6c3582eb2aa3d2",
+            "size": 127297
         },
         "app/bootstrap.php": {
-            "sha256": "ccc1fcd9b9277d6b25b4474c89ffe73fa6947999dbc20aacda9ad525bbdeddc4",
-            "md5": "a1209666b9662677b5fc9c4f572074d7",
+            "sha256": "b411f6328b979a28be48aef400f5ac5befa6b0e1bdf0d78b56a61de418010973",
+            "md5": "2c5c6863c5134ba7a321985585107001",
             "size": 15404
         },
         "app/helpers.php": {
@@ -194,5 +194,5 @@
             "size": 12285
         }
     },
-    "sig": "1daef4f9cdeee75a17a2f0597c3db111db58cf87dce64ae160e3887fc61bd6cb"
+    "sig": "594df7f5a5b0770789355eb088d5da90a091ee3f8a756e537d1973d8a1cac4f7"
 }
