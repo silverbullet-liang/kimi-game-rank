@@ -369,6 +369,7 @@ html[data-skin="md3"] .lb-img { box-shadow: 0 12px 40px rgba(0, 0, 0, .5); }
 html[data-skin="md3"] .sec-card { border-radius: 16px; background: rgb(var(--mdui-color-surface-container-low, 247, 242, 250)); border-color: rgb(var(--mdui-color-outline-variant, 202, 196, 208)); }
 html[data-skin="md3"] .sec-logo { border-radius: 10px; }
 html[data-skin="md3"] .sec-grade { letter-spacing: 0; }
+html[data-skin="md3"] .sec-meta { color: rgb(var(--mdui-color-on-surface-variant, 73, 69, 79)); }
 html[data-skin="md3"] .g-aplus { color: rgb(var(--mdui-color-primary, 103, 80, 164)); }
 html[data-skin="md3"] .g-b { color: rgb(var(--mdui-color-secondary, 98, 91, 113)); }
 html[data-skin="md3"] .g-c { color: rgb(var(--mdui-color-tertiary, 125, 82, 96)); }

@@ -887,6 +887,7 @@ html[data-theme="dark"] .table th, html[data-theme="dark"] .table td { border-co
 .sec-title { font-size:13px; font-weight:600; }
 .sec-sub { font-size:11px; color:var(--text-3); }
 .sec-go { font-size:11px; color:var(--accent); margin-top:2px; }
+.sec-meta { font-size:10px; color:var(--text-3); margin-top:auto; padding-top:6px; letter-spacing:.01em; }
 .email-value .mail-icon { width:20px; height:20px; border-radius:50%; flex:none; object-fit:cover;
   user-select:none; -webkit-user-drag:none; outline:none; }
 .uid-cell { font-variant-numeric: tabular-nums; letter-spacing: 1px; font-size: 12.5px; }

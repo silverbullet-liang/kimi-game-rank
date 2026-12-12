@@ -587,6 +587,7 @@ function renderAbout(container) {
           <span class="sec-title">MySSL</span>
           <span class="sec-sub">SSL/TLS 配置检测</span>
           <span class="sec-go">${t('查看报告')} →</span>
+          <span class="sec-meta">v26.12.12.4 · 2026-12-12 22:03</span>
         </a>
         <a class="sec-card" href="https://t.bt.cn/result/http/kimi-game-rank.de5.net.html?utm_campaign=boce_result&utm_source=boce_result" target="_blank" rel="noopener noreferrer">
           <span class="sec-logo"><img src="${(window.__BASE || '')}/assets/img/badge/bt.svg" alt="宝塔" draggable="false" loading="lazy"></span>
@@ -594,13 +595,15 @@ function renderAbout(container) {
           <span class="sec-title">${t('宝塔拨测')}</span>
           <span class="sec-sub">${t('402 节点网站测速')}</span>
           <span class="sec-go">${t('查看明细')} →</span>
+          <span class="sec-meta">v26.12.12.4 · 2026-12-12 22:03</span>
         </a>
-        <a class="sec-card" href="https://www.scyscan.com/report/1743596362854366613/" target="_blank" rel="noopener noreferrer">
+        <a class="sec-card" href="https://www.scyscan.com/report/1743596362987098671/" target="_blank" rel="noopener noreferrer">
           <span class="sec-logo"><img src="${(window.__BASE || '')}/assets/img/badge/scyscan.svg" alt="ScyScan" draggable="false" loading="lazy"></span>
           <span class="sec-grade g-b">B</span>
           <span class="sec-title">ScyScan</span>
           <span class="sec-sub">${t('网站安全检测')}</span>
           <span class="sec-go">${t('查看报告')} →</span>
+          <span class="sec-meta">v26.12.12.4 · 2026-12-12 22:03</span>
         </a>
         <a class="sec-card" href="https://app.diagnoseo.com/zh/tools/website-security-test/" target="_blank" rel="noopener noreferrer">
           <span class="sec-logo"><img src="${(window.__BASE || '')}/assets/img/badge/diagnoseo.png" alt="DiagnoSEO" draggable="false" loading="lazy"></span>
@@ -608,6 +611,15 @@ function renderAbout(container) {
           <span class="sec-title">DiagnoSEO</span>
           <span class="sec-sub">${t('安全检测 64 分')}</span>
           <span class="sec-go">${t('查看报告')} →</span>
+          <span class="sec-meta">v26.12.12.6 · 2026-12-12 22:47</span>
+        </a>
+        <a class="sec-card" href="https://t.bt.cn/ssl/kimi-game-rank.de5.net.html?request=true" target="_blank" rel="noopener noreferrer">
+          <span class="sec-logo"><img src="${(window.__BASE || '')}/assets/img/badge/bt.svg" alt="宝塔 SSL" draggable="false" loading="lazy"></span>
+          <span class="sec-grade g-aplus">${t('最优')}</span>
+          <span class="sec-title">${t('宝塔 SSL 检测')}</span>
+          <span class="sec-sub">${t('证书链与 TLS 配置')}</span>
+          <span class="sec-go">${t('查看报告')} →</span>
+          <span class="sec-meta">v26.12.12.7 · 2026-12-12 23:13</span>
         </a>
       </div>
     </div>

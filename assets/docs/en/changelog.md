@@ -7,6 +7,18 @@ This site keeps evolving. Every version is recorded here — **what was added, w
 
 ---
 
+## 26.12.12.7 · 2026-12-12 (A Village Beyond the Willows)
+
+### Security and performance updates
+
+- Added Baota SSL certificate inspection (best rating) alongside the speed test item.
+- Every item now shows the version it was added in and the detection time, for easy comparison.
+- robots.txt slimmed down: internal directories are no longer listed, so security scanners do not treat it as leaking sensitive paths.
+- `unsafe-eval` removed from the content security policy (the site uses no eval); the exemption needed by inline scripts is kept.
+- CAA and DMARC records are both present; the earlier report reflected an older scan.
+
+---
+
 ## 26.12.12.6 · 2026-12-12 (Always a Step Further)
 
 ### "Security and performance" redesigned on the About page

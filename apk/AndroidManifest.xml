@@ -10,8 +10,8 @@
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.kimigame.deploy"
-    android:versionCode="2612126"
-    android:versionName="26.12.12.6">
+    android:versionCode="2612127"
+    android:versionName="26.12.12.7">
 
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35" />
 
