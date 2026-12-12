@@ -157,6 +157,12 @@ def main():
                                capture_output=True, text=True, timeout=60)
             if r.returncode != 0:
                 raise SystemExit(script + ' 未通过：\n' + r.stdout + r.stderr)
+    # 社区作品搜索：搜用户 / 按作者分页看作品，两个入口都要接线
+    if shutil.which('php'):
+        r = subprocess.run(['php', 'tools/verify_community_picker.php'], cwd=ROOT,
+                           capture_output=True, text=True, timeout=60)
+        if r.returncode != 0:
+            raise SystemExit('社区作品搜索自检未通过：\n' + r.stdout + r.stderr)
     # 验证通道探测阈值 + 脚本重试 + 8 次失败入口
     for script in ('tools/verify_captcha_probe.js', 'tools/verify_monitor_path.js'):
         r = subprocess.run(['node', script], cwd=ROOT,

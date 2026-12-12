@@ -7,6 +7,20 @@ This site keeps evolving. Every version is recorded here — **what was added, w
 
 ---
 
+## 26.12.13 · 2026-12-12 (Track by Clue)
+
+### New: find works by author
+
+- Both the admin panel's work collection area and the public submission page now support finding works by author: search for a community user first, then browse that person's works.
+- The author's work list loads page by page: the panel pulls the next page when you scroll to the end, and the submission page has a "Load more" button.
+- The original keyword search for works is kept intact; the two modes switch with one tap and do not interfere.
+
+### Other
+
+- The in-repo research document on Kimi community APIs has been updated to the latest version; the older draft was removed.
+
+---
+
 ## 26.12.12.1 · 2026-12-12 (Clear for All to See)
 
 ### Updated: two more hosting platforms recognised

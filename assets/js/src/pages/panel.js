@@ -727,11 +727,17 @@ function addWorkBlock() {
 
       <div class="cs-box">
         <label class="cs-label">从社区搜索并一键收录</label>
+        <div class="cs-tabs" id="csTabs">
+          <button type="button" class="cs-tab on" data-mode="work">${t('搜作品')}</button>
+          <button type="button" class="cs-tab" data-mode="user">${t('按作者找')}</button>
+        </div>
         <div class="tok-row">
           <input class="input" id="csq" placeholder="输入关键词，搜索 Kimi 社区作品" autocomplete="off">
           <button class="btn btn-sm" id="csBtn" type="button">搜索</button>
         </div>
         <p class="tiny muted" id="csHint">需先在上方「社区凭证」保存 cookie/token。每页 10 条，滚到列表底部自动加载下一页。</p>
+        <div class="cs-users" id="csUsers" hidden></div>
+        <button class="btn btn-sm" id="csBack" type="button" hidden>← ${t('返回用户列表')}</button>
         <div class="cs-list" id="csList" hidden></div>
         <div class="cs-more" id="csMore" hidden><span class="tiny muted" id="csMoreText"></span></div>
       </div>
@@ -746,10 +752,14 @@ function bindCommunitySearch(container) {
   const list = container.querySelector('#csList');
   const more = container.querySelector('#csMore');
   const moreText = container.querySelector('#csMoreText');
+  const tabs = container.querySelector('#csTabs');
+  const usersEl = container.querySelector('#csUsers');
+  const backBtn = container.querySelector('#csBack');
   if (!qEl || !btn || !list || !more) { return; }
 
   const PAGE = 10;
   let pool = [], shown = 0, cursor = '', q = '', busy = false;
+  let mode = 'work', selectedUser = null;
 
   const rowHtml = it => {
     const cover = it.cover
@@ -784,7 +794,8 @@ function bindCommunitySearch(container) {
     if (busy || !cursor) { return; }
     busy = true; paintMore();
     try {
-      const d = await api('admin', 'community_search', { q: q, page_token: cursor }, { timeout: 30000 });
+      const d = await api('admin', 'community_search',
+        { q: q, page_token: cursor, user_id: selectedUser ? selectedUser.user_id : '' }, { timeout: 30000 });
       (d.items || []).forEach(it => pool.push(it));
       cursor = d.next_page_token || '';
       busy = false;
@@ -795,25 +806,79 @@ function bindCommunitySearch(container) {
     }
   }
 
-  async function search() {
-    const val = qEl.value.trim();
-    if (!val) { toast('请输入搜索关键词', 'err'); return; }
-    q = val; pool = []; shown = 0; cursor = '';
-    list.innerHTML = ''; list.hidden = false; more.hidden = true;
+  async function searchUsers(val) {
+    usersEl.hidden = false; usersEl.innerHTML = '<p class="tiny muted">' + t('搜索用户中…') + '</p>';
+    list.hidden = true; backBtn.hidden = true; more.hidden = true;
     btnLoading(btn, true);
     try {
-      const d = await api('admin', 'community_search', { q: q }, { timeout: 30000 });
+      const d = await api('admin', 'community_users', { q: val }, { timeout: 30000 });
+      const us = d.users || [];
+      if (!us.length) { usersEl.innerHTML = '<p class="tiny muted" style="padding:8px">' + t('没有找到这个用户') + '</p>'; return; }
+      usersEl.innerHTML = us.map(u =>
+        '<div class="cs-user" data-id="' + esc(u.user_id) + '" data-name="' + esc(u.name) + '">'
+        + (u.avatar ? '<img src="' + esc(u.avatar) + '" alt="" loading="lazy" referrerpolicy="no-referrer" draggable="false">' : '<span class="cs-noimg"></span>')
+        + '<span>' + esc(u.name) + '</span></div>').join('');
+    } catch (e) {
+      usersEl.innerHTML = '<p class="tiny muted" style="padding:8px">' + esc(e.message) + '</p>';
+    } finally { btnLoading(btn, false); }
+  }
+
+  function pickUser(id, name) {
+    selectedUser = { user_id: id, name: name };
+    qEl.value = name; qEl.readOnly = true;
+    q = name; pool = []; shown = 0; cursor = '';
+    usersEl.hidden = true; list.innerHTML = ''; list.hidden = false; backBtn.hidden = false;
+    loadWorks();
+  }
+
+  async function loadWorks() {
+    pool = []; shown = 0; cursor = '';
+    list.innerHTML = '<p class="tiny muted" style="padding:8px">' + t('正在加载作品…') + '</p>';
+    more.hidden = true;
+    btnLoading(btn, true);
+    try {
+      const d = await api('admin', 'community_search',
+        { q: q, user_id: selectedUser.user_id }, { timeout: 30000 });
       pool = (d.items || []).slice();
       cursor = d.next_page_token || '';
       if (!pool.length) {
-        list.innerHTML = '<p class="tiny muted" style="padding:8px">没有搜到相关作品</p>';
+        list.innerHTML = '<p class="tiny muted" style="padding:8px">' + t('这位作者没有可收录的作品') + '</p>';
         paintMore();
-      } else { append(); }
+      } else { list.innerHTML = ''; append(); }
     } catch (e) {
       list.innerHTML = '<p class="tiny muted" style="padding:8px">' + esc(e.message) + '</p>';
       paintMore();
     } finally { btnLoading(btn, false); }
   }
+
+  function resetMode(next) {
+    mode = next; selectedUser = null; pool = []; shown = 0; cursor = ''; qEl.readOnly = false;
+    list.innerHTML = ''; list.hidden = true; usersEl.hidden = true;
+    backBtn.hidden = true; more.hidden = true;
+    tabs.querySelectorAll('.cs-tab').forEach(el => el.classList.toggle('on', el.dataset.mode === mode));
+    qEl.placeholder = mode === 'user' ? t('输入用户名，搜索 Kimi 社区作者') : t('输入关键词，搜索 Kimi 社区作品');
+  }
+
+  async function search() {
+    const val = qEl.value.trim();
+    if (!val) { toast(mode === 'user' ? '请输入用户名' : '请输入搜索关键词', 'err'); return; }
+    q = val;
+    if (mode === 'user' && !selectedUser) { await searchUsers(val); return; }
+    await loadWorks();
+  }
+
+  tabs.addEventListener('click', e => {
+    const b = e.target.closest('.cs-tab');
+    if (b) { resetMode(b.dataset.mode); qEl.value = ''; }
+  });
+  usersEl.addEventListener('click', e => {
+    const row = e.target.closest('.cs-user');
+    if (row) { pickUser(row.dataset.id, row.dataset.name); }
+  });
+  backBtn.addEventListener('click', () => {
+    selectedUser = null; qEl.readOnly = false; list.innerHTML = ''; list.hidden = true;
+    backBtn.hidden = true; usersEl.hidden = false;
+  });
 
   btn.addEventListener('click', search);
   qEl.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); search(); } });

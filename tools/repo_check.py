@@ -26,7 +26,7 @@ FORBIDDEN = [
     'storage/backups/*', 'storage/logs/*', 'storage/cache/*', 'storage/uploads/*',
     'storage/*.lock', 'storage/schema_checked.txt',
     'docs/archive/*',                          # 历史归档
-    'docs/Kimi API详解与研究指南.md',           # 逆向研究稿
+    'docs/Kimi_Android_API_逆向文档.md',           # 逆向研究稿
     '*.zip',                                   # 交付包
 ]
 ALLOW = ['storage/logs/.gitkeep', 'storage/cache/.gitkeep',

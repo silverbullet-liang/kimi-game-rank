@@ -85,8 +85,12 @@ export async function renderSubmit(container) {
     </div>
 
     <div class="card">
-      <div class="card-title">第二步 · 搜索作品</div>
+      <div class="card-title">第二步 · 搜索作品或作者</div>
       <p class="tiny muted">在 Kimi 社区里搜，选中后自动填好下面的表单。</p>
+      <div class="sb-tabs" id="sbTabs">
+        <button type="button" class="sb-tab on" data-mode="work">${t('搜作品')}</button>
+        <button type="button" class="sb-tab" data-mode="user">${t('按作者找')}</button>
+      </div>
       <div class="field">
         <div class="sb-row">
           <input class="input" id="sbSearch" style="flex:1;min-width:0" placeholder="${t('作品名称 / 关键词')}" autocomplete="off">
@@ -94,6 +98,8 @@ export async function renderSubmit(container) {
         </div>
       </div>
       <div id="sbHits"></div>
+      <button class="btn btn-sm" id="sbMore" type="button" hidden>${t('加载更多')}</button>
+      <button class="btn btn-sm" id="sbBack" type="button" hidden>← ${t('返回用户列表')}</button>
     </div>
 
     <div class="card">
@@ -187,21 +193,13 @@ export async function renderSubmit(container) {
     }
   });
 
-  /* ---------- Kimi 社区搜索 ---------- */
-  let timer = 0, seq = 0;
-  const runSearch = async () => {
-    {
-      const q = $('sbSearch').value.trim();
-      const token = tokenEl.value.trim();
-      if (!token) { hits.innerHTML = '<p class="tiny muted">请先在上方填写登录态，然后才能搜索社区。</p>'; return; }
-      const my = ++seq;
-      hits.innerHTML = '<p class="tiny muted">搜索中…</p>';
-      try {
-        const d = await api('submit', 'community_search', { q, token }, { silent: true });
-        if (my !== seq) { return; }
-        const list = (d && d.list) || [];
-        if (!list.length) { hits.innerHTML = '<p class="tiny muted">社区里没有找到匹配的作品。</p>'; return; }
-        hits.innerHTML = list.map(it => `
+  /* ---------- Kimi 社区搜索：搜作品 / 按作者找 ---------- */
+  let timer = 0, seq = 0, mode = 'work', selectedUser = null, workCursor = '', workBusy = false;
+  const moreBtn = $('sbMore');
+  const backBtn = $('sbBack');
+  const tabsEl = $('sbTabs');
+
+  const hitHtml = it => `
           <div class="sb-hit${it.exists ? ' is-exists' : ''}" data-id="${esc(it.community_id)}"
                data-title="${esc(it.title)}" data-cover="${esc(it.cover || '')}">
             ${it.cover ? `<img src="${esc(it.cover)}" alt="" loading="lazy" draggable="false">` : '<span class="sb-noimg"></span>'}
@@ -210,15 +208,50 @@ export async function renderSubmit(container) {
               <span class="tiny muted">${esc(it.author || '')} · ${esc(it.community_id)}</span>
             </div>
             <span class="sb-tag">${it.exists ? '已在榜' : t('选择')}</span>
+          </div>`;
+
+  async function runUserSearch(q, token, my) {
+    const d = await api('submit', 'community_users', { q, token }, { silent: true });
+    if (my !== seq) { return; }
+    const us = (d && d.list) || [];
+    hits.innerHTML = !us.length ? '<p class="tiny muted">没有找到这个用户。</p>' : us.map(u => `
+          <div class="sb-user" data-id="${esc(u.user_id)}" data-name="${esc(u.name)}">
+            ${u.avatar ? `<img src="${esc(u.avatar)}" alt="" loading="lazy" draggable="false">` : '<span class="sb-noimg"></span>'}
+            <div class="sb-hit-main"><b>${esc(u.name)}</b><span class="tiny muted">${esc(u.user_id)}</span></div>
+            <span class="sb-tag">${t('选择')}</span>
           </div>`).join('');
-      } catch (e) {
-        if (my === seq) { hits.innerHTML = '<p class="tiny muted">' + esc(e.message || t('搜索失败')) + '</p>'; }
-      }
+  }
+
+  async function loadWorks(q, token, my, cursor) {
+    const d = await api('submit', 'community_search',
+      { q, token, user_id: selectedUser ? selectedUser.user_id : '', page_token: cursor }, { silent: true });
+    if (my !== seq) { return; }
+    const list = (d && d.list) || [];
+    workCursor = (d && d.page_token) || '';
+    const html = list.map(hitHtml).join('');
+    if (cursor) { hits.insertAdjacentHTML('beforeend', html); }
+    else { hits.innerHTML = html || '<p class="tiny muted">' + (selectedUser ? '这位作者没有可提交的作品。' : '社区里没有找到匹配的作品。') + '</p>'; }
+    moreBtn.hidden = !workCursor;
+  }
+
+  const runSearch = async () => {
+    const q = $('sbSearch').value.trim();
+    const token = tokenEl.value.trim();
+    if (!token) { hits.innerHTML = '<p class="tiny muted">请先在上方填写登录态，然后才能搜索社区。</p>'; return; }
+    if (!q) { hits.innerHTML = '<p class="tiny muted">' + (mode === 'user' ? '请输入用户名。' : '请输入关键词。') + '</p>'; return; }
+    const my = ++seq;
+    hits.innerHTML = '<p class="tiny muted">搜索中…</p>';
+    moreBtn.hidden = true;
+    try {
+      if (mode === 'user' && !selectedUser) { await runUserSearch(q, token, my); return; }
+      await loadWorks(q, token, my, '');
+    } catch (e) {
+      if (my === seq) { hits.innerHTML = '<p class="tiny muted">' + esc(e.message || t('搜索失败')) + '</p>'; }
     }
   };
   $('sbSearch').addEventListener('input', () => {
     clearTimeout(timer);
-    if (!$('sbSearch').value.trim()) { hits.innerHTML = ''; return; }
+    if (!$('sbSearch').value.trim()) { hits.innerHTML = ''; moreBtn.hidden = true; return; }
     timer = setTimeout(runSearch, 380);
   });
   $('sbSearch').addEventListener('keydown', (e) => {
@@ -226,7 +259,40 @@ export async function renderSubmit(container) {
   });
   $('sbSearchGo').addEventListener('click', () => { clearTimeout(timer); runSearch(); });
 
+  tabsEl.addEventListener('click', e => {
+    const b = e.target.closest('.sb-tab');
+    if (!b) { return; }
+    mode = b.dataset.mode; selectedUser = null; workCursor = ''; seq++;
+    $('sbSearch').readOnly = false;
+    hits.innerHTML = ''; moreBtn.hidden = true; backBtn.hidden = true;
+    $('sbSearch').value = '';
+    $('sbSearch').placeholder = mode === 'user' ? t('用户名 / 昵称') : t('作品名称 / 关键词');
+    tabsEl.querySelectorAll('.sb-tab').forEach(el => el.classList.toggle('on', el === b));
+  });
+  backBtn.addEventListener('click', () => {
+    selectedUser = null; workCursor = ''; seq++; $('sbSearch').readOnly = false;
+    hits.innerHTML = ''; moreBtn.hidden = true; backBtn.hidden = true;
+    $('sbSearch').value = '';
+  });
+  moreBtn.addEventListener('click', async () => {
+    if (workBusy || !workCursor) { return; }
+    workBusy = true; moreBtn.textContent = t('加载中…');
+    const my = seq;
+    try { await loadWorks($('sbSearch').value.trim(), tokenEl.value.trim(), my, workCursor); }
+    catch (e) { if (my === seq) { toast(e.message, 'bad'); } }
+    finally { workBusy = false; moreBtn.textContent = t('加载更多'); }
+  });
+
   hits.addEventListener('click', (e) => {
+    const u = e.target.closest('.sb-user');
+    if (u) {
+      selectedUser = { user_id: u.dataset.id, name: u.dataset.name };
+      $('sbSearch').value = selectedUser.name; $('sbSearch').readOnly = true;
+      backBtn.hidden = false;
+      hits.innerHTML = ''; moreBtn.hidden = true;
+      runSearch();
+      return;
+    }
     const row = e.target.closest('.sb-hit');
     if (!row) { return; }
     $('sbId').value = row.dataset.id;

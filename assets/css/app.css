@@ -908,6 +908,19 @@ html[data-theme="dark"] .table th, html[data-theme="dark"] .table td { border-co
 .cs-title { font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cs-add { flex: 0 0 auto; }
 .cs-more { padding: 8px 0; text-align: center; }
+/* 社区搜索：作品 / 作者两种模式 */
+.cs-tabs, .sb-tabs { display:flex; gap:6px; margin:8px 0 2px; }
+.cs-tab, .sb-tab { border:1px solid var(--border); background:transparent; color:var(--text-2);
+  font:inherit; font-size:12px; padding:5px 12px; border-radius:999px; cursor:pointer; }
+.cs-tab.on, .sb-tab.on { background:var(--tab-active-bg); color:var(--tab-active-fg); border-color:transparent; }
+.cs-user, .sb-user { display:flex; align-items:center; gap:10px; padding:9px 6px;
+  border-bottom:1px solid var(--border-soft); cursor:pointer; }
+.cs-user:last-child, .sb-user:last-child { border-bottom:0; }
+.cs-user:hover, .sb-user:hover { opacity:.72; }
+.cs-user img, .sb-user img { width:36px; height:36px; border-radius:50%; object-fit:cover; flex:none;
+  user-select:none; -webkit-user-drag:none; outline:none; }
+.cs-user .cs-noimg, .sb-user .sb-noimg { width:36px; height:36px; border-radius:50%; flex:none; }
+.cs-user .cs-uname { font-size:13px; }
 
 .ai-flow { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
 .ai-flow:empty { display: none; margin-bottom: 0; }
@@ -1654,6 +1667,7 @@ html[data-theme="dark"] .mon-app { --mok:#4ade80; --mwarn:#fbbf24; --mbad:#f8717
 .sb-hit.is-exists { opacity:.6; }
 .sb-hit.is-exists .sb-tag { background: rgba(0,0,0,.06); color: var(--text-3); }
 .input[readonly] { background: var(--border-soft); cursor: default; color: var(--text-2); }
+#sbMore, #sbBack, #csBack { margin-top:8px; }
 
 /* 文档页内嵌视频（doc.js 的 biliEmbed） */
 .bili-embed{position:relative;margin:20px 0;border:1px solid var(--line);background:#000;aspect-ratio:16/9;overflow:hidden}

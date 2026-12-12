@@ -4,7 +4,7 @@
  * ------------------------------------------------------------
  * POST {base}/apiv2/{service}/{method}   Content-Type: application/connect+json
  * 认证：Authorization: Bearer <accessToken> + x-msh-* 头
- * 端点与字段依据 docs/Kimi API详解与研究指南.md
+ * 端点与字段依据 docs/Kimi_Android_API_逆向文档.md
  */
 declare(strict_types=1);
 
@@ -83,12 +83,87 @@ function kimi_feed_category(string $c): string
     return isset($map[$k]) ? $map[$k] : strtoupper($c);
 }
 
-function kimi_list_feeds(string $token, string $category = 'recommend', string $pageToken = '', int $pageSize = 0): array
+function kimi_list_feeds(string $token, string $category = 'recommend', string $pageToken = '', int $pageSize = 0, string $userId = ''): array
 {
     $payload = array('sessionId' => 'feed-' . time(), 'category' => kimi_feed_category($category));
     if ($pageSize > 0) { $payload['pageSize'] = $pageSize; }
     if ($pageToken !== '') { $payload['pageToken'] = $pageToken; }
+    if ($userId !== '') { $payload['userId'] = $userId; }
     return kimi_call('moment.v1.FeedService/ListFeeds', $payload, $token);
+}
+
+/** 搜索社区用户：moment.v1.SearchService/SearchUsers */
+function kimi_search_users(string $token, string $query, string $pageToken = '', int $pageSize = 20): array
+{
+    $payload = array('query' => $query, 'pageSize' => $pageSize);
+    if ($pageToken !== '') { $payload['pageToken'] = $pageToken; }
+    return kimi_call('moment.v1.SearchService/SearchUsers', $payload, $token);
+}
+
+/** 分页游标：社区各接口字段名不完全一致，统一取一处 */
+function kimi_next_token(array $resp): string
+{
+    foreach (array('nextPageToken', '_nextPageToken', 'pageToken') as $k) {
+        if (!empty($resp[$k]) && is_string($resp[$k])) { return (string)$resp[$k]; }
+    }
+    return '';
+}
+
+/** 搜索结果里的 CommentAuthor → 本站用户条目 */
+function kimi_normalize_user(array $u): array
+{
+    return array(
+        'user_id' => isset($u['userId']) ? (string)$u['userId'] : '',
+        'name'    => isset($u['name']) ? (string)$u['name'] : '',
+        'avatar'  => isset($u['avatarImage']['url']) ? (string)$u['avatarImage']['url'] : '',
+    );
+}
+
+/**
+ * 作品候选：传 userId 走用户主页（FEED_CATEGORY_USER_PUBLISH），否则按关键词搜索。
+ * 统一归一化后返回 items + next_page_token，供控制面板收录与公开提交页共用。
+ */
+function kimi_candidate_payload(string $query, string $pageToken = '', string $userId = '', int $pageSize = 10): array
+{
+    if ($userId !== '') {
+        $payload = array('sessionId' => 'feed-' . time(), 'category' => kimi_feed_category('publish'), 'userId' => $userId);
+    } else {
+        $payload = array('query' => $query);
+    }
+    if ($pageSize > 0) { $payload['pageSize'] = $pageSize; }
+    if ($pageToken !== '') { $payload['pageToken'] = $pageToken; }
+    return $payload;
+}
+
+function kimi_candidate_items(string $token, string $query, string $pageToken = '', string $userId = '', int $pageSize = 10): array
+{
+    $path = $userId !== '' ? 'moment.v1.FeedService/ListFeeds' : 'moment.v1.SearchService/SearchMoments';
+    $resp = kimi_call($path, kimi_candidate_payload($query, $pageToken, $userId, $pageSize), $token);
+    $rows = isset($resp['feeds']) && is_array($resp['feeds']) ? $resp['feeds']
+          : (isset($resp['moments']) && is_array($resp['moments']) ? $resp['moments'] : array());
+    $items = array();
+    foreach ($rows as $m) {
+        if (!is_array($m)) { continue; }
+        $it = kimi_normalize_item($m);
+        if ($it['community_id'] === '') { continue; }
+        $title = trim((string)$it['title']);
+        if ($title === '') { $title = trim(mb_substr((string)$it['intro'], 0, 40, 'UTF-8')); }
+        if ($title === '') { $title = '（无标题）'; }
+        $items[] = array(
+            'community_id' => (string)$it['community_id'],
+            'title'        => $title,
+            'author'       => (string)$it['author_name'],
+            'intro'        => mb_substr((string)$it['intro'], 0, 120, 'UTF-8'),
+            'cover'        => !empty($it['images'][0]) ? (string)$it['images'][0] : '',
+            'like_num'     => (int)$it['like_num'],
+            'comment_num'  => (int)$it['comment_num'],
+            'exists'       => false,
+        );
+    }
+    return array(
+        'items'          => $items,
+        'next_page_token' => kimi_next_token($resp),
+    );
 }
 
 function kimi_get_feed(string $token, string $feedId, string $feedType = 'FEED_TYPE_MOMENT'): array

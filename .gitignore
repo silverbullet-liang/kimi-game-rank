@@ -10,7 +10,7 @@ app/data/moderation_allow.txt
 
 # ---------- 内部归档与逆向研究稿（不对外） ----------
 docs/archive/
-docs/Kimi API详解与研究指南.md
+docs/Kimi_Android_API_逆向文档.md
 
 # ---------- 构建与交付产物 ----------
 *.zip

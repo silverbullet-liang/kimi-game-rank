@@ -106,34 +106,14 @@ switch ($action) {
     case 'community_search': {
         require_panel();
         $q = trim(nfc_normalize(param_str('q', '')));
-        if ($q === '') { fail(400, '请输入搜索关键词'); }
+        $uid = trim(param_str('user_id', ''));
+        if ($q === '' && $uid === '') { fail(400, '请输入搜索关键词'); }
         $token = admin_actor_token();
         if ($token === '') { fail(400, '请先在上方「社区凭证」里填写并保存 cookie/token'); }
         try {
-            $resp = kimi_search($token, $q, trim(param_str('page_token', '')), 10);   // 每页 10 条（接口原生 pageSize）
-        } catch (Exception $e) {
-            fail_raw(400, $e->getMessage());
-        }
-        $moments = isset($resp['moments']) && is_array($resp['moments']) ? $resp['moments'] : array();
-        $items = array();
-        foreach ($moments as $m) {
-            if (!is_array($m)) { continue; }
-            $it = kimi_normalize_item($m);
-            if ($it['community_id'] === '') { continue; }
-            $title = trim((string)$it['title']);
-            if ($title === '') { $title = trim(mb_substr((string)$it['intro'], 0, 40, 'UTF-8')); }
-            if ($title === '') { $title = '（无标题）'; }
-            $items[] = array(
-                'community_id' => (string)$it['community_id'],
-                'title'        => $title,
-                'author'       => (string)$it['author_name'],
-                'intro'        => mb_substr((string)$it['intro'], 0, 120, 'UTF-8'),
-                'cover'        => !empty($it['images'][0]) ? (string)$it['images'][0] : '',
-                'like_num'     => (int)$it['like_num'],
-                'comment_num'  => (int)$it['comment_num'],
-                'exists'       => false,
-            );
-        }
+            $r = kimi_candidate_items($token, $q, trim(param_str('page_token', '')), $uid, 10);
+        } catch (Exception $e) { fail_raw(400, $e->getMessage()); }
+        $items = $r['items'];
         /* 一次性标记哪些已收录，避免重复点「添加」 */
         if ($items) {
             $ids = array_map(function ($x) { return $x['community_id']; }, $items);
@@ -141,15 +121,34 @@ switch ($action) {
             try {
                 $has = db_all('SELECT community_id FROM works WHERE community_id IN (' . $ph . ')', $ids);
                 $set = array();
-                foreach ((array)$has as $r) { $set[(string)$r['community_id']] = true; }
+                foreach ((array)$has as $row) { $set[(string)$row['community_id']] = true; }
                 foreach ($items as $i => $x) { $items[$i]['exists'] = isset($set[$x['community_id']]); }
             } catch (Throwable $e) { /* 标记失败不阻断搜索 */ }
         }
-        $next = '';
-        foreach (array('nextPageToken', '_nextPageToken', 'pageToken') as $k) {
-            if (!empty($resp[$k]) && is_string($resp[$k])) { $next = (string)$resp[$k]; break; }
+        ok(array('items' => $items, 'count' => count($items),
+                 'next_page_token' => $r['next_page_token'], 'q' => $q, 'user_id' => $uid));
+        break;
+    }
+
+    /* 搜索社区用户：选人后按用户列出作品，供面板「按作者找」 */
+    case 'community_users': {
+        require_panel();
+        $q = trim(nfc_normalize(param_str('q', '')));
+        if ($q === '') { fail(400, '请输入用户名'); }
+        $token = admin_actor_token();
+        if ($token === '') { fail(400, '请先在上方「社区凭证」里填写并保存 cookie/token'); }
+        try {
+            $resp = kimi_search_users($token, $q, trim(param_str('page_token', '')), 20);
+        } catch (Exception $e) { fail_raw(400, $e->getMessage()); }
+        $users = array();
+        foreach ((array)($resp['users'] ?? array()) as $u) {
+            if (!is_array($u)) { continue; }
+            $x = kimi_normalize_user($u);
+            if ($x['user_id'] === '') { continue; }
+            if ($x['name'] === '') { $x['name'] = $x['user_id']; }
+            $users[] = $x;
         }
-        ok(array('items' => $items, 'count' => count($items), 'next_page_token' => $next, 'q' => $q));
+        ok(array('users' => $users, 'next_page_token' => kimi_next_token($resp)));
         break;
     }
 
