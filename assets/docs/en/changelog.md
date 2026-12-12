@@ -7,7 +7,7 @@ This site keeps evolving. Every version is recorded here — **what was added, w
 
 ---
 
-## 26.12.13 · 2026-12-12 (Track by Clue)
+## 26.12.13 · 2026-12-12 (A Thousand Miles in Search)
 
 ### New: find works by author
 
