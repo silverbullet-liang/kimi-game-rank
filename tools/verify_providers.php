@@ -40,6 +40,11 @@ ck('事件委托一次绑定', strpos($app, "pGrid.addEventListener('click'") !=
 ck('LOGO 纳入完整性签名', strpos($integ, "'assets/img/providers/ima.png'") !== false);
 ck('UApiPro LOGO 已登记', strpos($app, "['uapis', 'UApiPro'") !== false);
 ck('UApiPro LOGO 文件存在', is_file($dir . '/uapis.png'));
+ck('关于页有安全与性能区块', strpos($app, '安全与性能') !== false);
+ck('MySSL 评级 A+ 已展示', strpos($app, 'MySSL 评级 A+') !== false);
+ck('MySSL 二维码文件存在', is_file($root . '/assets/img/security/myssl-qr.png'));
+ck('宝塔测速成功率与链接', strpos($app, '87.78%') !== false && strpos($app, 't.bt.cn/result/http/kimi-game-rank.de5.net.html') !== false);
+ck('ScyScan 报告链接', strpos($app, 'scyscan.com/report/1743596362854366613') !== false);
 $up = @getimagesize($dir . '/uapis.png');
 ck('UApiPro LOGO 为 360×112 横版', is_array($up) && (int)$up[0] === 360 && (int)$up[1] === 112);
 

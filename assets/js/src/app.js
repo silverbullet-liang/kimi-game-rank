@@ -578,6 +578,25 @@ function renderAbout(container) {
     </div>
 
     <div class="card">
+      <div class="card-title">${icon(I.rule)}${t('安全与性能')}</div>
+      <div class="sec-grid">
+        <a class="sec-item" href="https://myssl.com/kimi-game-rank.de5.net" target="_blank" rel="noopener noreferrer">
+          <img class="sec-qr" src="${(window.__BASE || '')}/assets/img/security/myssl-qr.png" alt="MySSL A+ 检测二维码" draggable="false" loading="lazy">
+          <span class="sec-main"><b>MySSL 评级 A+</b><span class="tiny muted">SSL/TLS 配置检测 · 扫码或点击查看报告</span></span>
+        </a>
+        <a class="sec-item" href="https://t.bt.cn/result/http/kimi-game-rank.de5.net.html?utm_campaign=boce_result&utm_source=boce_result" target="_blank" rel="noopener noreferrer">
+          <span class="sec-badge">87.78%</span>
+          <span class="sec-main"><b>宝塔测速 成功率 87.78%</b><span class="tiny muted">多节点网站测速 · 点击查看明细</span></span>
+        </a>
+        <a class="sec-item" href="https://www.scyscan.com/report/1743596362854366613/" target="_blank" rel="noopener noreferrer">
+          <span class="sec-badge b">B</span>
+          <span class="sec-main"><b>ScyScan 安全检测 B 级</b><span class="tiny muted">第三方安全评估 · 点击查看报告</span></span>
+        </a>
+      </div>
+      <p class="tiny muted">${t('评级与数据来自第三方检测平台，会随站点配置与网络环境变化。')}</p>
+    </div>
+
+    <div class="card">
       <div class="card-title">${icon(I.users)}${t('参考与借鉴')}</div>
       <div class="credit-row"><span class="credit-k">${t('参考 / 借鉴')}</span><span class="credit-v">${t('普普通通的人（Kimi 社区游戏排行榜）')}</span></div>
       <p class="tiny muted">${t('榜单的形态与选题受社区同好整理的游戏榜单启发；本站的抓取、六维评分算法与全部代码均为自行实现。')}</p>

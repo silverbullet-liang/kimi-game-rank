@@ -366,6 +366,9 @@ html[data-skin="md3"] .lb-close,
 html[data-skin="md3"] .iv-close { color: #fff; }
 html[data-skin="md3"] .lb-img { box-shadow: 0 12px 40px rgba(0, 0, 0, .5); }
 /* 设备风险三档 / 在线离线：语义固定 */
+html[data-skin="md3"] .sec-item { border-radius: 12px; background: rgb(var(--mdui-color-surface-container-low, 247, 242, 250)); border-color: rgb(var(--mdui-color-outline-variant, 202, 196, 208)); }
+html[data-skin="md3"] .sec-badge { border-radius: 12px; background: rgb(var(--mdui-color-secondary-container, 232, 222, 248)); color: rgb(var(--mdui-color-on-secondary-container, 29, 25, 43)); }
+html[data-skin="md3"] .sec-qr { border-radius: 12px; }
 html[data-skin="md3"] .email-value .mail-icon { border-radius: 50%; background: rgb(var(--mdui-color-surface-variant, 231, 224, 236)); }
 html[data-skin="md3"] .dev-risk.rk-yellow { background: rgba(232, 163, 61, .16); color: #b4781c; }
 html[data-skin="md3"] .dev-risk.rk-orange { background: rgba(224, 114, 45, .16); color: #c05a1c; }

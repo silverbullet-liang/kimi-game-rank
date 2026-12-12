@@ -7,6 +7,17 @@ This site keeps evolving. Every version is recorded here — **what was added, w
 
 ---
 
+## 26.12.12.4 · 2026-12-12 (Undeterred by Passing Clouds)
+
+### New "Security and performance" section on the About page
+
+- MySSL rating A+ with a QR code; scan or tap to see the full report.
+- Baota speed test success rate 87.78%; tap to see the per-node details.
+- ScyScan security grade B; tap to see the third-party report.
+- All three come from third-party platforms and change with site configuration and network conditions.
+
+---
+
 ## 26.12.12.3 · 2026-12-12 (Gold Only After the Sand Is Washed)
 
 ### Faster first paint
