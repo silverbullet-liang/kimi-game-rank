@@ -80,6 +80,7 @@ function smart_link_trusted_hosts(): array
         'lovable.app', 'lovable.dev', 'bolt.host',   // 主流 AI 建站
         'space.mcode.cn',                            // MiniMax 的作品部署空间
         'figma.site', 'base44.app', 'notion.site',   // 设计 / 建站平台
+        'deed.page', 'html2.link',                   // 常用 HTML 托管短域
         'ai.studio', 'aistudio.google.com',          // Google AI Studio 部署的应用
         // ---- 静态托管 / 开发者平台 ----
         'github.io', 'githubusercontent.com', 'gitlab.io', 'gitee.io',
@@ -465,7 +466,8 @@ function smart_link_priority(string $url): int
     if (smart_link_host_in($host, array('miaoda.online', 'miaoda.cn', 'appmiaoda.com', 'upma.site'))) { return 30; }
     if (smart_link_host_in($host, array('coze.site', 'claude.site', 'ai.studio', 'figma.site',
                                        'base44.app', 'notion.site', 'lovable.app', 'bolt.host',
-                                       'space.mcode.cn'))) { return 20; }
+                                       'space.mcode.cn',
+                                       'deed.page', 'html2.link'))) { return 20; }
     if (smart_link_host_trusted($url)) { return 10; }
     return 1;
 }

@@ -7,6 +7,16 @@ This site keeps evolving. Every version is recorded here — **what was added, w
 
 ---
 
+## 26.12.12.1 · 2026-12-12 (Clear for All to See)
+
+### Updated: two more hosting platforms recognised
+
+- deed.page and html2.link are now registered as work hosts. Links on these domains are no longer treated as hop pages to be replaced, and can be used directly as work sources.
+- Both are also listed as strong platform-share signals: a link to them found inside a hop page is recognised as the real work address.
+- Six new self-checks were added (host list, priority, hop-card recognition); all 53 pass.
+
+---
+
 ## 26.12.12 · 2026-12-12 (No Need to Look Outside)
 
 ### Fixed: no more route probing for human verification

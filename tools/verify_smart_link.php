@@ -102,6 +102,12 @@ ok('跳转目标不在平台分享型域名 → 不判跳转页', !smart_link_lo
 /* ---------- MiniMax 作品空间 ---------- */
 ok('MiniMax 作品空间算作品宿主', smart_link_host_trusted('https://abc.space.mcode.cn/x'));
 ok('MiniMax 作品空间进平台分享型白名单', smart_link_priority('https://abc.space.mcode.cn/') >= 20);
+ok('deed.page 进平台分享型白名单', smart_link_priority('https://abc.deed.page/') >= 20);
+ok('html2.link 进平台分享型白名单', smart_link_priority('https://abc.html2.link/') >= 20);
+ok('deed.page 是作品宿主', smart_link_host_trusted('https://abc.deed.page/'));
+ok('html2.link 是作品宿主', smart_link_host_trusted('https://abc.html2.link/'));
+ok('deed.page 跳转卡可识别', smart_link_looks_like_jump('<title>Demo</title><div>打开作品</div><a href="https://a.deed.page/x">进入</a>'));
+ok('html2.link 跳转卡可识别', smart_link_looks_like_jump('<title>Demo</title><div>打开作品</div><a href="https://a.html2.link/x">进入</a>'));
 ok('来源在 MiniMax 作品空间 → 不替换', smart_link_resolve($LOADING, 'https://abc.space.mcode.cn/') === '');
 ok('跳转到 MiniMax 作品空间 → 识别', smart_link_resolve(
     '<html><body><h1>加载中</h1><canvas id="c"></canvas><script>location.href="https://abc.space.mcode.cn/";</script></body></html>',
