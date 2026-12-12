@@ -41,6 +41,8 @@ AddDefaultCharset UTF-8
     RewriteRule ^api/([a-zA-Z0-9_-]+)/?$ api/$1.php [L,QSA]
 
     # SEO 端点：动态生成（按当前域名给出正确的 Sitemap 地址；镜像站 Disallow All）
+    RewriteRule ^\.well-known/security\.txt$ security.php [L]
+    RewriteRule ^security\.txt$ security.php [L]
     RewriteRule ^robots\.txt$ robots.php [L]
     RewriteRule ^sitemap\.xml$ sitemap.php [L]
 

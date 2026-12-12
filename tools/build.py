@@ -171,6 +171,27 @@ def main():
 
     print('构建完成 → assets/js/app.js')
     print('  大小：%.1f KB' % (len(merged.encode('utf-8')) / 1024))
+
+    # 产物压缩：esbuild --minify（只压不改逻辑）。esbuild 不可用时跳过，绝不阻断构建。
+    # 首屏最大的浪费就是这 600+ KB 的未压缩脚本；压缩后 SRI 与 ?v= 指纹会自动跟着变。
+    try:
+        if shutil.which('node'):
+            m = OUT + '.min.js'
+            env = dict(os.environ)
+            env.setdefault('npm_config_registry', 'https://registry.npmmirror.com')
+            r = subprocess.run(['npx', '--yes', 'esbuild@0.21.5', OUT, '--minify', '--charset=utf8',
+                                '--target=es2018', '--outfile=' + m],
+                               capture_output=True, text=True, timeout=240, env=env)
+            if r.returncode == 0 and os.path.isfile(m) and os.path.getsize(m) > 0:
+                os.replace(m, OUT)
+                print('  已压缩：%.1f KB（省 %.0f%%）' % (
+                    os.path.getsize(OUT) / 1024,
+                    (1 - os.path.getsize(OUT) / max(1, len(merged.encode('utf-8')))) * 100))
+            else:
+                if os.path.isfile(m): os.remove(m)
+                print('  （跳过压缩：%s）' % ((r.stderr or '').strip().splitlines()[-1:] or 'esbuild 失败'))
+    except Exception as e:
+        print('  （跳过压缩：%s）' % e)
     print('  残留 import：%d，残留 export：%d' % (
         len(re.findall(r'^import\s', merged, re.M)),
         len(re.findall(r'^export\s', merged, re.M)),

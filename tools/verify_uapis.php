@@ -121,5 +121,15 @@ ok('示例配置不含真实 Key', strpos($sample, 'uapi-') === false);
 $repo = (string)file_get_contents($R . 'tools/repo_check.py');
 ok('泄露扫描覆盖 uapi- 前缀', strpos($repo, 'uapi-') !== false);
 
+/* ---- security.txt 与安全整改 ---- */
+$secFile = $R . 'security.php';
+ok('security.txt 入口存在', is_file($secFile));
+$sec = is_file($secFile) ? (string)file_get_contents($secFile) : '';
+ok('security.txt 不含邮箱', $sec !== '' && strpos($sec, '@') === false);
+ok('security.txt 指向站内反馈', strpos($sec, '/#/feedback') !== false);
+ok('security.txt 指向 GitHub Issue', strpos($sec, 'github.com/silverbullet-liang/kimi-game-rank/issues') !== false);
+$ht = (string)file_get_contents($R . '.htaccess');
+ok('.well-known/security.txt 已重写', strpos($ht, 'security\\.txt$ security.php') !== false);
+
 printf("\n通过 %d / 失败 %d\n", $pass, $fail);
 exit($fail > 0 ? 1 : 0);

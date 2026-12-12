@@ -1,22 +1,22 @@
 {
-    "version": "26.12.12.2",
-    "at": "2026-12-12 11:54:49",
+    "version": "26.12.12.3",
+    "at": "2026-12-12 13:48:38",
     "algo": "sha256+md5",
     "files": {
         "index.php": {
-            "sha256": "ed8b1a04ca110f1e97603a1dfce276620babaec3b98282e281ceda32ae893315",
-            "md5": "c4bd2234b16cb039f018c633cfddec12",
-            "size": 25728
+            "sha256": "d67c6c6a2daa0723ad433e4c02828f82c5eb8e619c5c5811ac8358227b640c82",
+            "md5": "aeb4d45e0ecd822a9c2b50e3c7479f9b",
+            "size": 25734
         },
         ".htaccess": {
-            "sha256": "a8ba74c45dc846ab3c78baf526a85ea5950088513ce1650c1514766467d3c23a",
-            "md5": "27ef3824520bd8a5fd11ffde1c02a13e",
-            "size": 7616
+            "sha256": "fe816b48c71ed14afadd81801f70d7818ea581b28378355bdd6b8d1a32b03728",
+            "md5": "a1f6e3784574bfa176bcd7aec780d984",
+            "size": 7727
         },
         "assets/js/app.js": {
-            "sha256": "35d882aa348da56ea6cd61670cb1fe4dbcb7d26d464591145f3d7482d18f747f",
-            "md5": "9d6ba6352a8dd2b1612b2efa5160c30a",
-            "size": 677059
+            "sha256": "190941090b9f87e4e4f101a536c233a71e8e5f66cf4822bac9f776dfc3deed78",
+            "md5": "c5d8f3196fc035745b8dd5aa744fd092",
+            "size": 440976
         },
         "assets/js/monitor.js": {
             "sha256": "29f23f3f587a2a768e1cf7c8eb2b6777db59809209512b245231e81e42a665ec",
@@ -84,8 +84,8 @@
             "size": 126040
         },
         "app/bootstrap.php": {
-            "sha256": "c071fe27c5997da51d830109cca9aed95eb9585e0d485fd4d24b954a94fb9525",
-            "md5": "8556da2b1e3f60732883fbe6fba96475",
+            "sha256": "7130d618975edfd6244a4bbf0ac7c84e42574e4b3c2a0b3583301ae15c1314b4",
+            "md5": "efe393a672e4fe3633f926cac415dc73",
             "size": 15404
         },
         "app/helpers.php": {
@@ -194,5 +194,5 @@
             "size": 12285
         }
     },
-    "sig": "afc8c8139f734fbcdc41dc36a0f621acf8c3611829ee161c72e983c7c3619275"
+    "sig": "0b86f3acff065cfbf8f9147da3430e1794ce6487588778d91a4f40779ac2de7d"
 }

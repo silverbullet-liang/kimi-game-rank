@@ -7,6 +7,23 @@ This site keeps evolving. Every version is recorded here — **what was added, w
 
 ---
 
+## 26.12.12.3 · 2026-12-12 (Gold Only After the Sand Is Washed)
+
+### Faster first paint
+
+- The main front-end script is now minified, about one third smaller; first paint is faster on slow and mobile networks.
+- The analytics script now loads deferred, so it no longer competes with first paint.
+
+### Security and access
+
+- The site now accepts TLS 1.2 and above only and enables HSTS; TLS 1.0/1.1 are disabled.
+- SPF and DMARC records were added, so nobody can send mail pretending to be this domain.
+- A security.txt was added: report security issues through the in-site Feedback page or a GitHub Issue, not by email.
+- The anti-abuse policy now challenges only write operations and APIs: normal browsing is no longer slowed by challenge pages, while scripted requests are still blocked; the global rate limit was tightened.
+- Everything else is unchanged from the previous release.
+
+---
+
 ## 26.12.12.2 · 2026-12-12 (Fresh Water from the Source)
 
 ### Review now scores instead of vetoing
