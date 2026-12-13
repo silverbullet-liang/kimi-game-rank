@@ -28,7 +28,7 @@ if ($action === 'claim') {
 $id = current_identity();
 if ($id === null) { fail(401, '请先登录'); }
 $uid = dev_owner_uid($id);
-if ($uid <= 0) { fail(401, '账号不可用'); }
+if ($uid <= 0) { fail(401, '这个账号当前不可用，请重新登录或联系站长'); }
 
 switch ($action) {
 
@@ -43,7 +43,7 @@ switch ($action) {
     case 'logout': {
         csrf_verify();
         $rid = (int)param('id', 0);
-        if ($rid <= 0) { fail(400, '参数错误'); }
+        if ($rid <= 0) { fail(400, '提交的信息不完整或有误，请检查后重试'); }
         if (!dev_logout($uid, $rid)) { fail(404, '设备不存在或已下线'); }
         ok(array('ok' => true), '该设备已下线');
         break;
@@ -52,7 +52,7 @@ switch ($action) {
     case 'switch': {
         csrf_verify();
         $rid = (int)param('id', 0);
-        if ($rid <= 0) { fail(400, '参数错误'); }
+        if ($rid <= 0) { fail(400, '提交的信息不完整或有误，请检查后重试'); }
         $out = dev_switch_account($uid, $rid, param_str('username', ''), (string)param('password', ''));
         ok($out, '已切换到 ' . $out['to'] . '，该设备下次请求即生效');
         break;
@@ -79,5 +79,5 @@ switch ($action) {
     }
 
     default:
-        fail(400, '未知操作');
+        fail(400, '这个操作暂不支持，请刷新页面后再试');
 }

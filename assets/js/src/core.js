@@ -410,7 +410,8 @@ async function apiOnce(file, action, data = null, opts = {}) {
     resp = await fetch(url, init);
   } catch (e) {
     clearTimeout(timer);
-    if (e && e.name === 'AbortError') { throw new ApiError(0, t('请求超时，请重试')); }
+    if (e && e.name === 'AbortError') { throw new ApiError(0, t('等太久了，网络似乎有点慢，请再试一次')); }
+    if (navigator && navigator.onLine === false) { throw new ApiError(0, t('当前设备好像断网了，连上网络后再试')); }
     throw new ApiError(0, t('网络连接不稳定，请重试'));   // code=0 标记网络层失败
   }
   clearTimeout(timer);

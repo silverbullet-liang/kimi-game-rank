@@ -79,7 +79,7 @@ function qr_poll(string $qrId, string $secret): array
     if (!qr_table_ready()) { fail(503, '扫码登录暂不可用'); }
     $qrId = preg_replace('/[^a-f0-9]/i', '', $qrId);
     $secret = trim($secret);
-    if (strlen($qrId) !== 16 || $secret === '') { fail(400, '参数错误'); }
+    if (strlen($qrId) !== 16 || $secret === '') { fail(400, '提交的信息不完整或有误，请检查后重试'); }
 
     if (!rate_limit('qr_p_' . qr_ip_bucket(), 150, 60)) {
         fail(429, '轮询过于频繁');
@@ -143,7 +143,7 @@ function qr_confirm(array $ident, string $qrId): array
 {
     if (!qr_table_ready()) { fail(503, '扫码登录暂不可用'); }
     $qrId = preg_replace('/[^a-f0-9]/i', '', $qrId);
-    if (strlen($qrId) !== 16) { fail(400, '参数错误'); }
+    if (strlen($qrId) !== 16) { fail(400, '提交的信息不完整或有误，请检查后重试'); }
 
     $role = (string)(isset($ident['role']) ? $ident['role'] : '');
     if (!in_array($role, array('user', 'subadmin', 'admin'), true)) {
@@ -151,7 +151,7 @@ function qr_confirm(array $ident, string $qrId): array
     }
     /* 落库用 users 表里的行 id（管理员是 admin 那一行），与设备管理同一套换算 */
     $uid = function_exists('actor_uid') ? (int)actor_uid($ident) : (int)(isset($ident['uid']) ? $ident['uid'] : 0);
-    if ($uid <= 0) { fail(403, '账号不可用'); }
+    if ($uid <= 0) { fail(403, '这个账号当前不可用，请重新登录或联系站长'); }
     if (!rate_limit('qr_ok_' . $uid, 20, 3600)) { fail(429, '确认过于频繁，请稍后再试'); }
 
     $row = db_one('SELECT * FROM qr_logins WHERE qr_id = ? LIMIT 1', array($qrId));

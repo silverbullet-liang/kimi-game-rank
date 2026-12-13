@@ -19,7 +19,7 @@ if ($action === 'status') {
     ));
 }
 
-if ($action !== 'verify') { fail(400, '未知操作'); }
+if ($action !== 'verify') { fail(400, '这个操作暂不支持，请刷新页面后再试'); }
 
 if (!captcha_enabled()) { fail(400, '人机验证未启用，无法完成验证'); }
 

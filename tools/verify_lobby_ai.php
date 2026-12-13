@@ -71,13 +71,14 @@ $GLOBALS['ROWS'] = array(
     array('content' => '图',           'msg_type' => 'image','is_recalled' => 0, 'username' => '小明'),
 );
 $m = lobby_ai_messages('来看看新版本', '小明');
-ck('消息条数 4（system + 2 历史 + 本次）', count($m), 4);
+ck('消息条数 5（system + 图片 + 文字 + AI + 本次）', count($m), 5);
 ck('第 1 条是 system',      $m[0]['role'], 'system');
-ck('历史的 user 带用户名',  $m[1]['content'], '小明：你好');
-ck('AI 回复当 assistant',   $m[2]['role'], 'assistant');
-ck('本次提问在最后',        $m[3]['content'], '小明：来看看新版本');
+ck('图片消息带标记进上下文', $m[1]['content'], '小明：图 [图片]');
+ck('历史的 user 带用户名',  $m[2]['content'], '小明：你好');
+ck('AI 回复当 assistant',   $m[3]['role'], 'assistant');
+ck('本次提问在最后',        $m[4]['content'], '小明：来看看新版本');
 ck('撤回的没进上下文',      strpos(json_encode($m, JSON_UNESCAPED_UNICODE), '被撤回') === false, true);
-ck('图片消息没进上下文',    strpos(json_encode($m, JSON_UNESCAPED_UNICODE), '图') === false, true);
+ck('图片消息保留图片标记',  strpos(json_encode($m, JSON_UNESCAPED_UNICODE), '[图片]') !== false, true);
 ck('本次提问不重复出现',    substr_count(json_encode($m, JSON_UNESCAPED_UNICODE), '来看看新版本'), 1);
 
 /* ---------- 4. 超长内容截断 ---------- */

@@ -35,7 +35,7 @@ switch ($action) {
         $wid   = param_int('work_id', 0);
         $ttype = comment_target_type();
         if ($ttype === 'discipline_list') { $wid = 0; }          // 列表评论区固定挂在 work_id=0
-        if ($ttype !== 'discipline_list' && $wid <= 0) { fail(400, '参数错误'); }
+        if ($ttype !== 'discipline_list' && $wid <= 0) { fail(400, '提交的信息不完整或有误，请检查后重试'); }
         $ident = current_identity();
         $uid = $ident['role'] === 'admin' ? admin_uid() : (int)(isset($ident['uid']) ? $ident['uid'] : 0);
 
@@ -168,7 +168,7 @@ switch ($action) {
             }
         } else {
             $w = db_one('SELECT id FROM works WHERE id = ? AND is_hidden = 0', array($wid));
-            if ($w === null) { fail(404, '作品不存在'); }
+            if ($w === null) { fail(404, '这个作品找不到了，可能已被下架'); }
         }
 
         $root = 0;
@@ -211,7 +211,7 @@ switch ($action) {
         csrf_verify();
         $cid = param_int('id', 0);
         $c = db_one('SELECT id, user_id FROM comments WHERE id = ?', array($cid));
-        if ($c === null) { fail(404, '评论不存在'); }
+        if ($c === null) { fail(404, '这条评论找不到了，可能已被删除'); }
 
         $isOwner = (int)$c['user_id'] === actor_uid($id);
         $isAdmin = $id['role'] === 'admin' || $id['role'] === 'subadmin';
@@ -230,10 +230,10 @@ switch ($action) {
         csrf_verify();
         if ($id['role'] !== 'admin' && $id['role'] !== 'subadmin') { fail(403, '无权屏蔽评论'); }
         $cid = param_int('id', 0);
-        if ($cid <= 0) { fail(400, '参数错误'); }
+        if ($cid <= 0) { fail(400, '提交的信息不完整或有误，请检查后重试'); }
         $on = param_int('on', 1) === 1 ? 1 : 0;
         $c = db_one('SELECT id, user_id FROM comments WHERE id = ?', array($cid));
-        if ($c === null) { fail(404, '评论不存在'); }
+        if ($c === null) { fail(404, '这条评论找不到了，可能已被删除'); }
         db_exec('UPDATE comments SET is_blocked = ? WHERE id = ?', array($on, $cid));
         ok(array('blocked' => $on === 1), $on ? '已屏蔽（折叠显示）' : '已取消屏蔽');
         break;
@@ -246,8 +246,8 @@ switch ($action) {
         if ($id['role'] !== 'admin' && $id['role'] !== 'subadmin') { fail(403, '无权修改标注'); }
         if (!col_ok('comments', 'review_flag')) { fail(500, '当前数据库尚未支持标注'); }
         $cid = param_int('id', 0);
-        if ($cid <= 0) { fail(400, '参数错误'); }
-        if (db_one('SELECT id FROM comments WHERE id = ?', array($cid)) === null) { fail(404, '评论不存在'); }
+        if ($cid <= 0) { fail(400, '提交的信息不完整或有误，请检查后重试'); }
+        if (db_one('SELECT id FROM comments WHERE id = ?', array($cid)) === null) { fail(404, '这条评论找不到了，可能已被删除'); }
         $on = param_int('on', 0) === 1 ? 'middle' : '';
         db_exec('UPDATE comments SET review_flag = ? WHERE id = ?', array($on, $cid));
         ok(array('flag' => $on), $on ? '已恢复标注' : '已取消标注');
@@ -259,7 +259,7 @@ switch ($action) {
         $id = require_member();
         csrf_verify();
         $cid = param_int('id', 0);
-        if ($cid <= 0) { fail(400, '参数错误'); }
+        if ($cid <= 0) { fail(400, '提交的信息不完整或有误，请检查后重试'); }
         $uid = actor_uid($id);
         $has = db_val('SELECT id FROM comment_votes WHERE comment_id = ? AND user_id = ?', array($cid, $uid));
         if ($has) {
@@ -277,5 +277,5 @@ switch ($action) {
     }
 
     default:
-        fail(400, '未知操作');
+        fail(400, '这个操作暂不支持，请刷新页面后再试');
 }

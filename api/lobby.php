@@ -231,11 +231,11 @@ switch ($action) {
         $id = require_member();
         csrf_verify();
         $mid = param_int('id', 0);
-        if ($mid <= 0) { fail(400, '参数错误'); }
+        if ($mid <= 0) { fail(400, '提交的信息不完整或有误，请检查后重试'); }
         $hasMedia = col_ok('messages', 'media_url');
         $cols = 'id, user_id' . ($hasMedia ? ', media_url' : '') . (col_ok('messages', 'is_recalled') ? ', is_recalled' : '');
         $m = db_one('SELECT ' . $cols . ' FROM messages WHERE id = ?', array($mid));
-        if ($m === null) { fail(404, '消息不存在'); }
+        if ($m === null) { fail(404, '这条消息找不到了，可能已被删除'); }
 
         $role = (string)(isset($id['role']) ? $id['role'] : '');
         $isAdmin = ($role === 'admin' || $role === 'subadmin');
@@ -261,7 +261,7 @@ switch ($action) {
         $mid = param_int('id', 0);
         $hasMedia = col_ok('messages', 'media_url');
         $m = db_one('SELECT id, user_id' . ($hasMedia ? ', media_url' : '') . ' FROM messages WHERE id = ?', array($mid));
-        if ($m === null) { fail(404, '消息不存在'); }
+        if ($m === null) { fail(404, '这条消息找不到了，可能已被删除'); }
         if ((int)$m['user_id'] !== actor_uid($id)) { fail(403, '只能撤回自己的消息'); }
 
         /* 撤回即删图：图片对本条消息已无意义，留着纯占空间 */
@@ -285,8 +285,8 @@ switch ($action) {
         if ($id['role'] !== 'admin' && $id['role'] !== 'subadmin') { fail(403, '无权修改标注'); }
         if (!col_ok('messages', 'review_flag')) { fail(500, '当前数据库尚未支持标注'); }
         $mid = param_int('id', 0);
-        if ($mid <= 0) { fail(400, '参数错误'); }
-        if (db_one('SELECT id FROM messages WHERE id = ?', array($mid)) === null) { fail(404, '消息不存在'); }
+        if ($mid <= 0) { fail(400, '提交的信息不完整或有误，请检查后重试'); }
+        if (db_one('SELECT id FROM messages WHERE id = ?', array($mid)) === null) { fail(404, '这条消息找不到了，可能已被删除'); }
         $on = param_int('on', 0) === 1 ? 'middle' : '';
         db_exec('UPDATE `messages` SET `review_flag` = ? WHERE `id` = ?', array($on, $mid));
         ok(array('flag' => $on), $on ? '已恢复标注' : '已取消标注');
@@ -294,5 +294,5 @@ switch ($action) {
     }
 
     default:
-        fail(400, '未知操作');
+        fail(400, '这个操作暂不支持，请刷新页面后再试');
 }

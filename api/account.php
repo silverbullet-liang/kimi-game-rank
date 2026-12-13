@@ -15,7 +15,7 @@ $action = param_str('action', 'email_state');
 $id = require_token();
 /* 只拦游客。管理员与副管理员同样可以绑邮箱、开双重验证 ——
    他们在 users 表里各有一行，actor_uid() 会把 admin 的 uid=0 映射到那一行。 */
-if ((string)$id['role'] === 'guest') { fail(403, '请登录后再操作'); }
+if ((string)$id['role'] === 'guest') { fail(403, '先登录一下再操作吧'); }
 $uid = actor_uid($id);
 if ($uid <= 0) { fail(403, '该账号暂不支持邮箱功能'); }
 
@@ -114,5 +114,5 @@ switch ($action) {
     }
 
     default:
-        fail(400, '未知操作');
+        fail(400, '这个操作暂不支持，请刷新页面后再试');
 }

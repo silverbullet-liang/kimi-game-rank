@@ -456,7 +456,7 @@ function dev_logout(int $uid, int $id): bool
 function dev_switch_account(int $ownerUid, int $rowId, string $raw, string $password): array
 {
     if ($ownerUid <= 0 || !table_exists('login_devices')) { fail(500, '设备管理未就绪'); }
-    if ($rowId <= 0) { fail(400, '参数错误'); }
+    if ($rowId <= 0) { fail(400, '提交的信息不完整或有误，请检查后重试'); }
     $row = db_one('SELECT * FROM login_devices WHERE id = ? AND user_id = ? LIMIT 1', array($rowId, $ownerUid));
     if ($row === null || (int)$row['active'] !== 1) { fail(404, '设备不存在或已下线'); }
 
@@ -473,7 +473,7 @@ function dev_switch_account(int $ownerUid, int $rowId, string $raw, string $pass
     if ($isAdmin) {
         $ok = admin_verify($password);
         login_mark($ip, $ok, 'admin');
-        if (!$ok) { timing_delay(); fail(401, '用户名或密码错误'); }
+        if (!$ok) { timing_delay(); fail(401, '用户名或密码不对，请再核对一下'); }
         $tUid  = admin_uid();
         $tRole = 'admin';
         $tName = 'admin';
@@ -484,12 +484,12 @@ function dev_switch_account(int $ownerUid, int $rowId, string $raw, string $pass
             password_chain($password, '1970-01-01 00:00:00', str_repeat('0', 32));
             login_mark($ip, false, $key);
             timing_delay();
-            fail(401, '用户名或密码错误');
+            fail(401, '用户名或密码不对，请再核对一下');
         }
         $ok = password_verify_chain($password, (string)(isset($tRow['registered_at']) ? $tRow['registered_at'] : ''),
             (string)(isset($tRow['salt']) ? $tRow['salt'] : ''), (string)(isset($tRow['password_hash']) ? $tRow['password_hash'] : ''));
         login_mark($ip, $ok, $key);
-        if (!$ok) { timing_delay(); fail(401, '用户名或密码错误'); }
+        if (!$ok) { timing_delay(); fail(401, '用户名或密码不对，请再核对一下'); }
         $tUid  = (int)$tRow['id'];
         $tRole = ((string)$tRow['role'] === 'subadmin') ? 'subadmin' : 'user';
         $tName = (string)$tRow['username'];

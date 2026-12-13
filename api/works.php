@@ -75,9 +75,9 @@ switch ($action) {
         $id = require_member();
         csrf_verify();
         $wid = param_int('id', 0);
-        if ($wid <= 0) { fail(400, '参数错误'); }
+        if ($wid <= 0) { fail(400, '提交的信息不完整或有误，请检查后重试'); }
         $exists = db_one('SELECT id FROM works WHERE id = ? AND is_hidden = 0', array($wid));
-        if ($exists === null) { fail(404, '作品不存在'); }
+        if ($exists === null) { fail(404, '这个作品找不到了，可能已被下架'); }
         $uid = actor_uid($id);
         $has = db_val('SELECT id FROM work_votes WHERE work_id = ? AND user_id = ?', array($wid, $uid));
         if ($has) {
@@ -103,7 +103,7 @@ switch ($action) {
     }
 
     default:
-        fail(400, '未知操作');
+        fail(400, '这个操作暂不支持，请刷新页面后再试');
 }
 
 /* 输出整形 work_public() 已迁至 app/works_list.php —— 与首屏载荷共用同一份 */

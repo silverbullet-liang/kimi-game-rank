@@ -19,7 +19,7 @@ switch ($action) {
         }
         /* 管理员与副管理员均有真实用户行，统一走同一分支 */
         $u = current_user_row();
-        if ($u === null) { fail(401, '登录态已失效'); }
+        if ($u === null) { fail(401, '登录状态已失效，请重新登录'); }
         $isAdmin = $id['role'] === 'admin';
         $st = user_settings($u);
         $uid8 = uid_of_user($u, subadmin_seq_of((int)$u['id']));
@@ -49,10 +49,10 @@ switch ($action) {
     /* 保存设置 */
     case 'settings': {
         $id = require_token();
-        if ($id['role'] === 'guest') { fail(403, '请登录后再操作'); }
+        if ($id['role'] === 'guest') { fail(403, '先登录一下再操作吧'); }
         csrf_verify();
         $u = current_user_row();
-        if ($u === null) { fail(401, '登录态已失效'); }
+        if ($u === null) { fail(401, '登录状态已失效，请重新登录'); }
         $st = user_settings($u);
 
         if (param('notify') !== null)     { $st['notify'] = param_int('notify', 1) === 1 ? 1 : 0; }
@@ -117,7 +117,7 @@ switch ($action) {
     }
 
     default:
-        fail(400, '未知操作');
+        fail(400, '这个操作暂不支持，请刷新页面后再试');
 }
 
 /* ---------- 辅助 ---------- */

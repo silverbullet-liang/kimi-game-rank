@@ -129,14 +129,14 @@ switch ($action) {
        （属于必须修正的存量数据，不该因为没码而卡死在引导里）。 */
     case 'rename': {
         $id = require_token();
-        if (!in_array((string)$id['role'], array('user', 'subadmin', 'admin'), true)) { fail(403, '请登录后再操作'); }
+        if (!in_array((string)$id['role'], array('user', 'subadmin', 'admin'), true)) { fail(403, '先登录一下再操作吧'); }
         csrf_verify();
         if (!rate_limit('ren_' . (int)$id['uid'], 5, 3600)) { fail(429, '改名过于频繁，请稍后再试'); }
         /* 管理员令牌的 uid 是 0（管理员身份走 admin_uid()），拿 0 去查用户
            会 401「账号不可用」，前端收到 401 又清掉令牌 —— 表现为「改名必掉登录态」。
            统一从真实用户行取 uid：普通用户与管理员都能落到自己的行上。 */
         $me = current_user_row();
-        if ($me === null) { fail(401, '账号不可用'); }
+        if ($me === null) { fail(401, '这个账号当前不可用，请重新登录或联系站长'); }
         $uid = (int)$me['id'];
         /* 管理员身份按 uid 固化：admin_uid() 缺设置时会按「admin」这个名字回查，
            管理员一旦把自己改走，回查就落空 —— 权限会整体失效。改名前先钉住 uid。 */
@@ -160,10 +160,10 @@ switch ($action) {
     /* 每次打开网页的后端重新验证 */
     case 'verify':
         $id = current_identity();
-        if ($id === null) { fail(401, '登录态已失效'); }
+        if ($id === null) { fail(401, '登录状态已失效，请重新登录'); }
         ok(identity_payload($id));
         break;
 
     default:
-        fail(400, '未知操作');
+        fail(400, '这个操作暂不支持，请刷新页面后再试');
 }

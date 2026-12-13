@@ -236,7 +236,7 @@ switch ($action) {
     case 'work_get': {
         $wid = param_int('id', 0);
         $w = db_one('SELECT * FROM works WHERE id = ?', array($wid));
-        if ($w === null) { fail(404, '作品不存在'); }
+        if ($w === null) { fail(404, '这个作品找不到了，可能已被下架'); }
         $imgs = json_decode((string)$w['images'], true);
         $sc   = json_decode((string)$w['score'], true);
         ok(array(
@@ -258,7 +258,7 @@ switch ($action) {
         csrf_verify();
         $wid = param_int('id', 0);
         $w = db_one('SELECT * FROM works WHERE id = ?', array($wid));
-        if ($w === null) { fail(404, '作品不存在'); }
+        if ($w === null) { fail(404, '这个作品找不到了，可能已被下架'); }
         $sets = array(); $args = array();
 
         if (param('title') !== null) {
@@ -348,7 +348,7 @@ switch ($action) {
         db_exec('DELETE FROM work_votes WHERE work_id = ?', array($wid));
         db_exec('DELETE FROM work_score_history WHERE work_id = ?', array($wid));
         $n = db_exec('DELETE FROM works WHERE id = ?', array($wid));
-        if ($n === 0) { fail(404, '作品不存在'); }
+        if ($n === 0) { fail(404, '这个作品找不到了，可能已被下架'); }
         ok(null, '已删除');
         break;
     }
@@ -798,7 +798,7 @@ switch ($action) {
         csrf_verify();
         $uid = param_int('id', 0);
         access_log_put('user_delete', 'user:' . $uid, '', 'ok');
-        if ($uid <= 0) { fail(400, '参数错误'); }
+        if ($uid <= 0) { fail(400, '提交的信息不完整或有误，请检查后重试'); }
         $u = db_one('SELECT id, username, role FROM users WHERE id = ?', array($uid));
         if ($u === null) { fail(404, '用户不存在'); }
         if ((string)$u['role'] === 'admin') { fail(400, '管理员账号不可删除'); }
@@ -826,7 +826,7 @@ switch ($action) {
         require_panel();
         csrf_verify();
         $uid = param_int('id', 0);
-        if ($uid <= 0) { fail(400, '参数错误'); }
+        if ($uid <= 0) { fail(400, '提交的信息不完整或有误，请检查后重试'); }
         $u = db_one('SELECT id, username, role FROM users WHERE id = ?', array($uid));
         if ($u === null) { fail(404, '用户不存在'); }
         $clean = strip_invisible(nfc_normalize(param_str('username', '')));
@@ -837,7 +837,7 @@ switch ($action) {
         if ($norm === '') { fail(400, '用户名不能为空白'); }
         if (is_reserved_name($norm)) { fail(400, '该用户名为系统保留名'); }
         $dup = db_val('SELECT id FROM users WHERE username_norm = ? AND id <> ? LIMIT 1', array($norm, $uid));
-        if ($dup) { fail(409, '该用户名已被使用'); }
+        if ($dup) { fail(409, '这个名字已经有人用了，换一个吧'); }
         /* 用户名也过内容审核（与评论同一套）：只有明确违规才拦，「可能有恶意」放行 */
         $mv = moderate_text($clean, 'username', $uid);
         if (empty($mv['ok'])) { fail(400, '该用户名未通过内容审核，请更换'); }
@@ -906,7 +906,7 @@ switch ($action) {
         require_panel();
         csrf_verify();
         $cid = param_int('id', 0);
-        if ($cid <= 0) { fail(400, '参数错误'); }
+        if ($cid <= 0) { fail(400, '提交的信息不完整或有误，请检查后重试'); }
         db_exec('UPDATE comments SET is_deleted = 0, deleted_by = 0 WHERE id = ?', array($cid));
         ok(null, '已恢复');
         break;
@@ -1309,5 +1309,5 @@ switch ($action) {
     }
 
     default:
-        fail(400, '未知操作');
+        fail(400, '这个操作暂不支持，请刷新页面后再试');
 }

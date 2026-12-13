@@ -28,7 +28,7 @@ if ($action === 'new') {
     ok(chess_new());
 }
 
-if ($action !== 'answer') { fail(400, '未知操作'); }
+if ($action !== 'answer') { fail(400, '这个操作暂不支持，请刷新页面后再试'); }
 
 csrf_verify();
 $enc = param_str('challenge', '');

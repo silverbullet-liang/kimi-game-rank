@@ -8,119 +8,166 @@
  */
 declare(strict_types=1);
 
-function db(): PDO
+function db_conn(string $key): PDO
 {
-    static $pdo = null;
-    if ($pdo instanceof PDO) { return $pdo; }
-    $c = $GLOBALS['APP_CONFIG']['db'];
+    if (isset($GLOBALS[$key]) && $GLOBALS[$key] instanceof PDO) { return $GLOBALS[$key]; }
+    $isAdmin = ($key === '__pdo_admin');
+    $c = $GLOBALS['APP_CONFIG'][$isAdmin ? 'db_admin' : 'db'];
     $dsn = 'mysql:host=' . $c['host'] . ';port=' . (int)$c['port'] . ';dbname=' . $c['name'] . ';charset=' . $c['charset'];
     $pdo = new PDO($dsn, $c['user'], $c['pass'], array(
         PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
         PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
         PDO::ATTR_EMULATE_PREPARES   => false,
+        PDO::ATTR_TIMEOUT            => 10,
     ));
+    /* 长请求（AI 生成、图片审核）可能几十秒不碰数据库；把会话超时放宽，
+       减少中途被服务端断开的概率。无权限时忽略即可，读写层还有重连兜底。 */
+    try { $pdo->exec('SET SESSION wait_timeout = 600'); } catch (Throwable $e) {}
+    $GLOBALS[$key] = $pdo;
     return $pdo;
 }
 
-function db_admin(): PDO
+function db(): PDO { return db_conn('__pdo_main'); }
+
+function db_admin(): PDO { return db_conn('__pdo_admin'); }
+
+/** 丢弃缓存的连接（重连前调用） */
+function db_reset(bool $admin = false)
 {
-    static $pdo = null;
-    if ($pdo instanceof PDO) { return $pdo; }
-    $c = $GLOBALS['APP_CONFIG']['db_admin'];
-    $dsn = 'mysql:host=' . $c['host'] . ';port=' . (int)$c['port'] . ';dbname=' . $c['name'] . ';charset=' . $c['charset'];
-    $pdo = new PDO($dsn, $c['user'], $c['pass'], array(
-        PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
-        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-        PDO::ATTR_EMULATE_PREPARES   => false,
-    ));
-    return $pdo;
+    unset($GLOBALS[$admin ? '__pdo_admin' : '__pdo_main']);
+}
+
+/** 是否属于「连接已断」类错误：MySQL 2006 / 2013 / 2055 或对应文案 */
+function db_is_gone(Throwable $e): bool
+{
+    if (!$e instanceof PDOException) { return false; }
+    $code = isset($e->errorInfo[1]) ? (int)$e->errorInfo[1] : 0;
+    if ($code === 2006 || $code === 2013 || $code === 2055) { return true; }
+    return (bool)preg_match('/gone away|Lost connection|server has gone|Broken pipe/i', $e->getMessage());
+}
+
+/**
+ * 执行一次数据库动作；命中「连接已断」就丢弃连接、重连并重试一次。
+ * 长时间请求（如 AI 流式回答）期间连接可能被服务端按 wait_timeout 掐断，
+ * 这里兜住，避免把 2006 一类原文抛给用户。
+ */
+function db_retry(callable $fn, bool $admin = false)
+{
+    try {
+        return $fn();
+    } catch (Throwable $e) {
+        if (!db_is_gone($e)) { throw $e; }
+        db_reset($admin);
+        if (function_exists('app_log')) {
+            app_log('DB reconnect (' . ($admin ? 'admin' : 'main') . ') after: ' . $e->getMessage());
+        }
+        return $fn();
+    }
 }
 
 /** 取一行 */
 function db_one(string $sql, array $args = array())
 {
-    $mt = function_exists('mon_srv_db'); $t0 = $mt ? microtime(true) : 0.0;
-    $st = db()->prepare($sql);
-    $st->execute($args);
-    $row = $st->fetch();
-    if ($mt) { mon_srv_db($sql, (microtime(true) - $t0) * 1000); }
-    return $row === false ? null : $row;
+    return db_retry(function () use ($sql, $args) {
+        $mt = function_exists('mon_srv_db'); $t0 = $mt ? microtime(true) : 0.0;
+        $st = db()->prepare($sql);
+        $st->execute($args);
+        $row = $st->fetch();
+        if ($mt) { mon_srv_db($sql, (microtime(true) - $t0) * 1000); }
+        return $row === false ? null : $row;
+    });
 }
 
 /** 取多行 */
 function db_all(string $sql, array $args = array()): array
 {
-    $mt = function_exists('mon_srv_db'); $t0 = $mt ? microtime(true) : 0.0;
-    $st = db()->prepare($sql);
-    $st->execute($args);
-    $rows = $st->fetchAll();
-    if ($mt) { mon_srv_db($sql, (microtime(true) - $t0) * 1000); }
-    return $rows;
+    return db_retry(function () use ($sql, $args) {
+        $mt = function_exists('mon_srv_db'); $t0 = $mt ? microtime(true) : 0.0;
+        $st = db()->prepare($sql);
+        $st->execute($args);
+        $rows = $st->fetchAll();
+        if ($mt) { mon_srv_db($sql, (microtime(true) - $t0) * 1000); }
+        return $rows;
+    });
 }
 
 /** 执行写操作，返回影响行数 */
 function db_exec(string $sql, array $args = array()): int
 {
-    $mt = function_exists('mon_srv_db'); $t0 = $mt ? microtime(true) : 0.0;
-    $st = db()->prepare($sql);
-    $st->execute($args);
-    $n = $st->rowCount();
-    if ($mt) { mon_srv_db($sql, (microtime(true) - $t0) * 1000); }
-    return $n;
+    return (int)db_retry(function () use ($sql, $args) {
+        $mt = function_exists('mon_srv_db'); $t0 = $mt ? microtime(true) : 0.0;
+        $st = db()->prepare($sql);
+        $st->execute($args);
+        $n = $st->rowCount();
+        if ($mt) { mon_srv_db($sql, (microtime(true) - $t0) * 1000); }
+        return $n;
+    });
 }
 
 /** 插入并返回自增 ID */
 function db_insert(string $sql, array $args = array()): int
 {
-    $mt = function_exists('mon_srv_db'); $t0 = $mt ? microtime(true) : 0.0;
-    $st = db()->prepare($sql);
-    $st->execute($args);
-    $id = (int)db()->lastInsertId();
-    if ($mt) { mon_srv_db($sql, (microtime(true) - $t0) * 1000); }
-    return $id;
+    return (int)db_retry(function () use ($sql, $args) {
+        $mt = function_exists('mon_srv_db'); $t0 = $mt ? microtime(true) : 0.0;
+        $st = db()->prepare($sql);
+        $st->execute($args);
+        $id = (int)db()->lastInsertId();
+        if ($mt) { mon_srv_db($sql, (microtime(true) - $t0) * 1000); }
+        return $id;
+    });
 }
 
 /** 单值查询 */
 function db_val(string $sql, array $args = array())
 {
-    $mt = function_exists('mon_srv_db'); $t0 = $mt ? microtime(true) : 0.0;
-    $st = db()->prepare($sql);
-    $st->execute($args);
-    $v = $st->fetchColumn();
-    if ($mt) { mon_srv_db($sql, (microtime(true) - $t0) * 1000); }
-    return $v === false ? null : $v;
+    return db_retry(function () use ($sql, $args) {
+        $mt = function_exists('mon_srv_db'); $t0 = $mt ? microtime(true) : 0.0;
+        $st = db()->prepare($sql);
+        $st->execute($args);
+        $v = $st->fetchColumn();
+        if ($mt) { mon_srv_db($sql, (microtime(true) - $t0) * 1000); }
+        return $v === false ? null : $v;
+    });
 }
 
 /** 管理员库：取一行 */
 function db_admin_one(string $sql, array $args = array())
 {
-    $st = db_admin()->prepare($sql);
-    $st->execute($args);
-    $row = $st->fetch();
-    return $row === false ? null : $row;
+    return db_retry(function () use ($sql, $args) {
+        $st = db_admin()->prepare($sql);
+        $st->execute($args);
+        $row = $st->fetch();
+        return $row === false ? null : $row;
+    }, true);
 }
 
 /** 当日/当月统计自增（stats_daily） */
 function db_admin_val(string $sql, array $args = array())
 {
-    $st = db_admin()->prepare($sql);
-    $st->execute($args);
-    $row = $st->fetch();
-    return $row === false ? null : reset($row);
+    return db_retry(function () use ($sql, $args) {
+        $st = db_admin()->prepare($sql);
+        $st->execute($args);
+        $row = $st->fetch();
+        return $row === false ? null : reset($row);
+    }, true);
 }
 
 function db_admin_exec(string $sql, array $args = array()): int
 {
-    $st = db_admin()->prepare($sql);
-    $st->execute($args);
-    return $st->rowCount();
+    return (int)db_retry(function () use ($sql, $args) {
+        $st = db_admin()->prepare($sql);
+        $st->execute($args);
+        return $st->rowCount();
+    }, true);
 }
 
 function db_admin_all(string $sql, array $args = array()): array
 {
-    $st = db_admin()->prepare($sql);
-    $st->execute($args);
-    return $st->fetchAll();
+    return db_retry(function () use ($sql, $args) {
+        $st = db_admin()->prepare($sql);
+        $st->execute($args);
+        return $st->fetchAll();
+    }, true);
 }
 
 /**

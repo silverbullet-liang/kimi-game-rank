@@ -68,6 +68,31 @@ function fail(int $code, string $msg) {
 /** 原样输出（仅限管理面板排障：调用方已确认请求来自管理员会话） */
 function fail_raw(int $code, string $msg) { json_out($code, $msg); }
 
+/** 给用户看的错误文案：识别常见故障，只说人话，不暴露内部细节 */
+function friendly_error(Throwable $e): string
+{
+    $m = (string)$e->getMessage();
+    if (function_exists('db_is_gone') && db_is_gone($e)) {
+        return '数据库连接刚刚中断了一下，这一轮没处理完，请再试一次。';
+    }
+    if (preg_match('/timed out|timeout|Operation timed out|超时/i', $m)) {
+        return '这次等太久了，已经中断。请稍后再试，或把问题拆短一点再问。';
+    }
+    if (preg_match('/Could not resolve|Connection refused|Failed to connect|SSL|cURL error/i', $m)) {
+        return '外部服务暂时连不上，请过一会儿再试。';
+    }
+    if (preg_match('/quota|insufficient|balance|额度|429/i', $m)) {
+        return '今天的额度已经用完了，明天再来吧。';
+    }
+    return '这一轮没成功，请稍后重试。';
+}
+
+/** 报错编号：给用户可追溯的短码，原文只进日志 */
+function err_code(): string
+{
+    return 'E' . gmdate('ymd') . '-' . substr(bin2hex(random_bytes(3)), 0, 6);
+}
+
 /** HTML 转义（全局输出红线） */
 function e($s): string
 {

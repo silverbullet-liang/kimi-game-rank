@@ -36,7 +36,7 @@ switch ($action) {
 
     case 'get': {
         $id = param_int('id', 0);
-        if ($id <= 0) { fail(400, '参数错误'); }
+        if ($id <= 0) { fail(400, '提交的信息不完整或有误，请检查后重试'); }
         $r = db_one('SELECT * FROM incidents WHERE id = ? AND is_public = 1 LIMIT 1', array($id));
         if ($r === null) { fail(404, '档案不存在'); }
         ok(array(
@@ -53,5 +53,5 @@ switch ($action) {
     }
 
     default:
-        fail(400, '未知操作');
+        fail(400, '这个操作暂不支持，请刷新页面后再试');
 }

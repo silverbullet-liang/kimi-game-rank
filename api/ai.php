@@ -181,7 +181,7 @@ switch ($action) {
             $meta = chat_meta_unpack(isset($r['meta']) ? $r['meta'] : '');
             return array('role' => (string)$r['role'], 'content' => (string)$r['content'], 'time' => to_local((string)$r['created_at'], 'm-d H:i'),
                 'oid' => (string)(isset($r['oid']) ? $r['oid'] : ''),
-                'cards' => $meta['cards'], 'thinks' => $meta['thinks']);
+                'cards' => $meta['cards'], 'thinks' => $meta['thinks'], 'flow' => $meta['flow']);
         }, $rows);
         ok(array('items' => $items));
         break;
@@ -305,8 +305,8 @@ switch ($action) {
         $isAdmin = $ident['role'] === 'admin';
 
         $text = trim(nfc_normalize(param_str('content')));
-        if (mb_strlen($text, 'UTF-8') < 1) { fail(400, '内容不能为空'); }
-        if (mb_strlen($text, 'UTF-8') > 2000) { fail(400, '内容过长'); }
+        if (mb_strlen($text, 'UTF-8') < 1) { fail(400, '先写点什么再发吧'); }
+        if (mb_strlen($text, 'UTF-8') > 2000) { fail(400, '说得有点长了，精简到 2000 字以内再发吧'); }
         $isReplay = param_int('fallback', 0) === 1;
 
         $model = ai_pick_model(param_str('model'));
@@ -319,14 +319,14 @@ switch ($action) {
         $msgs = zhipu_messages($hist, $text);
         ai_save_user_msg($uid, $text, $isReplay);
 
-        $visible = ''; $usage = array(); $cards = array(); $thinks = array();
+        $visible = ''; $usage = array(); $cards = array(); $thinks = array(); $flow = array();
         $aiProvider = '';                    // 本轮的账记在哪条通道（每轮覆盖，以最后一轮为准）
         $modelCalls = 3;
         for ($round = 0; $round < $modelCalls; $round++) {
             $r = ai_respond($msgs, $model, $aiProvider, $think, $thinkModel);
             $raw = isset($r['text']) ? (string)$r['text'] : '';
             $rd  = isset($r['reasoning']) ? trim((string)$r['reasoning']) : '';
-            if ($rd !== '') { $thinks[] = $rd; }
+            if ($rd !== '') { $thinks[] = $rd; $flow[] = array('t' => 'think', 'v' => $rd); }
             if (!empty($r['usage'])) { $usage = $r['usage']; }
             $calls = works_tool_extract($raw, 3);
             $part = works_tool_strip($raw);
@@ -346,16 +346,22 @@ switch ($action) {
                     'ok' => !empty($res['ok']),
                     'summary' => works_tool_summary($res),
                 );
+                $flow[] = array(
+                    't' => 'tool',
+                    'action' => isset($res['action']) ? (string)$res['action'] : (isset($call['action']) ? (string)$call['action'] : ''),
+                    'ok' => !empty($res['ok']),
+                    'summary' => works_tool_summary($res),
+                );
                 $toolText .= works_tool_result_text($res) . "\n";
             }
             $msgs[] = array('role' => 'user', 'content' => trim($toolText));
         }
 
         if (trim($visible) === '') { $visible = '（无内容返回，请稍后重试）'; }
-        ai_store_row($uid, 'assistant', $visible, chat_meta_pack($cards, $thinks));
+        ai_store_row($uid, 'assistant', $visible, chat_meta_pack($cards, $thinks, array(), $flow));
         ai_trim_history($uid);
         ai_usage_record($uid, $usage, $aiProvider);
-        ok(array('text' => $visible, 'usage' => $usage, 'tools' => $cards, 'thinks' => $thinks));
+        ok(array('text' => $visible, 'usage' => $usage, 'tools' => $cards, 'thinks' => $thinks, 'flow' => $flow));
         break;
     }
 
@@ -364,7 +370,7 @@ switch ($action) {
         break;
 
     default:
-        fail(400, '未知操作');
+        fail(400, '这个操作暂不支持，请刷新页面后再试');
 }
 
 /* ============================================================
@@ -377,8 +383,8 @@ $uid = actor_uid($ident);
 $isAdmin = $ident['role'] === 'admin';
 
 $text = trim(nfc_normalize(param_str('content')));
-if (mb_strlen($text, 'UTF-8') < 1) { fail(400, '内容不能为空'); }
-if (mb_strlen($text, 'UTF-8') > 2000) { fail(400, '内容过长'); }
+if (mb_strlen($text, 'UTF-8') < 1) { fail(400, '先写点什么再发吧'); }
+if (mb_strlen($text, 'UTF-8') > 2000) { fail(400, '说得有点长了，精简到 2000 字以内再发吧'); }
 
 /* 配额闸门：免费模型按次数，自有模型按 token（管理员放行） */
 $model = ai_pick_model(param_str('model'));
@@ -403,11 +409,12 @@ header('X-Accel-Buffering: no');
 while (ob_get_level() > 0) { ob_end_flush(); }
 
 /* 顺带收集本轮的工具卡片与思考，收尾时随回答一起落库（重新加载历史即可还原） */
-$sCards = array(); $sThinks = array();
-$emit = function (array $payload) use (&$sCards, &$sThinks) {
+$sCards = array(); $sThinks = array(); $sFlow = array();
+$emit = function (array $payload) use (&$sCards, &$sThinks, &$sFlow) {
     if (isset($payload['tool_call'])) {
         $a = isset($payload['tool_call']['action']) ? (string)$payload['tool_call']['action'] : '';
         $sCards[] = array('action' => $a, 'ok' => null, 'summary' => '');
+        $sFlow[]  = array('t' => 'tool', 'action' => $a, 'ok' => null, 'summary' => '');
     }
     if (isset($payload['tool_result'])) {
         $tr = (array)$payload['tool_result'];
@@ -419,11 +426,23 @@ $emit = function (array $payload) use (&$sCards, &$sThinks) {
                 break;
             }
         }
+        /* flow 里对应的那条（按真实先后交错记录） */
+        for ($i = count($sFlow) - 1; $i >= 0; $i--) {
+            if ($sFlow[$i]['t'] === 'tool' && $sFlow[$i]['ok'] === null) {
+                $sFlow[$i]['ok'] = !empty($tr['ok']);
+                $sFlow[$i]['summary'] = isset($tr['summary']) ? (string)$tr['summary'] : '';
+                if (isset($tr['action']) && $tr['action'] !== '') { $sFlow[$i]['action'] = (string)$tr['action']; }
+                break;
+            }
+        }
     }
-    if (isset($payload['think_start'])) { $sThinks[] = ''; }
+    if (isset($payload['think_start'])) { $sThinks[] = ''; $sFlow[] = array('t' => 'think', 'v' => ''); }
     if (isset($payload['think'])) {
         if (!$sThinks) { $sThinks[] = ''; }
         $sThinks[count($sThinks) - 1] .= (string)$payload['think'];
+        $last = count($sFlow) - 1;
+        if ($last < 0 || $sFlow[$last]['t'] !== 'think') { $sFlow[] = array('t' => 'think', 'v' => ''); $last++; }
+        $sFlow[$last]['v'] .= (string)$payload['think'];
     }
     echo 'data: ' . json_encode($payload, JSON_UNESCAPED_UNICODE) . "\n\n";
     flush();
@@ -552,12 +571,15 @@ try {
 
     $hasContent = (trim($visible) !== '');
     if (!$hasContent) { $visible = '（无内容返回，请稍后重试）'; }
-    ai_store_row($uid, 'assistant', $visible, chat_meta_pack($sCards, $sThinks));
+    ai_store_row($uid, 'assistant', $visible, chat_meta_pack($sCards, $sThinks, array(), $sFlow));
     ai_trim_history($uid);
     ai_usage_record($uid, $finalUsage, $aiProvider);
     $emit(array('done' => true, 'usage' => $finalUsage));
 } catch (Throwable $e) {
-    app_log('AI stream error: ' . $e->getMessage());
-    $emit(array('error' => $e->getMessage()));
+    $ref = err_code();
+    app_log('AI stream error ' . $ref . ': ' . get_class($e) . ': ' . $e->getMessage()
+        . ' @ ' . $e->getFile() . ':' . $e->getLine());
+    /* 只给用户一句人话 + 编号；原文留在日志里可查 */
+    $emit(array('error' => friendly_error($e) . '（编号 ' . $ref . '）', 'retry' => true, 'done' => true));
 }
 exit;

@@ -160,7 +160,7 @@ function captcha_guard(string $scene = '', string $identifier = '', string $pass
             && rate_limit('capcred_' . ip_hash(client_ip()), 20, 600)
             && login_credential_wrong($identifier, $password)) {
             timing_delay();
-            fail(401, '用户名或密码错误');
+            fail(401, '用户名或密码不对，请再核对一下');
         }
         fail(400, '人机验证未通过，请重新验证后再试');
     }

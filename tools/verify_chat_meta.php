@@ -38,10 +38,10 @@ ck('thinks 数量', count($j['thinks']), 2);
 $u = chat_meta_unpack($packed);
 ck('往返 cards 一致', $u['cards'] === $cards, true);
 ck('往返 thinks 一致', $u['thinks'], array('先看看有哪些作品', '再算一下比值'));
-ck('空串 → 空结构', chat_meta_unpack(''), array('cards' => array(), 'thinks' => array()));
-ck('null → 空结构', chat_meta_unpack(null), array('cards' => array(), 'thinks' => array()));
-ck('坏 JSON → 空结构', chat_meta_unpack('{不是 json'), array('cards' => array(), 'thinks' => array()));
-ck('JSON 非对象（数组）→ 空结构', chat_meta_unpack('[1,2]'), array('cards' => array(), 'thinks' => array()));
+ck('空串 → 空结构', chat_meta_unpack(''), array('cards' => array(), 'thinks' => array(), 'flow' => array()));
+ck('null → 空结构', chat_meta_unpack(null), array('cards' => array(), 'thinks' => array(), 'flow' => array()));
+ck('坏 JSON → 空结构', chat_meta_unpack('{不是 json'), array('cards' => array(), 'thinks' => array(), 'flow' => array()));
+ck('JSON 非对象（数组）→ 空结构', chat_meta_unpack('[1,2]'), array('cards' => array(), 'thinks' => array(), 'flow' => array()));
 ck('缺字段 → 空结构', chat_meta_unpack('{"cards":"x"}')['cards'], array());
 
 /* ---------- 边界 ---------- */

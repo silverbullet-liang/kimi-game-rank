@@ -8,7 +8,7 @@ declare(strict_types=1);
 require_once dirname(__DIR__) . '/app/bootstrap.php';
 
 $action = param_str('action', 'list');
-if ($action !== 'list') { fail(400, '未知操作'); }
+if ($action !== 'list') { fail(400, '这个操作暂不支持，请刷新页面后再试'); }
 
 $b = thanks_board();
 header('Cache-Control: public, max-age=300');

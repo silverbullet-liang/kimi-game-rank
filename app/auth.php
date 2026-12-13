@@ -91,7 +91,7 @@ function identity_payload(array $id): array
     if ($id['role'] === 'user' || $id['role'] === 'subadmin') {
         /* 普通用户与副管理员都有真实用户行：同等待遇（含 CSRF，可发言） */
         $u = current_user_row();
-        if ($u === null) { fail(401, '账号不可用'); }
+        if ($u === null) { fail(401, '这个账号当前不可用，请重新登录或联系站长'); }
         $data['username'] = (string)$u['username'];
         $data['avatar']   = avatar_uri($u, 80);
         $data['settings'] = user_settings($u);
@@ -127,7 +127,7 @@ function require_token(): array
 function require_user(): array
 {
     $id = require_token();
-    if ($id['role'] !== 'user') { fail(403, '请登录后再操作'); }
+    if ($id['role'] !== 'user') { fail(403, '先登录一下再操作吧'); }
     return $id;
 }
 
@@ -150,7 +150,7 @@ function require_any_admin(): array
 function require_member(): array
 {
     $id = require_token();
-    if ($id['role'] !== 'user' && $id['role'] !== 'admin' && $id['role'] !== 'subadmin') { fail(403, '请登录后再操作'); }
+    if ($id['role'] !== 'user' && $id['role'] !== 'admin' && $id['role'] !== 'subadmin') { fail(403, '先登录一下再操作吧'); }
     return $id;
 }
 
@@ -306,7 +306,7 @@ function user_register(string $username, string $password, string $email = '', s
     if (subadmin_row($norm) !== null) { fail(409, '该用户名为系统保留名，不可注册'); }
 
     $exists = db_val('SELECT id FROM users WHERE username_norm = ? LIMIT 1', array($norm));
-    if ($exists) { fail(409, '该用户名已被使用'); }
+    if ($exists) { fail(409, '这个名字已经有人用了，换一个吧'); }
 
     /* 用户名也过内容审核（与评论同一套）：只有明确违规才拦，「可能有恶意」放行 */
     $mv = moderate_text($clean, 'username', 0);
@@ -316,7 +316,7 @@ function user_register(string $username, string $password, string $email = '', s
        免得出现「号建好了，邮箱却绑不上」的半截状态。 */
     $bindEmail = '';
     if (trim($email) !== '') {
-        if (!mail_valid($email)) { fail(400, '邮箱格式不正确'); }
+        if (!mail_valid($email)) { fail(400, '邮箱格式看着不太对，请检查一下'); }
         $normMail = mail_norm($email);
         /* 邮箱是否已被占用，对外不给区分信号：与「验证码不正确」同一响应体、
            同一状态码、同一延迟。否则注册接口就是一台邮箱枚举器。 */
@@ -376,7 +376,7 @@ function user_register(string $username, string $password, string $email = '', s
 function user_rename_check(int $uid, string $raw): array
 {
     $u = db_one('SELECT id, username, role FROM `users` WHERE id = ? LIMIT 1', array($uid));
-    if ($u === null) { fail(401, '账号不可用'); }
+    if ($u === null) { fail(401, '这个账号当前不可用，请重新登录或联系站长'); }
     $old = (string)$u['username'];
     $clean = strip_invisible(nfc_normalize($raw));
     $norm  = norm_username($clean);
@@ -386,7 +386,7 @@ function user_rename_check(int $uid, string $raw): array
     if ($norm === '') { fail(400, '用户名不能为空白'); }
     if (is_reserved_name($norm)) { fail(400, '该用户名为系统保留名'); }
     $dup = db_val('SELECT id FROM users WHERE username_norm = ? AND id <> ? LIMIT 1', array($norm, $uid));
-    if ($dup) { fail(409, '该用户名已被使用'); }
+    if ($dup) { fail(409, '这个名字已经有人用了，换一个吧'); }
     $changed = $clean !== $old;
     if ($changed) {
         $mv = moderate_text($clean, 'username', $uid);
@@ -570,7 +570,7 @@ function user_login(string $identifier, string $password): array
     if (norm_username($raw) === 'admin') {
         $ok = admin_verify($password);
         login_mark($ip, $ok, 'admin');
-        if (!$ok) { timing_delay(); fail(401, '用户名或密码错误'); }
+        if (!$ok) { timing_delay(); fail(401, '用户名或密码不对，请再核对一下'); }
         /* 管理员在 users 表里也有一行（承载邮箱与设置）：有这一行就统一走登录收尾，
            这样双重验证对管理员同样生效；没有则退回「只验密码」。 */
         $aUid = admin_uid();
@@ -593,11 +593,11 @@ function user_login(string $identifier, string $password): array
         password_chain($password, '1970-01-01 00:00:00', str_repeat('0', 32));
         login_mark($ip, false, $key);
         timing_delay();
-        fail(401, '用户名或密码错误');
+        fail(401, '用户名或密码不对，请再核对一下');
     }
     $ok = password_verify_chain($password, (string)$u['registered_at'], (string)$u['salt'], (string)$u['password_hash']);
     login_mark($ip, $ok, $key);
-    if (!$ok) { timing_delay(); fail(401, '用户名或密码错误'); }
+    if (!$ok) { timing_delay(); fail(401, '用户名或密码不对，请再核对一下'); }
     return login_finish($u);
 }
 

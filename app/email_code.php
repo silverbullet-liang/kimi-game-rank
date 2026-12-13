@@ -89,7 +89,7 @@ function email_site_name(): string
 function email_code_send(string $email, string $purpose, int $uid = 0, string $lang = 'zh'): array
 {
     $email = trim($email);
-    if (!mail_valid($email)) { fail(400, '邮箱格式不正确'); }
+    if (!mail_valid($email)) { fail(400, '邮箱格式看着不太对，请检查一下'); }
     if (!email_ready()) { fail(503, '邮箱功能暂未开放'); }
     $purpose = ($purpose === 'login') ? 'login' : 'bind';
     $norm = mail_norm($email);
@@ -100,7 +100,7 @@ function email_code_send(string $email, string $purpose, int $uid = 0, string $l
         if ($owner !== null && (int)(isset($owner['id']) ? $owner['id'] : 0) !== $uid) {
             if ($uid > 0) {
                 /* 已登录：明确告知，他需要知道该换哪个邮箱 */
-                fail(409, '这个邮箱已被其他账号绑定');
+                fail(409, '这个邮箱已经绑在别的账号上了');
             }
             /* 未登录（注册流程）：与登录发码保持同一口径，不暴露该邮箱是否已注册 */
             return array('ok' => true, 'ttl' => email_code_ttl(), 'sent' => false);
@@ -189,11 +189,11 @@ function email_bind_apply(int $uid, string $email): array
 {
     if (!email_ready()) { fail(503, '邮箱功能暂未开放'); }
     $email = trim($email);
-    if (!mail_valid($email)) { fail(400, '邮箱格式不正确'); }
+    if (!mail_valid($email)) { fail(400, '邮箱格式看着不太对，请检查一下'); }
     $norm = mail_norm($email);
 
     $owner = db_one('SELECT id, username FROM users WHERE email_norm = ? LIMIT 1', array($norm));
-    if ($owner !== null && (int)$owner['id'] !== $uid) { fail(409, '这个邮箱已被其他账号绑定'); }
+    if ($owner !== null && (int)$owner['id'] !== $uid) { fail(409, '这个邮箱已经绑在别的账号上了'); }
 
     $old = db_one('SELECT email FROM users WHERE id = ? LIMIT 1', array($uid));
     try {
@@ -201,7 +201,7 @@ function email_bind_apply(int $uid, string $email): array
             array($email, $norm, $uid));
     } catch (Throwable $e) {
         /* 唯一索引报冲突 = 并发下被别人抢先绑走 */
-        if (stripos($e->getMessage(), 'Duplicate') !== false) { fail(409, '这个邮箱已被其他账号绑定'); }
+        if (stripos($e->getMessage(), 'Duplicate') !== false) { fail(409, '这个邮箱已经绑在别的账号上了'); }
         throw $e;
     }
     app_log('email bound uid=' . $uid . ' ' . mail_mask($email));
@@ -292,7 +292,7 @@ function email_code_issue_ticket(int $uid, string $email, string $lang = 'zh'): 
 {
     if (!email_ready()) { fail(503, '邮箱功能暂未开放'); }
     $email = trim($email);
-    if (!mail_valid($email)) { fail(400, '邮箱格式不正确'); }
+    if (!mail_valid($email)) { fail(400, '邮箱格式看着不太对，请检查一下'); }
     $norm = mail_norm($email);
 
     /* 同一账号同时只有一张有效票据：新的一次把旧的顶掉 */

@@ -6,7 +6,7 @@
 declare(strict_types=1);
 
 define('APP_ROOT', dirname(__DIR__));
-define('APP_VERSION', '26.12.13.1');
+define('APP_VERSION', '26.12.13.2');
 
 if (!file_exists(APP_ROOT . '/config/config.php')) {
     http_response_code(500);
@@ -233,12 +233,18 @@ if (is_api_request() && PHP_SAPI !== 'cli' && function_exists('dev_ensure')) {
 
 /* ---------- 全局异常兜底 ---------- */
 set_exception_handler(function ($e) {
-    app_log('EXCEPTION: ' . $e->getMessage() . ' @ ' . $e->getFile() . ':' . $e->getLine());
+    $ref = function_exists('err_code') ? err_code() : 'E' . gmdate('ymd');
+    app_log('EXCEPTION ' . $ref . ': ' . get_class($e) . ': ' . $e->getMessage()
+        . ' @ ' . $e->getFile() . ':' . $e->getLine());
+    /* 给用户一句话 + 编号；原文只留在日志里 */
+    $msg = function_exists('friendly_error')
+        ? friendly_error($e) . '（编号 ' . $ref . '）'
+        : '服务刚刚打了个盹，请稍后重试（编号 ' . $ref . '）';
     if (is_api_request()) {
-        json_out(500, '服务器内部错误');
+        json_out(500, $msg);
     }
     http_response_code(500);
-    exit('服务器内部错误');
+    exit($msg);
 });
 
 /* ---------- 存储自清理（约 2% 请求抽样；失败不阻断请求） ---------- */

@@ -333,7 +333,7 @@ if ($action === 'sessions') {
 if ($action === 'session') {
     list($from, ) = mon_window(param_str('range', '7d'));
     $sid = substr((string)preg_replace('/[^A-Za-z0-9_\-]/', '', param_str('sid', '')), 0, 40);
-    if ($sid === '') { fail(400, '参数错误'); }
+    if ($sid === '') { fail(400, '提交的信息不完整或有误，请检查后重试'); }
     $rows = db_all("SELECT id, kind, level, name, page, version, msg, v1, v2, status, browser, os, screen, net, uid, created_at
         FROM web_events WHERE sid = ? AND created_at >= ? ORDER BY id ASC LIMIT 300", array($sid, $from));
     $items = array();
@@ -580,4 +580,4 @@ if ($action === 'purge') {
     ok(array('deleted' => mon_cleanup()), '已清理');
 }
 
-fail(400, '未知操作');
+fail(400, '这个操作暂不支持，请刷新页面后再试');

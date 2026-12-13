@@ -19,7 +19,7 @@ $role = (string)$ident['role'];
 $PUBLIC_ACTIONS = array('list', 'one', 'honours');
 if (!in_array($action, $PUBLIC_ACTIONS, true)
     && !in_array($role, array('user', 'admin', 'subadmin'), true)) {
-    fail(403, '请登录后再操作');
+    fail(403, '先登录一下再操作吧');
 }
 
 switch ($action) {
@@ -206,4 +206,4 @@ switch ($action) {
     }
 }
 
-fail(400, '未知操作');
+fail(400, '这个操作暂不支持，请刷新页面后再试');

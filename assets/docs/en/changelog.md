@@ -7,6 +7,27 @@ This site keeps evolving. Every version is recorded here — **what was added, w
 
 ---
 
+## 26.12.13.2 · 2026-12-13 (Rain in Season)
+
+### Fixed: occasional database disconnects during AI answers
+
+- During long generations the connection could be dropped by the server's idle timeout. It now reconnects and retries once, so raw messages such as "SQLSTATE ... 2006" never reach the chat.
+- The session timeout is relaxed when a connection is opened, making drops less likely mid-answer.
+- If it still fails, the user sees one plain sentence plus a reference code; the original error goes to the log only.
+
+### Error messages that sound human
+
+- Offline, timeout, unreachable services, quota exhausted, expired login and incomplete input now each get a clear message that says what to do next.
+- Server-side failures are unified as "one sentence + a code"; no database or code-level text is shown on the page.
+- Terse phrases such as "unknown action" and "parameter error" were replaced as well.
+
+### Fixed: thinking and tools restored in true order
+
+- When reopening a past conversation, reasoning blocks and tool cards now appear in the order they actually happened. Previously all reasoning came first and all tools after.
+- Old records still display normally.
+
+---
+
 ## 26.12.13.1 · 2026-12-13 (Clouds Part, Moon Appears)
 
 ### Fixed: server error on the "Mine" page (second pass)

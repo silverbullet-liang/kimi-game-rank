@@ -980,10 +980,11 @@ async function mountAi(body) {
       stream.innerHTML = '';
       (d.items || []).forEach(m => {
         const text = m.role === 'user' ? m.content : stripToolTags(m.content);
-        const hasMeta = m.role !== 'user' && ((m.cards && m.cards.length) || (m.thinks && m.thinks.length));
+        const hasMeta = m.role !== 'user'
+          && ((m.flow && m.flow.length) || (m.cards && m.cards.length) || (m.thinks && m.thinks.length));
         if (m.role !== 'user' && !text && !hasMeta) { return; }
         stream.appendChild(aiMsg(m.role === 'user' ? 'mine' : 'them', text, m.oid,
-          hasMeta ? { cards: m.cards || [], thinks: m.thinks || [] } : null));
+          hasMeta ? { cards: m.cards || [], thinks: m.thinks || [], flow: m.flow || [] } : null));
       });
       if (!(d.items || []).length) {
         stream.innerHTML = '<div class="empty" style="padding:22px">开始和 AI 聊聊吧，可问榜单排名、作品详情或让我联网查资料</div>';
@@ -1079,9 +1080,17 @@ async function mountAi(body) {
       { content: text, fallback: counted ? 1 : 0, model: selModel, think: thinkOn ? 1 : 0 },
       { timeout: 180000, silent: true });
     const p = aiParts(target);
-    (d.tools || []).forEach(t => { addToolCall(p.cards, t.action); resolveTool(p.cards, t); });
-    /* 非流式兜底同样补齐思考块（多轮就有多段） */
-    (d.thinks || []).forEach(t => { const el = addThink(p.thinks); thinkAppend(el, t); thinkSettle(el); });
+    if ((d.flow || []).length) {
+      d.flow.forEach(it => {
+        if (!it) { return; }
+        if (it.t === 'think') { const el = addThink(p.flow); if (el) { thinkAppend(el, it.v || ''); thinkSettle(el); } }
+        else if (it.t === 'tool') { addToolCall(p.flow, it.action || ''); resolveTool(p.flow, { ok: it.ok !== false, summary: it.summary || '' }); }
+      });
+    } else {
+      (d.tools || []).forEach(t => { addToolCall(p.cards, t.action); resolveTool(p.cards, t); });
+      /* 旧格式：先补思考块（多轮就有多段） */
+      (d.thinks || []).forEach(t => { const el = addThink(p.thinks); thinkAppend(el, t); thinkSettle(el); });
+    }
     return d.text || '';
   }
 
@@ -1107,6 +1116,7 @@ async function mountAi(body) {
     let gateError = null;      // 被闸门拦下（额度用尽 / 登录态失效）：这一条根本没发出去
     let streamAccepted = false;// 服务端是否受理了本次流式（决定降级重放要不要重算额度）
     let lastUsage = null;
+    let errHtml = '';          // 本轮错误提示（人话 + 编号），重绘时随末尾一起输出
     toBottom(stream);
 
     window.__aiBusy = true;
@@ -1191,12 +1201,13 @@ async function mountAi(body) {
             toBottom(stream);
           }
           if (ev.error) {
-            tailHtml += `<span style="color:var(--danger)"><br>${esc(ev.error)}</span>`;
+            errHtml = '<div class="ai-err"><span>' + esc(ev.error) + '</span>'
+              + ' <button class="link" data-ai-retry>' + t('重试') + '</button></div>';
             gotAny = true;
-            paintAi(target, rawText, tailHtml);
+            paintAi(target, rawText, tailHtml + errHtml);
             if (atBottom(stream)) { toBottom(stream); }
           }
-          if (ev.done) { gotDone = true; paintAi(target, rawText, tailHtml); }
+          if (ev.done) { gotDone = true; paintAi(target, rawText, tailHtml + errHtml); }
           if (ev.usage && ev.usage.total_tokens) { lastUsage = ev.usage; }
         }
       }
@@ -1247,6 +1258,16 @@ async function mountAi(body) {
       }
     }
 
+    const errBtn = target.querySelector('[data-ai-retry]');
+    if (errBtn) {
+      errBtn.addEventListener('click', () => {
+        const p = aiParts(target);
+        p.flow.innerHTML = '';
+        rawText = ''; tailHtml = ''; errHtml = '';
+        p.text.innerHTML = '';
+        sendAgain(text, target);
+      });
+    }
     if (lastUsage && usageNow) { usageNow.textContent = t('本次 ') + Number(lastUsage.total_tokens) + ' tokens'; }
     window.__aiBusy = false;
     toBottom(stream);
@@ -1314,18 +1335,32 @@ function aiMsg(side, text, oid, meta) {
       <div class="bubble"></div>
     </span>`;
   const bubble = el.querySelector('.bubble');
-  /* 有 meta：还原当时的深度思考块（折叠、标「已思考」）与工具卡片，正文放最后 */
-  if (meta && ((meta.thinks && meta.thinks.length) || (meta.cards && meta.cards.length))) {
+  /* 有 meta：按当时真实先后还原（思考与工具交错），旧数据回退到「先思考后工具」 */
+  const hasFlow = !!(meta && meta.flow && meta.flow.length);
+  if (meta && (hasFlow || (meta.thinks && meta.thinks.length) || (meta.cards && meta.cards.length))) {
     const flow = document.createElement('div');
     flow.className = 'ai-flow';
-    (meta.thinks || []).forEach(t => {
-      const ti = addThink(flow);
-      if (ti) { thinkAppend(ti, t); thinkSettle(ti); }
-    });
-    (meta.cards || []).forEach(c => {
-      addToolCall(flow, c.action || '');
-      resolveTool(flow, { ok: c.ok !== false, summary: c.summary || '' });
-    });
+    if (hasFlow) {
+      meta.flow.forEach(it => {
+        if (!it) { return; }
+        if (it.t === 'think') {
+          const ti = addThink(flow);
+          if (ti) { thinkAppend(ti, it.v || ''); thinkSettle(ti); }
+        } else if (it.t === 'tool') {
+          addToolCall(flow, it.action || '');
+          resolveTool(flow, { ok: it.ok !== false, summary: it.summary || '' });
+        }
+      });
+    } else {
+      (meta.thinks || []).forEach(t => {
+        const ti = addThink(flow);
+        if (ti) { thinkAppend(ti, t); thinkSettle(ti); }
+      });
+      (meta.cards || []).forEach(c => {
+        addToolCall(flow, c.action || '');
+        resolveTool(flow, { ok: c.ok !== false, summary: c.summary || '' });
+      });
+    }
     bubble.appendChild(flow);
     const tx = document.createElement('div');
     tx.className = 'ai-text';

@@ -30,7 +30,7 @@ switch ($action) {
         cooldown_guard('recheck');      // 人工触发的 AI 调用，冷却防连点
 
         $content = trim(strip_invisible(nfc_normalize(param_str('content'))));
-        if ($content === '') { fail(400, '内容不能为空'); }
+        if ($content === '') { fail(400, '先写点什么再发吧'); }
         if (mb_strlen($content, 'UTF-8') > 500) { fail(400, '内容最长 500 字'); }
 
         $r = moderation_recheck($content, $uid);
@@ -39,5 +39,5 @@ switch ($action) {
     }
 
     default:
-        fail(400, '未知操作');
+        fail(400, '这个操作暂不支持，请刷新页面后再试');
 }

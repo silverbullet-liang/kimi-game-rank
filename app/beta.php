@@ -187,7 +187,7 @@ function beta_rename_need(array $ident): array
     }
     $uid = (int)($ident['uid'] ?? 0);
     $u = $uid > 0 ? db_one('SELECT username FROM `users` WHERE id = ? LIMIT 1', array($uid)) : null;
-    if ($u === null) { fail(401, '账号不可用'); }
+    if ($u === null) { fail(401, '这个账号当前不可用，请重新登录或联系站长'); }
     $old = (string)$u['username'];
     $len = mb_strlen($old, 'UTF-8');
     if (username_has_bad_chars($old) || $len < 2 || $len > 64) {
