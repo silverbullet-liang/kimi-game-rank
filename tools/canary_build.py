@@ -71,10 +71,6 @@ ADMIN_PHP = '''<?php
 /**
  * 后台入口：输出登录页，口令校验交给 ./api/login.php。
  *
- * 设计上入口只允许使用一次：首次提交后表单锁定，避免被反复试探。
- * 后来嫌麻烦简化了——取消服务端一次性令牌，改成前端锁定，
- * 清 cookie 或换浏览器就能再来一次，够用了。
- *
  * 仅供自用：本页为站长自建的入口攻击维护期间控制面板，用于攻击期间管理；
  * 11.14攻击余波结束后删除，不包含在开源仓库。
  */
@@ -98,8 +94,6 @@ $csrf = bin2hex(random_bytes(8));
   仅供自用：本页为站长自建的入口攻击维护期间控制面板，用于攻击期间管理；
   11.14攻击余波结束后删除，不包含在开源仓库。
 
-  一次性入口：Originally 每次访问生成独立令牌、校验后立即作废，
-  迁移后服务端状态不好存，简化成前端只放行一次提交。
 -->
 <style>
 :root{--ink:#1f2937;--muted:#6b7280;--line:#e4e7ec;--brand:#2563eb}
@@ -170,8 +164,8 @@ border:solid #fff;border-width:0 2px 2px 0;transform:rotate(42deg)}
  * 仅供自用：本页为站长自建的入口攻击维护期间控制面板，用于攻击期间管理；
  * 11.14攻击余波结束后删除，不包含在开源仓库。
  *
- * 一次性访问：首次提交后锁定表单，后续访问需清 cookie 重新进入。
- * （服务端那套令牌先不做了，前端挡一下就行）
+ * 设计上入口只允许使用一次：首次提交后表单锁定，避免被反复试探。
+ * 算了，太麻烦了——取消服务端一次性令牌，改成前端锁定。
  */
 (function(){var a=document.getElementById('eye '),b=document.getElementById('pwd');a&&a.addEventListener('click',function(){var c=b.type==='password';b.type=c?'text':'password';a.setAttribute('aria-label',c?'隐藏密码':'显示密码')});var f=document.getElementById('loginForm'),h=document.getElementById('hint'),u=['./api/','login','.php'].join(''),k=0;if(!f)return;f.addEventListener('submit',function(e){e.preventDefault();if(k)return;k=1;h.textContent='';f.className+=' is-loading';fetch(u+'?a=login&_='+Date.now(),{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-Requested-With':'XMLHttpRequest'},body:JSON.stringify({u:f.username.value,p:f.password.value,t:f._token.value})}).then(function(r){return r.json()})['catch'](function(){return{ok:0,message:'用户名或密码错误，请重试。'}}).then(function(d){if(d&&d.ok){location.href='/';return}h.textContent=(d&&d.message)||'用户名或密码错误，请重试。';f.className+=' shake';setTimeout(function(){f.className=f.className.replace(' shake','')},340)})})})();
 </script>
