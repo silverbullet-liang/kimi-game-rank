@@ -14,8 +14,8 @@ if (!function_exists('zhipu_chat')) { function zhipu_chat($m, $model = '', $thin
 if (!function_exists('kimi_list_feeds')) { function kimi_list_feeds($t, $c = '', $p = '', $n = 0, $u = '') { return array(); } }
 if (!function_exists('kimi_call')) { function kimi_call($p, $a, $t) { return array(); } }
 if (!function_exists('db_one')) { function db_one($s, $a = array()) { return null; } }
-if (!function_exists('db_val')) { function db_val($s, $a = array()) { return null; } }
-if (!function_exists('db_exec')) { function db_exec($s, $a = array()) { return 0; } }
+if (!function_exists('db_val')) { function db_val($s, $a = array()) { return '星海小游戏'; } }
+if (!function_exists('db_exec')) { function db_exec($s, $a = array()) { $GLOBALS['SQL'][] = array($s, $a); return 0; } }
 if (!function_exists('db_insert')) { function db_insert($s, $a = array()) { return 1; } }
 require APP_ROOT . '/app/author.php';
 
@@ -91,10 +91,14 @@ $lo = author_judge_parse('{"kind":"derivative","original_author":"A","confidence
 ck('置信度钳制下限', $lo['confidence'], 0.0);
 
 /* ---------- 5. 认领文案与链接 ---------- */
-$c = author_claim_comment('阿澈', 'https://kimi-game-rank.de5.net/claim/abc');
-ck('文案含作者', strpos($c, '署名为「阿澈」') !== false, true);
+$c = author_claim_comment('星海小游戏', '阿澈', 'https://kimi-game-rank.de5.net/claim/abc');
+ck('文案含作品名', strpos($c, '《星海小游戏》') !== false, true);
+ck('文案含作者', strpos($c, '「阿澈」') !== false, true);
 ck('文案含链接', strpos($c, '/claim/abc') !== false, true);
-ck('文案含扫码说明', strpos($c, 'Kimi App 扫码') !== false, true);
+ck('文案含扫码说明', strpos($c, 'Kimi App') !== false, true);
+ck('文案写 3 天有效', strpos($c, '3 天内有效') !== false, true);
+ck('文案不再写 7 天', strpos($c, '7 天') === false, true);
+ck('无作品名时有兜底', strpos(author_claim_comment('', '阿澈', 'https://x/claim/a'), '一条作品') !== false, true);
 ck('链接形态', author_claim_url('abc'), 'https://kimi-game-rank.de5.net/claim/abc');
 
 /* ---------- 6. token 格式校验（防注入/遍历） ---------- */
@@ -117,6 +121,24 @@ ck('署名与发布者一致不纠正', $same['kind'], 'original');
 $deriv = array('kind' => 'derivative', 'original_author' => '阿澈', 'confidence' => 0.9, 'reason' => '改编', 'raw' => '');
 $keep = author_signature_override($item, $page, $deriv);
 ck('二创不被兜底覆盖', $keep['kind'], 'derivative');
+
+/* ---------- 8. 认领 3 天有效 + 过期标记 ---------- */
+$row = array('id' => 9, 'status' => 'pending', 'work_id' => 1, 'target_name' => '阿澈', 'target_avatar' => '',
+    'expires_at' => gmdate('Y-m-d H:i:s', time() - 3600));
+$GLOBALS['SQL'] = array();
+$pub = author_claim_public($row);
+ck('过期判定', $pub['expired'], true);
+$hit = false;
+foreach ($GLOBALS['SQL'] as $q) {
+    if (strpos($q[0], 'author_note') !== false && strpos((string)$q[1][0], '认领链接已过期') !== false) { $hit = true; }
+}
+ck('过期写入作者备注', $hit, true);
+
+$row['expires_at'] = gmdate('Y-m-d H:i:s', time() + 3 * 86400 - 60);
+$GLOBALS['SQL'] = array();
+$pub2 = author_claim_public($row);
+ck('3 天内不算过期', $pub2['expired'], false);
+ck('未过期不写备注', count($GLOBALS['SQL']), 0);
 
 echo "\n通过 {$pass} 项，失败 {$fail} 项\n";
 exit($fail > 0 ? 1 : 0);

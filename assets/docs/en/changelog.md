@@ -7,6 +7,15 @@ This site keeps evolving. Every version is recorded here — **what was added, w
 
 ---
 
+## 26.12.13.5 · 2026-12-13 (If Names Are Not Correct, Language Will Not Flow)
+
+### Claim wording and validity window
+
+- The claim comment now names the specific work and reads like a person from the site: it first explains that someone submitted this work and what signature it carried, then gives the link.
+- The claim link is now valid for 3 days instead of 7. Works not verified in time stay unlisted, and the author note records "claim link expired" for later review.
+
+---
+
 ## 26.12.13.4 · 2026-12-13 (Sunlight Is the Best Disinfectant)
 
 ### New: normalised authorship

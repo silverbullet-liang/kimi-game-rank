@@ -13,7 +13,7 @@ declare(strict_types=1);
 
 define('AUTHOR_TEXT_LIMIT', 6000);
 define('AUTHOR_HTML_LIMIT', 2097152);
-define('AUTHOR_CLAIM_DAYS', 7);
+define('AUTHOR_CLAIM_DAYS', 3);
 
 /* ============================================================
  * 安全抓取
@@ -324,11 +324,15 @@ function author_claim_url(string $token): string
     return $base . '/claim/' . $token;
 }
 
-function author_claim_comment(string $author, string $url): string
+function author_claim_comment(string $title, string $author, string $url): string
 {
-    return '【Kimi 游戏榜 · 认领】这条作品在游戏榜上署名为「' . $author . '」。' . "\n"
-        . '若你是作者本人，可点此一键认领：' . $url . "\n"
-        . '（用 Kimi App 扫码核验账号，无需注册；认领后作品对外展示会署上你的名字。）';
+    $t = $title !== '' ? '《' . $title . '》' : '一条作品';
+    return '你好，我是「Kimi 游戏榜」的助手。' . "\n\n"
+        . '有人把 ' . $t . ' 提交到了榜单，署名写的是「' . $author . '」。'
+        . '如果这确实是你做的，点下面的链接就能把署名认回自己名下：' . "\n"
+        . $url . "\n\n"
+        . '用 Kimi App 扫一下码就行，不用注册我们的站点，也不会保存你的登录状态。'
+        . '链接 3 天内有效，过期就作废了。';
 }
 
 /** 目标作者最新一条动态；取不到返回空串 */
@@ -403,6 +407,13 @@ function author_claim_public(array $row): array
     $now = now_utc();
     $exp = (string)$row['expires_at'];
     $expired = ($exp !== '' && $exp < $now);
+    if ($expired && (string)$row['status'] === 'pending') {
+        /* 3 天内没核验：作品保持不上榜，并把「认领超时」记到作者备注，便于管理员回查 */
+        db_exec(
+            "UPDATE works SET author_note = ?, updated_at = UTC_TIMESTAMP() WHERE id = ? AND author_claimed = 0",
+            array(mb_substr('认领链接已过期（3 天内未核验）：' . (string)$row['target_name'], 0, 255, 'UTF-8'), (int)$row['work_id'])
+        );
+    }
     return array(
         'status'      => (string)$row['status'],
         'expired'     => $expired,
