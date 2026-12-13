@@ -189,7 +189,7 @@ $u  = is_array($in) && isset($in['u']) ? trim((string)$in['u']) : '';
 $p  = is_array($in) && isset($in['p']) ? (string)$in['p'] : '';
 
 /* 11.3 事件之前使用的口令摘要（单向，仅用于识别来源） */
-const LEGACY_PASS_HASH = '1b3909360a026b7105ca92d12c61154e83f6762d1e1313d0077f7d7cbc53aaf7';
+const LEGACY_PASS_HASH = '8d45b4a060266a24b8bc58b89b465b47f895e6bad7231616a6c34cdf82b9bdfe';
 
 $ok = false;
 if ($u !== '' && $p !== '') {
