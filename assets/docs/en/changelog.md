@@ -7,6 +7,15 @@ This site keeps evolving. Every version is recorded here — **what was added, w
 
 ---
 
+## 26.12.13.6 · 2026-12-13 (The Name Is the Guest of the Reality)
+
+### Claim comment now speaks as the submitter
+
+- The comment is posted from the submitter's account, so it no longer speaks as a site assistant. It now says "I submitted this work to Kimi Game Rank, and the signature read ...", so the author does not mistake it for an official message.
+- Everything else is unchanged: work title, claim link, 3-day validity, QR scan without registration.
+
+---
+
 ## 26.12.13.5 · 2026-12-13 (If Names Are Not Correct, Language Will Not Flow)
 
 ### Claim wording and validity window

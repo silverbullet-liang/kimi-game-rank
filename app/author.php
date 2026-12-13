@@ -327,12 +327,11 @@ function author_claim_url(string $token): string
 function author_claim_comment(string $title, string $author, string $url): string
 {
     $t = $title !== '' ? '《' . $title . '》' : '一条作品';
-    return '你好，我是「Kimi 游戏榜」的助手。' . "\n\n"
-        . '有人把 ' . $t . ' 提交到了榜单，署名写的是「' . $author . '」。'
-        . '如果这确实是你做的，点下面的链接就能把署名认回自己名下：' . "\n"
+    return '你好，我在「Kimi 游戏榜」提交了 ' . $t . '，当时的署名写的是「' . $author . '」。' . "\n\n"
+        . '如果这确实是你做的，点下面的链接就能把署名认回你名下：' . "\n"
         . $url . "\n\n"
-        . '用 Kimi App 扫一下码就行，不用注册我们的站点，也不会保存你的登录状态。'
-        . '链接 3 天内有效，过期就作废了。';
+        . '用 Kimi App 扫一下码就行，不用注册，也不会保存你的登录状态。'
+        . '链接 3 天内有效，过期作废。';
 }
 
 /** 目标作者最新一条动态；取不到返回空串 */

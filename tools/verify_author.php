@@ -93,6 +93,8 @@ ck('置信度钳制下限', $lo['confidence'], 0.0);
 /* ---------- 5. 认领文案与链接 ---------- */
 $c = author_claim_comment('星海小游戏', '阿澈', 'https://kimi-game-rank.de5.net/claim/abc');
 ck('文案含作品名', strpos($c, '《星海小游戏》') !== false, true);
+ck('第一人称提交者口吻', strpos($c, '我在「Kimi 游戏榜」提交了') !== false, true);
+ck('不再自称官方助手', strpos($c, '助手') === false, true);
 ck('文案含作者', strpos($c, '「阿澈」') !== false, true);
 ck('文案含链接', strpos($c, '/claim/abc') !== false, true);
 ck('文案含扫码说明', strpos($c, 'Kimi App') !== false, true);
