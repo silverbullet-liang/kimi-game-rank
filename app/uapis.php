@@ -127,7 +127,7 @@ function uapis_post(string $path, array $body, array $query = array(), int $time
 }
 
 /** 留存最近一次额度相关响应头，供「我的」页显示 */
-function uapis_headers_note(array $hdr): void
+function uapis_headers_note(array $hdr)
 {
     if (!function_exists('setting_set')) { return; }
     try {
@@ -140,7 +140,7 @@ function uapis_headers_note(array $hdr): void
  * 本地累计积分消耗（按月）。平台无余额查询端点，只能自己记账。
  * 只统计本站发起的计量调用，不代表账号在平台控制台的真实余额。
  */
-function uapis_credit_spend(int $credits, string $feature = ''): void
+function uapis_credit_spend(int $credits, string $feature = '')
 {
     if ($credits <= 0 || !function_exists('setting_get')) { return; }
     try {

@@ -124,7 +124,7 @@ switch ($action) {
 function ip_public(int $uid = 0): array
 {
     $ip = client_ip();
-    $info = ip_lookup($ip);
+    try { $info = ip_lookup($ip); } catch (Throwable $e) { $info = array(); }
     return array(
         'masked'   => mask_ip($ip),
         'location' => isset($info['location']) ? (string)$info['location'] : '',

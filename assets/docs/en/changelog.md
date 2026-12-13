@@ -7,6 +7,16 @@ This site keeps evolving. Every version is recorded here — **what was added, w
 
 ---
 
+## 26.12.12.10 · 2026-12-13 (Clouds Part, Moon Appears)
+
+### Fixed: server error on the "Mine" page (second pass)
+
+- Removed a return-type declaration that PHP 7.0 cannot parse, so older PHP no longer fails to load the file.
+- Geolocation now has an overall safety net: if the database or any external service fails, only the location field stays empty and the error is logged; the whole page is never turned into a server error.
+- The previous speed-up is kept: domestic addresses return in about 3 seconds, then come from cache.
+
+---
+
 ## 26.12.12.9 · 2026-12-13 (Spring Beyond the Sick Tree)
 
 ### Fixed: server error on the "Mine" page

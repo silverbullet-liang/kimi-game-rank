@@ -414,6 +414,19 @@ function ip_consensus(array $rows): array
  */
 function ip_lookup(string $ip, bool $useCache = true): array
 {
+    try {
+        return ip_lookup_do($ip, $useCache);
+    } catch (Throwable $e) {
+        /* 归属地只是展示信息，任何一环出错都不该让整个页面 500 */
+        if (function_exists('app_log')) {
+            app_log('ip_lookup failed: ' . get_class($e) . ' ' . $e->getMessage());
+        }
+        return array();
+    }
+}
+
+function ip_lookup_do(string $ip, bool $useCache = true): array
+{
     if (filter_var($ip, FILTER_VALIDATE_IP) === false && strpos($ip, '.') === false) {
         return array();
     }
