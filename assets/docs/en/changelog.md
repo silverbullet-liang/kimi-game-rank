@@ -7,6 +7,17 @@ This site keeps evolving. Every version is recorded here — **what was added, w
 
 ---
 
+## 26.12.13.3 · 2026-12-13 (Nip Trouble in the Bud)
+
+### New: non-code security status page
+
+- The About page now links to a standalone site security status page.
+- It checks every 6 hours: DNS answer consistency, DNSSEC, HTTPS certificate validity, domain validity and transfer lock, HTTPS enforcement and HSTS/CAA.
+- Certificates or domains near expiry turn amber, critical ones turn red; no email dependency. Failures are also recorded in the repository.
+- Checks run on a GitHub Actions schedule, showing what the host, the DNS provider and the registrar each cover.
+
+---
+
 ## 26.12.13.2 · 2026-12-13 (Rain in Season)
 
 ### Fixed: occasional database disconnects during AI answers

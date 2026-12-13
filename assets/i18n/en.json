@@ -1254,5 +1254,9 @@
   "条款与说明": "Terms and information",
   "服务提供商": "Service providers",
   "下面这些服务让本站得以运行。LOGO 均为各服务方的官方标识，按官方比例展示；排列顺序不分先后。": "These services keep this site running. Every logo is the provider's own official mark, shown at its intended proportions. The order carries no meaning.",
-  "默认黑白显示 —— 点一下看彩色，再点一下打开官网；稍后自动缩回。": "Black and white by default — tap once for colour, tap again to open the official site; it resets shortly after."
+  "默认黑白显示 —— 点一下看彩色，再点一下打开官网；稍后自动缩回。": "Black and white by default — tap once for colour, tap again to open the official site; it resets shortly after.",
+  "安全状态页": "Security status",
+  "DNS 一致性 · DNSSEC · 证书与域名到期": "DNS consistency · DNSSEC · certificate & domain expiry",
+  "打开状态页": "Open status page",
+  "实时": "Live"
 }

@@ -1850,6 +1850,14 @@ const MON_DEFAULT={sample:30,slowMs:200,slowAlertMs:3e3,apdexT:1200,keepDays:7,k
           <span class="sec-go">${t("查看报告")} →</span>
           <span class="sec-meta">v26.12.12.7 · 2026-12-12 23:13</span>
         </a>
+        <a class="sec-card" href="https://silverbullet-liang.github.io/kimi-game-status/" target="_blank" rel="noopener noreferrer">
+          <span class="sec-logo sec-logo-svg"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 3v6c0 5.2-3.4 9.4-8 11-4.6-1.6-8-5.8-8-11V5z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9 12l2.2 2.2L15.5 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="sec-grade g-aplus">${t("实时")}</span>
+          <span class="sec-title">${t("安全状态页")}</span>
+          <span class="sec-sub">${t("DNS 一致性 · DNSSEC · 证书与域名到期")}</span>
+          <span class="sec-go">${t("打开状态页")} →</span>
+          <span class="sec-meta">v26.12.13.3 · 2026-12-13 12:35</span>
+        </a>
       </div>
     </div>
 
