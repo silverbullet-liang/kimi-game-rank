@@ -7,7 +7,7 @@ This site keeps evolving. Every version is recorded here — **what was added, w
 
 ---
 
-## 26.12.12.10 · 2026-12-13 (Clouds Part, Moon Appears)
+## 26.12.13.1 · 2026-12-13 (Clouds Part, Moon Appears)
 
 ### Fixed: server error on the "Mine" page (second pass)
 
