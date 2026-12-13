@@ -7,6 +7,16 @@ This site keeps evolving. Every version is recorded here — **what was added, w
 
 ---
 
+## 26.12.13.8 · 2026-12-13 (Careful at the End as at the Beginning)
+
+### Fixed: a different author does not mean a derivative
+
+- During automatic merging, a different author only becomes a branch when the model explicitly says "derivative". If it says "update", or only the titles look alike, the work is treated as suspected misattribution: a file is created but the work stays unlisted, marked as pending authorship.
+- Pending works can be resolved in the admin panel ("pending claims") by searching the author and assigning; the relation can also be changed in "work file".
+- Works whose relation was locked by an admin are no longer changed by automatic merging.
+
+---
+
 ## 26.12.13.7 · 2026-12-13 (All Things Grow Together Without Harming One Another)
 
 ### Works and releases are now separate

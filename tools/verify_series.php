@@ -62,5 +62,11 @@ ck('无候选返回空数组', $c, array());
 $r = series_tokens_rule('像素农场');
 ck('规则兜底有输出', count($r) > 0, true);
 
+/* ---------- 6. 作者不同不得直接并支 ---------- */
+$src = (string)file_get_contents(APP_ROOT . '/app/series.php');
+ck('作者不同转待确认', strpos($src, '疑似搬运，待确认原作者') !== false, true);
+ck('待确认作品不上榜', strpos($src, 'is_hidden = 1, author_claimed = 0') !== false, true);
+ck('只有模型判二创才分支', strpos($src, "if (\$judge['match'] === 'fork')") !== false, true);
+
 echo "\n通过 {$pass} 项，失败 {$fail} 项\n";
 exit($fail > 0 ? 1 : 0);

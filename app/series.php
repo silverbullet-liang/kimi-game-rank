@@ -252,6 +252,7 @@ function series_attach(int $workId, array $item, string $html = '', bool $useAi 
     $kind = 'new';
     $version = '';
     $reason = '';
+    $pending = false;
 
     if ($cands) {
         $judge = $useAi
@@ -276,16 +277,26 @@ function series_attach(int $workId, array $item, string $html = '', bool $useAi 
             $authorDiff = mb_strtolower((string)$pick['author_name'], 'UTF-8') !== mb_strtolower((string)$item['author_name'], 'UTF-8');
             $hostDiff   = ($host !== '' && (string)$pick['link_host'] !== '' && $host !== (string)$pick['link_host']);
             $hashDiff   = ($hash !== '' && (string)$pick['content_hash'] !== '' && $hash !== (string)$pick['content_hash']);
-            if ($authorDiff && $judge['match'] === 'update') {
-                /* 作者不同却判更新：一律按分支处理，避免把别人的作品并进原作者名下 */
-                $judge['match'] = 'fork';
-                $judge['reason'] = '作者不同，按分支处理';
-            } elseif (!$authorDiff && !$hashDiff && !$hostDiff) {
+            $locked     = ((int)$pick['series_locked'] === 1);
+
+            if ($authorDiff) {
+                /* 作者不同：只有模型明确判二创才算分支；
+                   判「更新」或「无相似」都可能是搬运/冒用，转「待确认作者」，既不并入也不上榜 */
+                if ($judge['match'] === 'fork') {
+                    /* 二创：新建分支 */
+                } elseif ($locked) {
+                    $pending = true;
+                    $judge['reason'] = '作者不同，系列已锁定，待确认';
+                } else {
+                    $pending = true;
+                    $wasUpdate = ($judge['match'] === 'update');
+                    $judge['match'] = 'none';
+                    $judge['reason'] = $wasUpdate ? '作者不同，疑似搬运，待确认原作者' : '标题相似但作者不同，待确认原作者';
+                }
+            } elseif (!$hashDiff && !$hostDiff) {
                 $judge['match'] = 'update';
                 $judge['reason'] = '作者、地址与内容均一致';
-            }
-            /* 管理员锁定过关系：只追加版本，不改父级 */
-            if ((int)$pick['series_locked'] === 1) {
+            } elseif ($locked) {
                 $judge['match'] = 'update';
                 $judge['reason'] = '系列已由管理员锁定';
             }
@@ -311,12 +322,23 @@ function series_attach(int $workId, array $item, string $html = '', bool $useAi 
         $reason = '未命中相似作品';
     }
 
-    db_exec(
-        'UPDATE works SET series_id = ?, release_kind = ?, version_label = ?, version_source = ?,
-                content_hash = ?, link_host = ?, is_current = 1 WHERE id = ?',
-        array($sid, $kind, (string)$version, $kind === 'update' && $version !== '' ? 'ai' : 'community',
-              $hash, $host, $workId)
-    );
+    if ($pending) {
+        /* 待确认作者：作品照建一条独立档案，但不上榜，等确认归属后再放出 */
+        db_exec(
+            "UPDATE works SET series_id = ?, release_kind = 'move', version_label = '', version_source = 'community',
+                    content_hash = ?, link_host = ?, is_current = 1,
+                    is_hidden = 1, author_claimed = 0, author_kind = 'other', author_note = ?
+              WHERE id = ?",
+            array($sid, $hash, $host, mb_substr('自动归并待确认：' . $reason, 0, 255, 'UTF-8'), $workId)
+        );
+    } else {
+        db_exec(
+            'UPDATE works SET series_id = ?, release_kind = ?, version_label = ?, version_source = ?,
+                    content_hash = ?, link_host = ?, is_current = 1 WHERE id = ?',
+            array($sid, $kind, (string)$version, $kind === 'update' && $version !== '' ? 'ai' : 'community',
+                  $hash, $host, $workId)
+        );
+    }
     series_refresh($sid);
     return $sid;
 }
