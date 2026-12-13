@@ -7,7 +7,7 @@
  */
 declare(strict_types=1);
 
-define('SCHEMA_VERSION', 62);
+define('SCHEMA_VERSION', 63);
 
 /**
  * 表的全部列名（按表名缓存）。
@@ -3078,6 +3078,19 @@ INCDOC36;
             app_log('schema migrated to v62（诱饵文件）');
         } catch (Throwable $e) {
             app_log('migrate v62 failed: ' . $e->getMessage());
+        }
+    }
+
+    /* ---------- v63：命中记录增加告警标记（历史凭据/异常来源） ---------- */
+    if ($cur < 63) {
+        try {
+            if (table_exists('canary_hits') && !column_exists('canary_hits', 'alert')) {
+                db_exec("ALTER TABLE `canary_hits` ADD COLUMN `alert` TINYINT NOT NULL DEFAULT 0 AFTER `path`");
+            }
+            setting_set('schema_version', '63');
+            app_log('schema migrated to v63（留痕告警标记）');
+        } catch (Throwable $e) {
+            app_log('migrate v63 failed: ' . $e->getMessage());
         }
     }
 

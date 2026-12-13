@@ -7,6 +7,15 @@ This site keeps evolving. Every version is recorded here — **what was added, w
 
 ---
 
+## 26.12.13.9 · 2026-12-13 (In Peace, Think of Danger)
+
+### Hardening: marking where access came from
+
+- Access records now carry a source mark: requests made with a previously used credential are flagged separately, and the admin panel shows the count at the top.
+- Each record also gives the entry that was hit, the referring page and the client identifier, so a single person can be recognised across log lines.
+
+---
+
 ## 26.12.13.8 · 2026-12-13 (Careful at the End as at the Beginning)
 
 ### Fixed: a different author does not mean a derivative

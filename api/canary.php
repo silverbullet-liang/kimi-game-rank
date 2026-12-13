@@ -12,13 +12,6 @@ if ($t !== '' && preg_match('/^[0-9a-f]{8,20}$/', $t)) {
     canary_hit($t, $f);
 }
 
-/* 旧后台登录表单提交：留痕后跳回登录页，看起来就是「账号密码不对」 */
-$method = isset($_SERVER['REQUEST_METHOD']) ? strtoupper((string)$_SERVER['REQUEST_METHOD']) : 'GET';
-if ($method === 'POST' || $f === 'login') {
-    header('Location: /old-admin/index.html?e=1', true, 302);
-    exit;
-}
-
 header('Content-Type: image/gif');
 header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
 header('X-Robots-Tag: noindex, nofollow');

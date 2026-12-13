@@ -457,11 +457,11 @@ switch ($action) {
     case 'canary_list': {
         $rows = canary_tokens();
         $total = 0;
-        $last = '';
         foreach ($rows as $r) { $total += (int)$r['hits']; }
         $h = db_one('SELECT created_at FROM canary_hits ORDER BY id DESC LIMIT 1');
         $last = $h ? (string)$h['created_at'] : '';
-        ok(array('tokens' => $rows, 'total' => $total, 'last' => $last,
+        $alerts = (int)db_val('SELECT COUNT(*) FROM canary_hits WHERE alert = 1');
+        ok(array('tokens' => $rows, 'total' => $total, 'alerts' => $alerts, 'last' => $last,
                  'files' => canary_files()));
         break;
     }

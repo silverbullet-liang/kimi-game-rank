@@ -1279,6 +1279,7 @@ function bindCanary(container) {
         <div class="prow" style="align-items:flex-start;gap:8px;border-bottom:1px solid var(--line,#eee);padding:6px 0">
           <span class="tiny muted" style="width:132px;flex:none">${esc((h.created_at || '').replace('T', ' ').replace('Z', ''))} UTC</span>
           <span style="flex:1;min-width:0">
+            ${Number(h.alert) ? '<span class="sb-tag" style="background:#fee2e2;color:#b91c1c;margin-right:6px">历史凭据</span>' : ''}
             <b>${esc(h.ip_masked || '—')}</b>
             <span class="tiny muted"> · ${esc(h.file || h.token || '')}</span>
             <div class="tiny muted" style="word-break:break-all">${esc(h.ua || '无 UA')}</div>
@@ -1295,6 +1296,7 @@ function bindCanary(container) {
       const d = await api('admin', 'canary_list', null, { silent: true });
       const tks = (d && d.tokens) || [];
       sum.innerHTML = `共 <b>${d.total || 0}</b> 次命中` +
+        (d.alerts ? `，其中 <b style="color:#b91c1c">${d.alerts}</b> 条使用历史凭据` : '') +
         (d.last ? `，最近一次 ${esc(String(d.last).replace('T', ' ').replace('Z', ''))} UTC` : '。');
       const fl = d.files || {};
       files.innerHTML = Object.keys(fl).map(k =>

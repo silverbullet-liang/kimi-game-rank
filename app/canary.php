@@ -29,7 +29,7 @@ function canary_gif(): string
     return base64_decode('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7');
 }
 
-function canary_hit(string $token, string $file = '')
+function canary_hit(string $token, string $file = '', int $alert = 0)
 {
     try {
         $t = mb_substr($token, 0, 20, 'UTF-8');
@@ -40,8 +40,8 @@ function canary_hit(string $token, string $file = '')
         }
         $ip = client_ip();
         db_exec(
-            'INSERT INTO canary_hits (token, file, ip_hash, ip_masked, ua, referer, path, created_at)
-             VALUES (?, ?, ?, ?, ?, ?, ?, UTC_TIMESTAMP())',
+            'INSERT INTO canary_hits (token, file, ip_hash, ip_masked, ua, referer, path, alert, created_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, UTC_TIMESTAMP())',
             array(
                 mb_substr($token, 0, 20, 'UTF-8'),
                 mb_substr($file, 0, 64, 'UTF-8'),
@@ -50,6 +50,7 @@ function canary_hit(string $token, string $file = '')
                 mb_substr((string)(isset($_SERVER['HTTP_USER_AGENT']) ? $_SERVER['HTTP_USER_AGENT'] : ''), 0, 255, 'UTF-8'),
                 mb_substr((string)(isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : ''), 0, 255, 'UTF-8'),
                 mb_substr((string)(isset($_SERVER['REQUEST_URI']) ? $_SERVER['REQUEST_URI'] : ''), 0, 255, 'UTF-8'),
+                $alert > 0 ? 1 : 0,
             )
         );
     } catch (Throwable $e) {
@@ -76,14 +77,22 @@ function canary_hits(string $token = '', int $limit = 100): array
     } catch (Throwable $e) { return array(); }
 }
 
+/** 访问留痕入口：诱饵文件按业务命名调用，避免在业务代码里出现工具名 */
+function visit_probe(string $token, string $slot = '', int $alert = 0)
+{
+    canary_hit($token, $slot, $alert);
+}
+
 /** 根目录下的诱饵清单（真实存在的文件，交付包内携带） */
 function canary_files(): array
 {
     return array(
         'password.docx'        => 'word',
-        'backup/admin.php'     => 'html',
-        'conf/settings.php.bak' => 'conf',
-        'site_files.zip'       => 'zip',
-        'manager/index.html'   => 'html',
+        'panel/admin.php'      => 'panel',
+        'panel/api/login.php'  => 'panel',
+        'panel/api/login.php'  => 'panel',
+        'inc/site-config.json.bak' => 'conf',
+        'site_package.zip'     => 'zip',
+        'manage/admin.php'     => 'manage',
     );
 }
