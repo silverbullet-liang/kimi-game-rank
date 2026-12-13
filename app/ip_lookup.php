@@ -208,8 +208,8 @@ function ip_translate_zh(string $text): string
         $ch = curl_init($url);
         curl_setopt_array($ch, array(
             CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_TIMEOUT        => 4,
-            CURLOPT_CONNECTTIMEOUT => 3,
+            CURLOPT_TIMEOUT        => 2,
+            CURLOPT_CONNECTTIMEOUT => 1,
             CURLOPT_SSL_VERIFYPEER => true,
             CURLOPT_USERAGENT      => 'KimiGameRank/' . (defined('APP_VERSION') ? APP_VERSION : '1.0'),
         ));
@@ -283,15 +283,18 @@ function ip_source_parse(string $id, array $j): array
         $co = (string)($j['country'] ?? ''); $pr = (string)($j['region'] ?? '');
         $ci = (string)($j['city'] ?? ''); $isp = (string)($j['connection']['isp'] ?? '');
     }
-    $co = ip_clean_name(ip_translate_zh($co));
-    $pr = ip_clean_name(ip_translate_zh($pr));
-    $ci = ip_clean_name(ip_translate_zh($ci));
+    /* 这里只清洗、不翻译：每个源都翻一次会把一次 IP 查询拖到十几秒，
+       投票只看「省+市」，中文源权重本来就高于海外源，原文投票即可。
+       最终结果若不是中文，再按需翻译一次（见 ip_translate_result）。 */
+    $co = ip_clean_name($co);
+    $pr = ip_clean_name($pr);
+    $ci = ip_clean_name($ci);
     if ($co === '' && $pr === '' && $ci === '') { return array(); }
     return array('country' => $co, 'province' => $pr, 'city' => $ci, 'isp' => trim($isp));
 }
 
 /** 并行抓 5 源；返回 array(id => 归一化结果) */
-function ip_fetch_all(string $ip, int $budget = 6): array
+function ip_fetch_all(string $ip, int $budget = 4): array
 {
     if (!function_exists('curl_multi_init')) { return array(); }
     $mh = curl_multi_init();
@@ -302,8 +305,8 @@ function ip_fetch_all(string $ip, int $budget = 6): array
         $ch = curl_init($r['url']);
         curl_setopt_array($ch, array(
             CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_TIMEOUT        => 4,
-            CURLOPT_CONNECTTIMEOUT => 3,
+            CURLOPT_TIMEOUT        => 3,
+            CURLOPT_CONNECTTIMEOUT => 2,
             CURLOPT_SSL_VERIFYPEER => true,
             CURLOPT_HTTPHEADER     => $r['headers'],
         ));
@@ -345,6 +348,32 @@ function ip_fetch_all(string $ip, int $budget = 6): array
         }
     }
     return $out;
+}
+
+/**
+ * 只对最终结果按需翻译：非中文字段拼成一次请求批量翻。
+ * 国内 IP 走中文源，这里通常一次都不外呼。
+ */
+function ip_translate_result(array $d): array
+{
+    $todo = array();
+    foreach (array('country', 'province', 'city') as $k) {
+        if (!empty($d[$k]) && is_string($d[$k]) && !ip_is_zh($d[$k])) { $todo[$k] = $d[$k]; }
+    }
+    if (!$todo) { return $d; }
+    $joined = implode(' | ', array_values($todo));
+    $zh = ip_translate_zh($joined);
+    if ($zh !== $joined) {
+        $parts = array_map('trim', explode('|', $zh));
+        if (count($parts) === count($todo)) {
+            $i = 0;
+            foreach ($todo as $k => $v) { $d[$k] = $parts[$i++]; }
+            return $d;
+        }
+    }
+    /* 批量没翻成：直接用原文。宁可地名与企业口径略有出入，也不让一次
+       IP 查询因为翻译服务抽风而拖到十几秒——「我的」页会因此整页超时。 */
+    return $d;
 }
 
 /** 加权投票：按「省+市」累计权重，平票按来源优先级 */
@@ -403,6 +432,9 @@ function ip_lookup(string $ip, bool $useCache = true): array
 
     $rows = ip_fetch_all($ip);
     $data = ip_consensus($rows);
+    if (!empty($data)) {
+        $data = ip_normalize(ip_translate_result($data));
+    }
     if (empty($data['location'])) {
         /* 投票没结果：退最早的主源单条结果，保证有值可用 */
         $first = null;

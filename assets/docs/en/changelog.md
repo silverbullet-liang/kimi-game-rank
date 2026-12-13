@@ -7,6 +7,16 @@ This site keeps evolving. Every version is recorded here — **what was added, w
 
 ---
 
+## 26.12.12.9 · 2026-12-13 (Spring Beyond the Sick Tree)
+
+### Fixed: server error on the "Mine" page
+
+- The cause was a slow geolocation lookup: every source was translated field by field, so one lookup could take 13 seconds and the page timed out.
+- Voting now uses the original text and only the final result is translated once; a lookup takes about 3 seconds, and domestic addresses usually trigger no translation at all.
+- The parallel wait budget and per-source timeout were tightened, so one slow source no longer holds up the whole page.
+
+---
+
 ## 26.12.12.8 · 2026-12-12 (One Floor Higher)
 
 ### Security and performance updates
