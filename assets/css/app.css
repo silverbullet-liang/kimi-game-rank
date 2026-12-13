@@ -938,6 +938,11 @@ html[data-theme="dark"] .table th, html[data-theme="dark"] .table td { border-co
 .cs-tab, .sb-tab { border:1px solid var(--border); background:transparent; color:var(--text-2);
   font:inherit; font-size:12px; padding:5px 12px; border-radius:999px; cursor:pointer; }
 .cs-tab.on, .sb-tab.on { background:var(--tab-active-bg); color:var(--tab-active-fg); border-color:transparent; }
+.series-stat { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; margin: 8px 0 0; }
+.rel-row { display: flex; align-items: baseline; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border-soft); text-decoration: none; color: inherit; }
+.rel-row:last-child { border-bottom: 0; }
+.rel-row b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.rel-v { flex: none; font-size: 11px; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--border-soft); color: var(--muted); }
 .af-actions { display: flex; gap: 10px; flex-wrap: wrap; }
 .af-copy { margin: 10px 0; padding: 12px; border-radius: 10px; background: var(--bg-2); border: 1px solid var(--border-soft);
   font: 12px/1.7 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre-wrap; word-break: break-word; }

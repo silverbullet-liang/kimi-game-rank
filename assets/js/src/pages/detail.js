@@ -171,7 +171,43 @@ export async function renderDetail(container, ctx) {
     } catch (e) { toast(e.message, 'err'); }
   });
 
+  renderSeries(container, d);
   renderComments(container, id);
+}
+
+/** 作品档案：更新日志（访客前 5）+ 分支（前 5）+ 社区数据时间 */
+function renderSeries(container, d) {
+  const s = d && d.series;
+  if (!s) { return; }
+  const rel = s.releases || [];
+  const forks = s.forks_list || [];
+  const box = document.createElement('div');
+  box.className = 'card';
+  box.innerHTML = `
+    <div class="card-title">作品档案</div>
+    <p class="tiny muted">${s.parent ? '二创自《' + esc(s.parent.title) + '》（' + esc(s.parent.author) + '） · ' : ''}${Number(s.forks || 0)} 个分支</p>
+    <div class="series-stat">
+      <span>点赞 ${Number(s.likes || 0)}</span>
+      <span>收藏 ${Number(s.collects || 0)}</span>
+      <span class="tiny muted">数据时间 ${esc(s.stat_at || '—')}</span>
+    </div>
+    <div class="card-title" style="margin-top:16px">更新日志</div>
+    ${rel.length ? rel.map(r => `<div class="rel-row">
+        <span class="rel-v">${esc(r.version || (r.kind === 'fork' ? '分支' : r.kind === 'move' ? '搬运' : '版本'))}</span>
+        <b>${esc(r.title)}</b>
+        <span class="tiny muted">${esc(r.time)} · ${esc(r.community_id)}</span>
+      </div>`).join('') : '<p class="tiny muted">暂无记录。</p>'}
+    ${s.release_cut ? '<p class="tiny muted">仅显示最近 5 条。</p>' : ''}
+    <div class="card-title" style="margin-top:16px">分支（按评分）</div>
+    ${forks.length ? forks.map(f => `<a class="rel-row" href="#/detail/${Number(f.work_id || 0)}">
+        <b>${esc(f.title)}</b>
+        <span class="tiny muted">${esc(f.author)} · ${Number(f.score || 0)} 分</span>
+      </a>`).join('') : '<p class="tiny muted">还没有分支。</p>'}
+  `;
+  const cmt = container.querySelector('#cmtList');
+  const card = cmt ? cmt.closest('.card') : null;
+  if (card && card.parentNode) { card.parentNode.insertBefore(box, card); }
+  else { container.appendChild(box); }
 }
 
 function gradeOf(v) {

@@ -65,6 +65,33 @@ switch ($action) {
         /* 直接读物化列，省掉一次聚合查询 */
         $data['peak_score'] = (int)$r['peak_score'];
         if ($data['peak_score'] <= 0) { $data['peak_score'] = (int)$r['total_score']; }
+
+        /* 作品实体：更新日志（普通访客前 5）+ 分支（评分前 5）+ 社区数据时间 */
+        try {
+            $sd = series_by_work((int)$id);
+            if ($sd) {
+                $sid = (int)$sd['series']['id'];
+                $isAdmin = $ident && $ident['role'] === 'admin';
+                $data['series'] = array(
+                    'key'        => (string)$sd['series']['series_key'],
+                    'relation'   => (string)$sd['series']['relation'],
+                    'forks'      => (int)$sd['series']['fork_count'],
+                    'likes'      => (int)$sd['series']['like_num'],
+                    'collects'   => (int)$sd['series']['collect_num'],
+                    'stat_at'    => $sd['series']['stat_at'] ? to_local((string)$sd['series']['stat_at'], 'Y-m-d H:i') : '',
+                    'parent'     => $sd['parent'] ? array(
+                        'title'  => (string)$sd['parent']['title'],
+                        'author' => (string)$sd['parent']['author_name'],
+                    ) : null,
+                    'releases'   => $isAdmin ? series_releases($sid, 100) : $sd['releases'],
+                    'release_cut'=> $isAdmin ? 0 : 5,
+                    'forks_list' => $sd['forks'],
+                );
+            }
+        } catch (Throwable $e) {
+            app_log('detail series failed: ' . $e->getMessage());
+        }
+
         if ($uid === 0) { cache_set($dCacheKey, $data, 60); }
         ok($data);
         break;

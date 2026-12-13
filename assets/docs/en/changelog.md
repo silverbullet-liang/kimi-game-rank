@@ -7,6 +7,35 @@ This site keeps evolving. Every version is recorded here — **what was added, w
 
 ---
 
+## 26.12.13.7 · 2026-12-13 (All Things Grow Together Without Harming One Another)
+
+### Works and releases are now separate
+
+- A work has a stable identity; each publication becomes a release under it. Updating a work no longer produces several unrelated entries.
+- The work page gains a "work file": release history (latest 5 for visitors), branches ranked by score, likes/collects with the data timestamp, and the fork count.
+
+### Duplicate detection and branches
+
+- Titles are tokenised with the tokenizer of DeepSeek open models (vocabulary only, no model call), candidates are retrieved by tokens, and a model decides whether it is a new release of the same work, a derivative, or a new work.
+- Branching uses four signals: different author, different link host, different comment-stripped code fingerprint, model judgement. A different author is always treated as a branch, so nobody's work is merged under someone else's name.
+- A derivative becomes its own branch under the original; branches of branches work too. Admins can change or lock the relation, and locked works are no longer touched by automatic merging.
+
+### Two entries on the submit page
+
+- New work: unchanged, with a duplicate-detection hint.
+- Update an existing work: pick the target, choose "new release" or "derivative"; the second review only blocks clear misattribution, and derivative review is more lenient.
+
+### Admin panel
+
+- New "work file": see all releases and branches, rename, attach/detach as a branch, lock the relation, and merge historical data in batches.
+
+### Other fixes
+
+- A new user's IP location is no longer blank: when voting yields no province/city, the best source is used; if every source fails, Cloudflare's country header is used.
+- The About page now links the GitHub repository and the beta community group (Yuanbao Pai 409-134-966, invite code 20268).
+
+---
+
 ## 26.12.13.6 · 2026-12-13 (The Name Is the Guest of the Reality)
 
 ### Claim comment now speaks as the submitter

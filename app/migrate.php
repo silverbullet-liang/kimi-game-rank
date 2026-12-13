@@ -7,7 +7,7 @@
  */
 declare(strict_types=1);
 
-define('SCHEMA_VERSION', 60);
+define('SCHEMA_VERSION', 61);
 
 /**
  * 表的全部列名（按表名缓存）。
@@ -2973,6 +2973,78 @@ INCDOC36;
             app_log('schema migrated to v60（作者归一化与认领）');
         } catch (Throwable $e) {
             app_log('migrate v60 failed: ' . $e->getMessage());
+        }
+    }
+
+    /* ---------- v61：作品实体（series）与版本/分支 ---------- */
+    if ($cur < 61) {
+        try {
+            db_exec("CREATE TABLE IF NOT EXISTS `work_series` (
+                `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+                `series_key` CHAR(11) NOT NULL COMMENT 'W + 10 位十六进制，永不变',
+                `title` VARCHAR(255) NOT NULL DEFAULT '',
+                `author_name` VARCHAR(64) NOT NULL DEFAULT '',
+                `author_user_id` VARCHAR(64) NOT NULL DEFAULT '',
+                `category` VARCHAR(16) NOT NULL DEFAULT 'game',
+                `origin` VARCHAR(16) NOT NULL DEFAULT 'kimi',
+                `root_id` INT UNSIGNED NOT NULL DEFAULT 0 COMMENT '分支树根',
+                `parent_id` INT UNSIGNED NOT NULL DEFAULT 0 COMMENT '直接父作品',
+                `relation` VARCHAR(16) NOT NULL DEFAULT 'original' COMMENT 'original|fork',
+                `fork_count` INT UNSIGNED NOT NULL DEFAULT 0,
+                `score_best` INT NOT NULL DEFAULT 0,
+                `score_latest` INT NOT NULL DEFAULT 0,
+                `like_num` INT UNSIGNED NOT NULL DEFAULT 0,
+                `collect_num` INT UNSIGNED NOT NULL DEFAULT 0,
+                `stat_at` DATETIME NULL,
+                `merged_into` INT UNSIGNED NOT NULL DEFAULT 0,
+                `series_locked` TINYINT(1) NOT NULL DEFAULT 0 COMMENT '管理员手动设置后不再自动改',
+                `created_at` DATETIME NULL,
+                `updated_at` DATETIME NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_series_key` (`series_key`),
+                KEY `idx_ws_root` (`root_id`),
+                KEY `idx_ws_parent` (`parent_id`),
+                KEY `idx_ws_title` (`title`),
+                KEY `idx_ws_score` (`score_best`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='作品实体'");
+
+            foreach (array(
+                'series_id'      => "INT UNSIGNED NOT NULL DEFAULT 0",
+                'version_label'  => "VARCHAR(32) NOT NULL DEFAULT ''",
+                'version_source' => "VARCHAR(16) NOT NULL DEFAULT 'community'",
+                'release_kind'   => "VARCHAR(16) NOT NULL DEFAULT 'new' COMMENT 'new|update|fork|move'",
+                'content_hash'   => "CHAR(96) NOT NULL DEFAULT '' COMMENT 'sha256+md5 of code without comments'",
+                'link_host'      => "VARCHAR(128) NOT NULL DEFAULT ''",
+                'is_current'     => "TINYINT(1) NOT NULL DEFAULT 1",
+            ) as $col => $def) {
+                if (!column_exists('works', $col)) {
+                    db_exec('ALTER TABLE `works` ADD COLUMN `' . $col . '` ' . $def);
+                }
+            }
+            try { db_exec('ALTER TABLE `works` ADD KEY `idx_w_series` (`series_id`, `is_current`)'); } catch (Throwable $e) {}
+
+            /* 回填：每个现有作品先自成一系（series_key 由 community_id 派生，幂等） */
+            $need = (int)db_val('SELECT COUNT(*) FROM works WHERE series_id = 0');
+            if ($need > 0) {
+                db_exec("INSERT IGNORE INTO work_series
+                    (series_key, title, author_name, author_user_id, category, origin,
+                     root_id, parent_id, relation, score_best, score_latest,
+                     like_num, collect_num, stat_at, created_at, updated_at)
+                    SELECT CONCAT('W', UPPER(SUBSTR(MD5(community_id), 1, 10))), title, author_name,
+                           author_user_id, category, IF(author_source = 'external', 'external', 'kimi'),
+                           0, 0, 'original', total_score, total_score,
+                           like_num, collect_num, updated_at, created_at, updated_at
+                      FROM works WHERE series_id = 0");
+                db_exec("UPDATE works w
+                           JOIN work_series s ON s.series_key = CONCAT('W', UPPER(SUBSTR(MD5(w.community_id), 1, 10)))
+                            SET w.series_id = s.id
+                          WHERE w.series_id = 0");
+                db_exec('UPDATE work_series SET root_id = id WHERE root_id = 0');
+            }
+            setting_set('schema_version', '61');
+            app_log('schema migrated to v61（作品实体与版本/分支）');
+        } catch (Throwable $e) {
+            app_log('migrate v61 failed: ' . $e->getMessage());
         }
     }
 

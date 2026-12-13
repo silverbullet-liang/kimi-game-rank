@@ -116,6 +116,7 @@ export async function renderPanel(container) {
   bindBeta(container);
   loadWorks(container, '', isSub);
   bindAuthorPending(container);
+  bindSeries(container);
   container.querySelector('#wSearch').addEventListener('click', () => loadWorks(container, container.querySelector('#wq').value.trim(), isSub, 1));
   const sizeSeg = container.querySelector('#wSizeSeg');
   if (sizeSeg) {
@@ -167,6 +168,7 @@ function adminLayout() {
     ${dbBlock()}
     ${backupBlock()}
     ${authorPendingBlock()}
+    ${seriesBlock()}
     ${workListBlock(true)}
 
     <div class="panel-plain">
@@ -1140,6 +1142,106 @@ function reclassifyBlock() {
       </div>
       <button class="btn btn-sm" id="mvBtn" style="margin-top:8px">执行迁移</button>
     </div>`;
+}
+
+/* ---------- 作品档案：按作品（而非社区 ID）编辑 ---------- */
+function seriesBlock() {
+  return `
+    <div class="panel-plain" id="serBlock">
+      <h3>${IC('user.admin', 'ico-sm')}作品档案（按作品编辑）</h3>
+      <p class="tiny muted">输入作品页 ID，查看它的所有版本与分支；可改名、设父级、断开分支、锁定关系。</p>
+      <div class="prow">
+        <input class="input" id="serWid" placeholder="作品页 ID（数字）" inputmode="numeric" autocomplete="off">
+        <button class="btn btn-sm" id="serGo" type="button">查看</button>
+        <button class="btn btn-sm btn-ghost" id="serBackfill" type="button">批量归并一批</button>
+      </div>
+      <div id="serBody"></div>
+    </div>`;
+}
+
+function bindSeries(container) {
+  const body = container.querySelector('#serBody');
+  if (!body) { return; }
+  let cur = null;
+
+  async function open() {
+    const wid = Number(container.querySelector('#serWid').value.trim());
+    if (!wid) { toast('请输入作品页 ID', 'bad'); return; }
+    body.innerHTML = '<div class="skeleton" style="height:80px"></div>';
+    try {
+      cur = await api('admin', 'series_detail', { work_id: wid }, { silent: true });
+      paint();
+    } catch (e) {
+      body.innerHTML = '<p class="tiny muted">' + esc(e.message || '读取失败') + '</p>';
+    }
+  }
+
+  function paint() {
+    const s = cur.series;
+    const rel = cur.releases || [];
+    const forks = cur.forks || [];
+    body.innerHTML = `
+      <div class="prow" style="align-items:center;gap:8px;margin-top:10px">
+        <span style="flex:1;min-width:0"><b>${esc(s.title)}</b>
+          <span class="tiny muted"> · ${esc(s.key)} · ${esc(s.author)} · ${Number(s.forks)} 个分支 · ${s.locked ? '已锁定' : '未锁定'}</span></span>
+        <button class="btn btn-sm" data-sop="rename" type="button">改名</button>
+        <button class="btn btn-sm" data-sop="${s.locked ? 'lock0' : 'lock1'}" type="button">${s.locked ? '解锁' : '锁定'}</button>
+      </div>
+      ${cur.parent ? `<div class="prow" style="align-items:center;gap:8px">
+        <span class="tiny muted" style="flex:1">二创自《${esc(cur.parent.title)}》（${esc(cur.parent.author)} · ${esc(cur.parent.key)}）</span>
+        <button class="btn btn-sm btn-ghost" data-sop="detach" type="button">断开分支</button>
+      </div>` : `<div class="prow" style="align-items:center;gap:8px">
+        <input class="input" id="serParentKey" placeholder="父作品标识（W + 10 位十六进制）" style="flex:1;min-width:0">
+        <button class="btn btn-sm" data-sop="fork" type="button">设为分支</button>
+      </div>`}
+      <div class="card-title" style="margin-top:12px">版本（${rel.length}）</div>
+      ${rel.map(r => `<div class="rel-row"><span class="rel-v">${esc(r.version || r.kind || '版本')}</span>
+        <b>${esc(r.title)}</b><span class="tiny muted">${esc(r.time)} · ${esc(r.community_id)} · ${Number(r.score)} 分</span></div>`).join('') || '<p class="tiny muted">暂无版本。</p>'}
+      <div class="card-title" style="margin-top:12px">分支（${forks.length}）</div>
+      ${forks.map(f => `<div class="rel-row"><b>${esc(f.title)}</b>
+        <span class="tiny muted">${esc(f.author)} · ${Number(f.score)} 分 · ${esc(f.series_key)}</span></div>`).join('') || '<p class="tiny muted">暂无分支。</p>'}
+    `;
+  }
+
+  container.querySelector('#serGo').addEventListener('click', open);
+  container.querySelector('#serWid').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); open(); } });
+
+  container.querySelector('#serBackfill').addEventListener('click', async () => {
+    const b = container.querySelector('#serBackfill');
+    btnLoading(b, true);
+    try {
+      const r = await api('admin', 'series_backfill', { limit: 20 }, { silent: true });
+      toast('已归并 ' + Number(r.done || 0) + ' 条，剩余 ' + Number(r.left || 0) + ' 条');
+    } catch (e) { toast(e.message || '归并失败', 'bad'); }
+    btnLoading(b, false);
+  });
+
+  body.addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-sop]');
+    if (!b || !cur) { return; }
+    const op = b.dataset.sop;
+    const wid = Number(container.querySelector('#serWid').value.trim());
+    try {
+      if (op === 'rename') {
+        const t = await prompt_('改名', '新的作品名', '保存', cur.series.title);
+        if (!t) { return; }
+        await api('admin', 'series_save', { work_id: wid, op: 'rename', title: t });
+      } else if (op === 'detach') {
+        if (!(await dialog('断开分支', '断开后它将成为独立作品，确定？', '断开'))) { return; }
+        await api('admin', 'series_save', { work_id: wid, op: 'detach' });
+      } else if (op === 'fork') {
+        const key = (container.querySelector('#serParentKey').value || '').trim();
+        if (!key) { toast('请填写父作品标识', 'bad'); return; }
+        await api('admin', 'series_save', { work_id: wid, op: 'fork', parent_series_key: key });
+      } else if (op === 'lock0' || op === 'lock1') {
+        await api('admin', 'series_save', { work_id: wid, op: 'lock', locked: op === 'lock1' ? 1 : 0 });
+      }
+      toast('已保存');
+      await open();
+    } catch (err) {
+      toast(err.message || '操作失败', 'bad');
+    }
+  });
 }
 
 /* ---------- 待认领作品：管理员直接确认归属 ---------- */

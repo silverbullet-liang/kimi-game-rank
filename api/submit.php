@@ -28,11 +28,13 @@ if ($action === 'search') {
         fail(429, '搜索过于频繁，请稍后再试');
     }
     $kw = '%' . $q . '%';
+    $hasKey = col_ok('works', 'series_id');
     $rows = db_all(
-        'SELECT community_id, title, author_name, images, total_score, rating
-           FROM works
-          WHERE is_hidden = 0 AND (title LIKE ? OR community_id LIKE ? OR author_name LIKE ?)
-          ORDER BY total_score DESC
+        'SELECT w.community_id, w.title, w.author_name, w.images, w.total_score, w.rating'
+        . ($hasKey ? ', s.series_key' : '') . '
+           FROM works w' . ($hasKey ? ' LEFT JOIN work_series s ON s.id = w.series_id' : '') . '
+          WHERE w.is_hidden = 0 AND (w.title LIKE ? OR w.community_id LIKE ? OR w.author_name LIKE ?)
+          ORDER BY w.total_score DESC
           LIMIT 8',
         array($kw, $kw, $kw)
     );
@@ -47,6 +49,7 @@ if ($action === 'search') {
             'cover'        => $cover,
             'score'        => (int)($r['total_score'] ?? 0),
             'rating'       => (string)($r['rating'] ?? ''),
+            'series_key'   => (string)($r['series_key'] ?? ''),
         );
     }
     ok(array('list' => $list));
@@ -293,6 +296,91 @@ if ($action === 'submit') {
         'needs_author'      => ($kind === 'other'),
         'category'          => $cat,
     ), $kind === 'other' ? '已入库，待确认原作者后上线' : '提交成功，已加入榜单');
+}
+
+/* ============================================================
+ * 更新已有作品：新版本 / 二创（AI 二审更宽松，只拦明确的搬运用冒）
+ * ============================================================ */
+if ($action === 'submit_existing') {
+    $memberId = require_member();
+    $uid = actor_uid($memberId);
+    csrf_verify();
+    if (!rate_limit('sub_ex_' . ip_hash(client_ip()), 5, 3600)) {
+        fail(429, '提交过于频繁，请一小时后再试');
+    }
+
+    $workId   = trim(param_str('work_id', ''));
+    $name     = trim(strip_invisible(nfc_normalize(param_str('name', ''))));
+    $cover    = trim(param_str('cover', ''));
+    $token    = trim(param_str('token', ''));
+    $targetKey = strtoupper(trim(param_str('target_key', '')));
+    $relation = param_str('relation', 'update') === 'fork' ? 'fork' : 'update';
+
+    if (!preg_match('/^[A-Za-z0-9_-]{6,80}$/', $workId)) { fail(400, '作品 ID 格式不正确'); }
+    if ($token === '') { fail(400, '需要填写登录态'); }
+    if (!preg_match('/^W[0-9A-F]{10}$/', $targetKey)) { fail(400, '请选择要更新或二创的作品'); }
+    if (mb_strlen($name, 'UTF-8') < 2 || mb_strlen($name, 'UTF-8') > 120) { fail(400, '名称需 2-120 字'); }
+
+    $exist = db_one('SELECT id, is_hidden FROM works WHERE community_id = ?', array($workId));
+    if ($exist !== null) { fail(409, !empty($exist['is_hidden']) ? '这个作品已经收录过（当前下架）' : '这个作品已经在榜，无需重复提交'); }
+
+    $target = db_one('SELECT * FROM work_series WHERE series_key = ? AND merged_into = 0', array($targetKey));
+    if (!$target) { fail(404, '目标作品不存在'); }
+
+    $verdict = moderate_text($name, 'message', 0);
+    if (empty($verdict['ok'])) { moderate_reject($verdict); }
+
+    try {
+        $item = find_work_by_id($token, $workId);
+    } catch (Throwable $e) {
+        app_log('submit_existing find failed: ' . $e->getMessage());
+        fail(400, $e instanceof RuntimeException ? $e->getMessage() : '读取作品失败，请稍后重试');
+    }
+    $item['title'] = $name;
+    if ($cover !== '') {
+        $imgs = isset($item['images']) && is_array($item['images']) ? $item['images'] : array();
+        array_unshift($imgs, $cover);
+        $item['images'] = array_values(array_unique(array_slice($imgs, 0, 9)));
+    }
+
+    /* 二审：只拦「明确的他人作品冒用」，二创一律放行 */
+    $analysis = array('kind' => 'derivative', 'reason' => '未分析', 'confidence' => 0.0);
+    try { $analysis = author_analyze($item); } catch (Throwable $e) { app_log('submit_existing analyze: ' . $e->getMessage()); }
+    if ($analysis['kind'] === 'other' && (float)$analysis['confidence'] >= 0.75) {
+        fail(403, '这看起来是把别人的作品当成自己的提交。如果是二创，请注明原作者；确实是你自己的作品请通过「反映问题」联系我们');
+    }
+
+    try {
+        $res = work_upsert($item);
+    } catch (Throwable $e) {
+        app_log('submit_existing upsert: ' . get_class($e) . ' ' . $e->getMessage() . ' @ ' . $e->getFile() . ':' . $e->getLine());
+        fail(500, '入库失败，请稍后重试（已记录）');
+    }
+    $wid = (int)(isset($res['work_id']) ? $res['work_id'] : 0);
+    if ($wid <= 0) { $wid = (int)db_val('SELECT id FROM works WHERE community_id = ?', array($workId)); }
+    db_exec('UPDATE works SET added_by = ? WHERE id = ?', array($uid, $wid));
+
+    /* 归入目标作品：更新=同一系列；二创=新建子系列 */
+    if ($relation === 'update') {
+        $sid = (int)$target['id'];
+    } else {
+        $sid = series_create($item, 'fork', (int)$target['id'], '');
+    }
+    db_exec(
+        'UPDATE works SET series_id = ?, release_kind = ?, version_source = ?, content_hash = ?, link_host = ?, is_current = 1 WHERE id = ?',
+        array($sid, $relation === 'update' ? 'update' : 'fork', 'community',
+              series_code_hash((string)(isset($item['html_url']) ? $item['html_url'] : '')),
+              series_link_host((string)(isset($item['html_url']) ? $item['html_url'] : '')), $wid)
+    );
+    series_refresh($sid);
+    if ($relation === 'fork') { series_refresh((int)$target['id']); }
+
+    ok(array(
+        'id'      => $wid,
+        'relation'=> $relation,
+        'series'  => $sid,
+        'target'  => $targetKey,
+    ), $relation === 'update' ? '已作为新版本加入该作品' : '已作为二创分支加入该作品');
 }
 
 /* ============================================================

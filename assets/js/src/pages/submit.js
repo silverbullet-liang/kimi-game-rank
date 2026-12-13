@@ -280,6 +280,25 @@ export async function renderSubmit(container) {
       </div>
       <button class="btn" id="sbSubmit" type="button">提交并收录</button>
       <div class="tiny muted" id="sbHint" style="margin-top:10px">每个账号每天可提交 2 次。提交后立即抓取并评分。</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">更新已有作品</div>
+      <p class="tiny muted">如果上面选中的作品是榜单里某个作品的新版本或二创，走这里，不要再重复收录成新作品。</p>
+      <div class="field">
+        <label>目标作品</label>
+        <div class="sb-row">
+          <input class="input" id="exQ" style="flex:1;min-width:0" placeholder="搜索榜单里的作品名" autocomplete="off">
+          <button class="btn btn-sm" id="exSearch" type="button">搜索</button>
+        </div>
+        <div id="exHits"></div>
+      </div>
+      <div class="sb-tabs" id="exRel">
+        <button type="button" class="sb-tab on" data-r="update">这是它的新版本</button>
+        <button type="button" class="sb-tab" data-r="fork">这是它的二创</button>
+      </div>
+      <button class="btn" id="exSubmit" type="button">提交到已有作品</button>
+      <div class="tiny muted" id="exHint" style="margin-top:10px">二创会单独成一支并归到原作品下；新版本会追加到原作品的更新日志。</div>
     </div>`;
 
   const $ = (id) => container.querySelector('#' + id);
@@ -464,6 +483,69 @@ export async function renderSubmit(container) {
     hits.querySelectorAll('.sb-hit').forEach((el) => el.classList.toggle('picked', el === row));
     if (row.classList.contains('is-exists')) {
       toast('该作品已在榜，可直接查看详情', 'bad');
+    }
+  });
+
+  /* ---------- 更新已有作品 ---------- */
+  let exTarget = null;
+  let exRel = 'update';
+  $('exRel').addEventListener('click', (e) => {
+    const b = e.target.closest('.sb-tab');
+    if (!b) { return; }
+    exRel = b.dataset.r;
+    $('exRel').querySelectorAll('.sb-tab').forEach(x => x.classList.toggle('on', x === b));
+  });
+  const exHits = $('exHits');
+  const exRun = async () => {
+    const q = $('exQ').value.trim();
+    if (!q) { exHits.innerHTML = ''; return; }
+    exHits.innerHTML = '<p class="tiny muted">搜索中…</p>';
+    try {
+      const d = await api('submit', 'search', { q }, { silent: true });
+      const list = (d && d.list) || [];
+      exHits.innerHTML = list.length ? list.map(w => `
+        <div class="sb-hit${exTarget && exTarget.key === w.series_key ? ' picked' : ''}" data-key="${esc(w.series_key || '')}" data-title="${esc(w.title)}">
+          ${w.cover ? `<img src="${esc(w.cover)}" alt="" loading="lazy" draggable="false">` : '<span class="sb-noimg"></span>'}
+          <div class="sb-hit-main"><b>${esc(w.title)}</b><span class="tiny muted">${esc(w.author || '')}</span></div>
+          <span class="sb-tag">选择</span>
+        </div>`).join('') : '<p class="tiny muted">没有找到。改个关键词试试。</p>';
+    } catch (e) { exHits.innerHTML = '<p class="tiny muted">' + esc(e.message || '搜索失败') + '</p>'; }
+  };
+  $('exSearch').addEventListener('click', exRun);
+  $('exQ').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); exRun(); } });
+  exHits.addEventListener('click', (e) => {
+    const row = e.target.closest('.sb-hit');
+    if (!row || !row.dataset.key) { return; }
+    exTarget = { key: row.dataset.key, title: row.dataset.title };
+    exHits.querySelectorAll('.sb-hit').forEach(el => el.classList.toggle('picked', el === row));
+    $('exHint').textContent = '已选择目标：' + exTarget.title;
+  });
+
+  $('exSubmit').addEventListener('click', async () => {
+    const wid = $('sbId').value.trim();
+    const nm = $('sbName').value.trim();
+    const cv = $('sbCover').value.trim();
+    const tk = tokenEl.value.trim();
+    if (!wid) { toast('请先在上方搜索结果里选中你自己的新作品', 'bad'); return; }
+    if (!tk) { toast('请填写登录态或扫码登录', 'bad'); return; }
+    if (!exTarget) { toast('请先搜索并选择要更新/二创的目标作品', 'bad'); return; }
+    if (!(await dialog('确认提交', (exRel === 'update' ? '把《' : '把《') + esc(nm) + '》' +
+      (exRel === 'update' ? '作为《' : '作为《') + esc(exTarget.title) + '》的' +
+      (exRel === 'update' ? '新版本' : '二创分支') + '？', '提交'))) { return; }
+    const btn = $('exSubmit');
+    btnLoading(btn, true);
+    try {
+      await api('submit', 'submit_existing', {
+        work_id: wid, name: nm, cover: cv, token: tk,
+        target_key: exTarget.key, relation: exRel,
+      }, { silent: true });
+      toast(exRel === 'update' ? '已作为新版本加入' : '已作为二创分支加入');
+      $('exHint').textContent = '提交成功，可回到榜单查看。';
+    } catch (e) {
+      $('exHint').textContent = e.message || '提交失败';
+      toast(e.message || '提交失败', 'bad');
+    } finally {
+      btnLoading(btn, false);
     }
   });
 

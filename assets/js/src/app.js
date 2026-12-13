@@ -643,6 +643,14 @@ function renderAbout(container) {
     </div>
 
     <div class="card">
+      <div class="card-title">${icon(I.rule)}${t('开源与交流')}</div>
+      <p class="tiny muted">${t('全站源码以 AGPL-3.0 公开，欢迎查阅与自行部署。')}</p>
+      <div class="row-gap" style="margin-top:10px"><a class="btn btn-sm btn-ghost" href="https://github.com/silverbullet-liang/kimi-game-rank" target="_blank" rel="noopener noreferrer">GitHub ${t('仓库')}</a></div>
+      <p class="tiny muted" style="margin-top:12px">${t('内测与交流群（元宝派）：')}409-134-966</p>
+      <p class="tiny muted">${t('还没有元宝派？下载元宝，填入内测邀请码 20268 即可。')}</p>
+    </div>
+
+    <div class="card">
       <div class="card-title">${icon(I.users)}${t('参考与借鉴')}</div>
       <div class="credit-row"><span class="credit-k">${t('参考 / 借鉴')}</span><span class="credit-v">${t('普普通通的人（Kimi 社区游戏排行榜）')}</span></div>
       <p class="tiny muted">${t('榜单的形态与选题受社区同好整理的游戏榜单启发；本站的抓取、六维评分算法与全部代码均为自行实现。')}</p>

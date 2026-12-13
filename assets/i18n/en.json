@@ -1258,5 +1258,10 @@
   "安全状态页": "Security status",
   "DNS 一致性 · DNSSEC · 证书与域名到期": "DNS consistency · DNSSEC · certificate & domain expiry",
   "打开状态页": "Open status page",
-  "实时": "Live"
+  "实时": "Live",
+  "开源与交流": "Open source & community",
+  "全站源码以 AGPL-3.0 公开，欢迎查阅与自行部署。": "The whole codebase is public under AGPL-3.0; feel free to read it or deploy your own.",
+  "仓库": "repository",
+  "内测与交流群（元宝派）：": "Beta & community group (Yuanbao Pai): ",
+  "还没有元宝派？下载元宝，填入内测邀请码 20268 即可。": "No Yuanbao Pai yet? Install Yuanbao and use beta invite code 20268."
 }

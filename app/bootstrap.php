@@ -6,7 +6,7 @@
 declare(strict_types=1);
 
 define('APP_ROOT', dirname(__DIR__));
-define('APP_VERSION', '26.12.13.6');
+define('APP_VERSION', '26.12.13.7');
 
 if (!file_exists(APP_ROOT . '/config/config.php')) {
     http_response_code(500);
@@ -126,6 +126,8 @@ require_once APP_ROOT . '/app/works_tool_extra.php';
 require_once APP_ROOT . '/app/works_tool_loop.php';
 require_once APP_ROOT . '/app/chat_meta.php';
 require_once APP_ROOT . '/app/author.php';
+require_once APP_ROOT . '/app/bpe.php';
+require_once APP_ROOT . '/app/series.php';
 require_once APP_ROOT . '/app/bili.php';
 require_once APP_ROOT . '/app/docs_tool.php';
 require_once APP_ROOT . '/app/checkin.php';

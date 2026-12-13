@@ -392,7 +392,27 @@ function ip_consensus(array $rows): array
         if (!isset($score[$key])) { $score[$key] = 0; $pick[$key] = $r; }
         $score[$key] += $w;
     }
-    if (!$score) { return array(); }
+    if (!$score) {
+        /* 所有源都没给出省/市（常见于只回了国家或运营商的接口）：
+           至少取权重最高的一个有值结果，不让归属地整块空白 */
+        foreach ($specs as $id => $meta) {
+            if (!isset($rows[$id])) { continue; }
+            $r = $rows[$id];
+            if ($r['country'] === '' && $r['isp'] === '' && $r['province'] === '' && $r['city'] === '') { continue; }
+            $out = ip_normalize(array(
+                'country'  => $r['country'],
+                'province' => $r['province'],
+                'city'     => $r['city'],
+                'isp'      => $r['isp'],
+                'location' => trim($r['province'] . ' ' . $r['city']),
+            ));
+            if ($out['country'] !== '' || $out['location'] !== '' || $out['isp'] !== '') {
+                $out['consensus'] = array($id => (int)$meta['weight']);
+                return $out;
+            }
+        }
+        return array();
+    }
     $best = ''; $bestScore = -1;
     foreach ($score as $k => $v) {               // 保持插入顺序，> 严格比较实现平票优先
         if ($v > $bestScore) { $bestScore = $v; $best = $k; }
@@ -453,6 +473,14 @@ function ip_lookup_do(string $ip, bool $useCache = true): array
         $first = null;
         foreach ($rows as $r) { $first = $r; break; }
         if ($first) { $data = ip_normalize($first); }
+    }
+    /* 所有外部源都失败时，用 Cloudflare 附带的 IP 国家兜底，至少给出国家 */
+    if (empty($data['country']) && empty($data['location'])) {
+        $cc = strtoupper(trim((string)(isset($_SERVER['HTTP_CF_IPCOUNTRY']) ? $_SERVER['HTTP_CF_IPCOUNTRY'] : '')));
+        if ($cc !== '' && $cc !== 'XX' && $cc !== 'T1' && preg_match('/^[A-Z]{2}$/', $cc)) {
+            $data = ip_normalize(array('country' => $cc, 'province' => '', 'city' => '', 'isp' => '', 'location' => ''));
+            $data['source_fallback'] = 'cf';
+        }
     }
     if (!empty($data)) {
         $sql = 'INSERT INTO ip_cache (ip_hash, ip_masked, payload, created_at) VALUES (?, ?, ?, UTC_TIMESTAMP())

@@ -188,7 +188,15 @@ switch ($action) {
             $msg = ($res['status'] === 'inserted' ? '已收录新作品' : '作品已存在，已更新');
             $msg .= !empty($res['scored']) ? '并重算评分' : '（未改动评分）';
             if (!empty($res['link_real'])) { $msg .= '，已改用真实作品地址'; }
-            ok(array('status' => $res['status'], 'scores' => $res['scores'], 'scored' => !empty($res['scored']),
+            /* 管理员手动按 ID 收录 = 搬运，记一条 move 版本 */
+            try {
+            $movedWid = (int)db_val('SELECT id FROM works WHERE community_id = ?', array($workId));
+            if ($movedWid > 0 && col_ok('works', 'release_kind')) {
+                db_exec("UPDATE works SET release_kind = 'move' WHERE id = ?", array($movedWid));
+            }
+        } catch (Throwable $e) { app_log('add_work move tag: ' . $e->getMessage()); }
+
+        ok(array('status' => $res['status'], 'scores' => $res['scores'], 'scored' => !empty($res['scored']),
                 'link_real' => isset($res['link_real']) ? (string)$res['link_real'] : ''), $msg);
         } catch (Exception $e) {
             fail_raw(400, $e->getMessage());
@@ -354,6 +362,97 @@ switch ($action) {
     }
 
     /* 清理无效作品：把没有标题、或无 CDN / 分享链接的作品下架（软删，可在后台恢复） */
+    /* ---------- 作品档案：按作品（而非社区 ID）查看与编辑 ---------- */
+    case 'series_detail': {
+        $wid = param_int('work_id', 0);
+        $sd = series_by_work($wid);
+        if (!$sd) { fail(404, '这个作品还没有归属记录，可先跑一次批量归并'); }
+        $sid = (int)$sd['series']['id'];
+        ok(array(
+            'series' => array(
+                'id'        => $sid,
+                'key'       => (string)$sd['series']['series_key'],
+                'title'     => (string)$sd['series']['title'],
+                'author'    => (string)$sd['series']['author_name'],
+                'relation'  => (string)$sd['series']['relation'],
+                'parent_id' => (int)$sd['series']['parent_id'],
+                'root_id'   => (int)$sd['series']['root_id'],
+                'locked'    => (int)$sd['series']['series_locked'] === 1,
+                'forks'     => (int)$sd['series']['fork_count'],
+            ),
+            'releases' => series_releases($sid, 100),
+            'forks'    => series_forks($sid, 50),
+            'parent'   => $sd['parent'] ? array(
+                'key'    => (string)$sd['parent']['series_key'],
+                'title'  => (string)$sd['parent']['title'],
+                'author' => (string)$sd['parent']['author_name'],
+            ) : null,
+        ));
+        break;
+    }
+
+    /* 管理员改关系：设父级（分支）/ 断开 / 改名 / 锁定 */
+    case 'series_save': {
+        csrf_verify();
+        $wid = param_int('work_id', 0);
+        $op  = param_str('op', '');
+        $row = db_one('SELECT id, series_id FROM works WHERE id = ?', array($wid));
+        if (!$row || (int)$row['series_id'] <= 0) { fail(404, '这个作品还没有归属记录'); }
+        $sid = (int)$row['series_id'];
+        $s = db_one('SELECT * FROM work_series WHERE id = ?', array($sid));
+        if (!$s) { fail(404, '作品档案不存在'); }
+
+        if ($op === 'rename') {
+            $t = trim(strip_invisible(nfc_normalize(param_str('title', ''))));
+            if (mb_strlen($t, 'UTF-8') < 1 || mb_strlen($t, 'UTF-8') > 120) { fail(400, '标题需 1-120 字'); }
+            db_exec('UPDATE work_series SET title = ?, series_locked = 1, updated_at = UTC_TIMESTAMP() WHERE id = ?', array($t, $sid));
+            ok(array('title' => $t), '已改名');
+        }
+
+        if ($op === 'detach') {
+            if ((int)$s['parent_id'] === 0) { fail(400, '它已经是主作品'); }
+            $old = (int)$s['parent_id'];
+            db_exec('UPDATE work_series SET parent_id = 0, root_id = id, relation = ?, series_locked = 1, updated_at = UTC_TIMESTAMP() WHERE id = ?', array('original', $sid));
+            series_refresh($old);
+            ok(array(), '已从分支上断开，成为独立作品');
+        }
+
+        if ($op === 'fork') {
+            $key = strtoupper(trim(param_str('parent_series_key', '')));
+            if (!preg_match('/^W[0-9A-F]{10}$/', $key)) { fail(400, '父作品标识格式不正确'); }
+            $p = db_one('SELECT id, root_id FROM work_series WHERE series_key = ?', array($key));
+            if (!$p) { fail(404, '找不到这个父作品'); }
+            if ((int)$p['id'] === $sid) { fail(400, '不能挂到自己下面'); }
+            /* 防环：父链上不能出现自己 */
+            $cur = (int)$p['id'];
+            for ($i = 0; $i < 32 && $cur > 0; $i++) {
+                if ($cur === $sid) { fail(400, '这样会形成环，已阻止'); }
+                $nx = db_val('SELECT parent_id FROM work_series WHERE id = ?', array($cur));
+                $cur = $nx !== null ? (int)$nx : 0;
+            }
+            $root = (int)$p['root_id'] > 0 ? (int)$p['root_id'] : (int)$p['id'];
+            db_exec('UPDATE work_series SET parent_id = ?, root_id = ?, relation = ?, series_locked = 1, updated_at = UTC_TIMESTAMP() WHERE id = ?',
+                array((int)$p['id'], $root, 'fork', $sid));
+            series_refresh((int)$p['id']);
+            series_refresh($sid);
+            ok(array(), '已设为该作品的分支');
+        }
+
+        if ($op === 'lock') {
+            $v = param_int('locked', 1) === 1 ? 1 : 0;
+            db_exec('UPDATE work_series SET series_locked = ?, updated_at = UTC_TIMESTAMP() WHERE id = ?', array($v, $sid));
+            ok(array('locked' => $v === 1), $v === 1 ? '已锁定：自动归并不再改关系' : '已解锁');
+        }
+
+        fail(400, '不支持的操作');
+    }
+
+    /* 历史数据批量归并（分批，可反复点） */
+    case 'series_backfill': {
+        csrf_verify();
+        ok(series_backfill(param_int('limit', 20)));
+    }
+
     case 'author_pending': {
         $rows = db_all("SELECT id, community_id, title, author_name, author_kind, author_note, created_at
                           FROM works WHERE author_claimed = 0 ORDER BY id DESC LIMIT 200");
@@ -944,7 +1043,7 @@ switch ($action) {
         csrf_verify();
         $cid = param_int('id', 0);
         if ($cid <= 0) { fail(400, '提交的信息不完整或有误，请检查后重试'); }
-        db_exec('UPDATE comments SET is_deleted = 0, deleted_by = 0 WHERE id = ?', array($cid));
+        db_exec('UPDATE comments SET is_deleted = 0, deleted_by = 0 WHERE id = ?', array($workId));
         ok(null, '已恢复');
         break;
     }
@@ -955,8 +1054,8 @@ switch ($action) {
         csrf_verify();
         $cid = param_int('id', 0);
         if ($cid > 0) {
-            db_exec('DELETE FROM comment_votes WHERE comment_id = ?', array($cid));
-            db_exec('DELETE FROM comments WHERE id = ? AND is_deleted = 1', array($cid));
+            db_exec('DELETE FROM comment_votes WHERE comment_id = ?', array($workId));
+            db_exec('DELETE FROM comments WHERE id = ? AND is_deleted = 1', array($workId));
             ok(null, '已彻底删除');
         }
         $n = (int)db_val('SELECT COUNT(*) FROM comments WHERE is_deleted = 1');

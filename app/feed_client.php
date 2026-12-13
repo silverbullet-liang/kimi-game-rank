@@ -517,6 +517,9 @@ function work_upsert(array $item, string $html = '', $autoScore = null): array
         );
         /* 新收录的作品必定有初值分，分数曲线照写 */
         db_exec('INSERT INTO work_score_history (work_id, total_score, created_at) VALUES (?, ?, ?)', array($wid, $scores['total'], $now));
+        /* 归入作品实体：自动同步只用强规则，提交时再调模型判重 */
+        try { series_attach((int)$wid, $item, $html, !$auto); }
+        catch (Throwable $e) { app_log('series_attach failed: ' . $e->getMessage()); }
         return array('status' => 'inserted', 'work_id' => $wid, 'scores' => $scores,
                      'scored' => $scoreIt, 'link_real' => $realLink);
     }
