@@ -7,7 +7,7 @@
  */
 declare(strict_types=1);
 
-define('SCHEMA_VERSION', 61);
+define('SCHEMA_VERSION', 62);
 
 /**
  * 表的全部列名（按表名缓存）。
@@ -3045,6 +3045,39 @@ INCDOC36;
             app_log('schema migrated to v61（作品实体与版本/分支）');
         } catch (Throwable $e) {
             app_log('migrate v61 failed: ' . $e->getMessage());
+        }
+    }
+
+    /* ---------- v62：诱饵文件（honeytoken） ---------- */
+    if ($cur < 62) {
+        try {
+            db_exec("CREATE TABLE IF NOT EXISTS `canary_tokens` (
+                `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+                `token` CHAR(20) NOT NULL,
+                `name` VARCHAR(64) NOT NULL DEFAULT '',
+                `note` VARCHAR(255) NOT NULL DEFAULT '',
+                `created_at` DATETIME NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_canary_token` (`token`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='诱饵标识'");
+            db_exec("CREATE TABLE IF NOT EXISTS `canary_hits` (
+                `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+                `token` CHAR(20) NOT NULL DEFAULT '',
+                `file` VARCHAR(64) NOT NULL DEFAULT '',
+                `ip_hash` CHAR(64) NOT NULL DEFAULT '',
+                `ip_masked` VARCHAR(64) NOT NULL DEFAULT '',
+                `ua` VARCHAR(255) NOT NULL DEFAULT '',
+                `referer` VARCHAR(255) NOT NULL DEFAULT '',
+                `path` VARCHAR(255) NOT NULL DEFAULT '',
+                `created_at` DATETIME NULL,
+                PRIMARY KEY (`id`),
+                KEY `idx_ch_token` (`token`, `created_at`),
+                KEY `idx_ch_time` (`created_at`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='诱饵命中'");
+            setting_set('schema_version', '62');
+            app_log('schema migrated to v62（诱饵文件）');
+        } catch (Throwable $e) {
+            app_log('migrate v62 failed: ' . $e->getMessage());
         }
     }
 

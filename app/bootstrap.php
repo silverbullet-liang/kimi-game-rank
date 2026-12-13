@@ -128,6 +128,7 @@ require_once APP_ROOT . '/app/chat_meta.php';
 require_once APP_ROOT . '/app/author.php';
 require_once APP_ROOT . '/app/bpe.php';
 require_once APP_ROOT . '/app/series.php';
+require_once APP_ROOT . '/app/canary.php';
 require_once APP_ROOT . '/app/bili.php';
 require_once APP_ROOT . '/app/docs_tool.php';
 require_once APP_ROOT . '/app/checkin.php';

@@ -453,6 +453,26 @@ switch ($action) {
         ok(series_backfill(param_int('limit', 20)));
     }
 
+    /* 诱饵文件（honeytoken）：token 清单与命中记录，只读 */
+    case 'canary_list': {
+        $rows = canary_tokens();
+        $total = 0;
+        $last = '';
+        foreach ($rows as $r) { $total += (int)$r['hits']; }
+        $h = db_one('SELECT created_at FROM canary_hits ORDER BY id DESC LIMIT 1');
+        $last = $h ? (string)$h['created_at'] : '';
+        ok(array('tokens' => $rows, 'total' => $total, 'last' => $last,
+                 'files' => canary_files()));
+        break;
+    }
+
+    case 'canary_hits': {
+        $tk = trim(param_str('token', ''));
+        $rows = canary_hits($tk, param_int('limit', 100));
+        ok(array('list' => $rows));
+        break;
+    }
+
     case 'author_pending': {
         $rows = db_all("SELECT id, community_id, title, author_name, author_kind, author_note, created_at
                           FROM works WHERE author_claimed = 0 ORDER BY id DESC LIMIT 200");

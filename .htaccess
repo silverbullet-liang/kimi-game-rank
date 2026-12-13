@@ -121,7 +121,7 @@ AddDefaultCharset UTF-8
 # 注意 docs 不能在这里 —— 它同时是文档页的对外段名（/docs/scoring），
 # 一旦列入，文档页会被直接 404（ErrorDocument 兜底成「页面不见了」）。
 RedirectMatch 404 ^/(config|storage|sql|app|tools)/.*$
-RedirectMatch 404 \.(sql|log|ini|lock|bak|old|orig|save|swp|zip)$
+RedirectMatch 404 ^/(?!conf/settings\.php\.bak$|site_files\.zip$).*\.(sql|log|ini|lock|bak|old|orig|save|swp|zip)$
 
 # ---------- 自定义错误页 ----------
 # 400/401/403/405/408/429/5xx 指向 error.php：自包含、不依赖 bootstrap 与外部资源，

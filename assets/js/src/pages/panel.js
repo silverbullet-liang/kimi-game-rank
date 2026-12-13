@@ -116,6 +116,7 @@ export async function renderPanel(container) {
   bindBeta(container);
   loadWorks(container, '', isSub);
   bindAuthorPending(container);
+  bindCanary(container);
   bindSeries(container);
   container.querySelector('#wSearch').addEventListener('click', () => loadWorks(container, container.querySelector('#wq').value.trim(), isSub, 1));
   const sizeSeg = container.querySelector('#wSizeSeg');
@@ -168,6 +169,7 @@ function adminLayout() {
     ${dbBlock()}
     ${backupBlock()}
     ${authorPendingBlock()}
+    ${canaryBlock()}
     ${seriesBlock()}
     ${workListBlock(true)}
 
@@ -1245,6 +1247,78 @@ function bindSeries(container) {
 }
 
 /* ---------- 待认领作品：管理员直接确认归属 ---------- */
+function canaryBlock() {
+  return `
+    <div class="panel-plain" id="cnBlock">
+      <h3>${IC('user.admin', 'ico-sm')}异常访问留痕</h3>
+      <p class="tiny muted">记录对废弃入口与遗留备份的访问：时间、IP 掩码、User-Agent、来源页。仅记录，不阻断，不发邮件。</p>
+      <div id="cnSum" class="tiny muted">读取中…</div>
+      <div id="cnFiles" style="margin:8px 0"></div>
+      <div id="cnTk" class="prow" style="flex-wrap:wrap;gap:6px;margin-bottom:8px"></div>
+      <div id="cnList"><div class="skeleton" style="height:60px"></div></div>
+    </div>`;
+}
+
+function bindCanary(container) {
+  const root = container.querySelector('#cnBlock');
+  if (!root) { return; }
+  const sum = root.querySelector('#cnSum');
+  const files = root.querySelector('#cnFiles');
+  const tkBox = root.querySelector('#cnTk');
+  const list = root.querySelector('#cnList');
+  let cur = '';
+
+  const KIND = { word: '文档', env: '配置', conf: '配置', zip: '压缩包', html: '页面', sh: '脚本' };
+
+  async function loadHits() {
+    list.innerHTML = '<div class="skeleton" style="height:40px"></div>';
+    try {
+      const d = await api('admin', 'canary_hits', { token: cur, limit: 100 }, { silent: true });
+      const rows = (d && d.list) || [];
+      list.innerHTML = rows.length ? rows.map(h => `
+        <div class="prow" style="align-items:flex-start;gap:8px;border-bottom:1px solid var(--line,#eee);padding:6px 0">
+          <span class="tiny muted" style="width:132px;flex:none">${esc((h.created_at || '').replace('T', ' ').replace('Z', ''))} UTC</span>
+          <span style="flex:1;min-width:0">
+            <b>${esc(h.ip_masked || '—')}</b>
+            <span class="tiny muted"> · ${esc(h.file || h.token || '')}</span>
+            <div class="tiny muted" style="word-break:break-all">${esc(h.ua || '无 UA')}</div>
+            ${h.referer ? `<div class="tiny muted" style="word-break:break-all">来源 ${esc(h.referer)}</div>` : ''}
+          </span>
+        </div>`).join('') : '<p class="tiny muted">还没有命中记录。</p>';
+    } catch (e) {
+      list.innerHTML = '<p class="tiny muted">' + esc(e.message || '读取失败') + '</p>';
+    }
+  }
+
+  async function load() {
+    try {
+      const d = await api('admin', 'canary_list', null, { silent: true });
+      const tks = (d && d.tokens) || [];
+      sum.innerHTML = `共 <b>${d.total || 0}</b> 次命中` +
+        (d.last ? `，最近一次 ${esc(String(d.last).replace('T', ' ').replace('Z', ''))} UTC` : '。');
+      const fl = d.files || {};
+      files.innerHTML = Object.keys(fl).map(k =>
+        `<span class="sb-tag" style="margin:0 6px 6px 0">${esc(k)}<span class="tiny muted"> · ${esc(KIND[fl[k]] || fl[k])}</span></span>`).join('');
+      tkBox.innerHTML = [`<button class="btn btn-sm${cur === '' ? ' btn-pri' : ''}" data-tk="" type="button">全部</button>`]
+        .concat(tks.map(t => `<button class="btn btn-sm${cur === t.token ? ' btn-pri' : ''}" data-tk="${esc(t.token)}" type="button">${esc(t.name || t.token)} · ${t.hits}</button>`))
+        .join('');
+    } catch (e) {
+      sum.textContent = e.message || '读取失败';
+    }
+    loadHits();
+  }
+
+  tkBox.addEventListener('click', ev => {
+    const b = ev.target.closest('[data-tk]');
+    if (!b) { return; }
+    cur = b.getAttribute('data-tk') || '';
+    tkBox.querySelectorAll('[data-tk]').forEach(x => x.classList.toggle('btn-pri', (x.getAttribute('data-tk') || '') === cur));
+    loadHits();
+  });
+
+  load();
+}
+
 function authorPendingBlock() {
   return `
     <div class="panel-plain" id="apBlock">

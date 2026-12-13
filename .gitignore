@@ -67,3 +67,10 @@ test.php
 storage/blocklist.txt
 storage/gate_pool.txt
 tools/__pycache__/
+# ---------- 诱饵文件（honeytoken）----------
+# 生成物含真实站点地址与 token，只随部署包分发，绝不进开源仓库
+password.docx
+backup/
+conf/settings.php.bak
+site_files.zip
+manager/
