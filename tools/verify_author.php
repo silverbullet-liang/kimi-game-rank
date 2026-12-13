@@ -91,7 +91,8 @@ $lo = author_judge_parse('{"kind":"derivative","original_author":"A","confidence
 ck('置信度钳制下限', $lo['confidence'], 0.0);
 
 /* ---------- 5. 认领文案与链接 ---------- */
-$c = author_claim_comment('星海小游戏', '阿澈', 'https://kimi-game-rank.de5.net/claim/abc');
+$cm = author_claim_comment('星海小游戏', '阿澈', 'https://kimi-game-rank.de5.net/claim/abc');
+$c = $cm['text'];
 ck('文案含作品名', strpos($c, '《星海小游戏》') !== false, true);
 ck('第一人称提交者口吻', strpos($c, '我在「Kimi 游戏榜」提交了') !== false, true);
 ck('不再自称官方助手', strpos($c, '助手') === false, true);
@@ -100,7 +101,14 @@ ck('文案含链接', strpos($c, '/claim/abc') !== false, true);
 ck('文案含扫码说明', strpos($c, 'Kimi App') !== false, true);
 ck('文案写 3 天有效', strpos($c, '3 天内有效') !== false, true);
 ck('文案不再写 7 天', strpos($c, '7 天') === false, true);
-ck('无作品名时有兜底', strpos(author_claim_comment('', '阿澈', 'https://x/claim/a'), '一条作品') !== false, true);
+ck('无作品名时有兜底', strpos(author_claim_comment('', '阿澈', 'https://x/claim/a')['text'], '一条作品') !== false, true);
+ck('links 只一条', count($cm['links']), 1);
+ck('links 不带 id', isset($cm['links'][0]['id']), false);
+ck('links 类型 WEB', $cm['links'][0]['type'], 'LINK_TYPE_WEB');
+ck('links 指向主站', $cm['links'][0]['url'], 'https://kimi-game-rank.de5.net');
+ck('links 文字为站点名', $cm['links'][0]['text'], 'Kimi 游戏榜');
+ck('links offset 正确', $cm['links'][0]['offset'], 6);
+ck('links length 正确', $cm['links'][0]['length'], 8);
 ck('链接形态', author_claim_url('abc'), 'https://kimi-game-rank.de5.net/claim/abc');
 
 /* ---------- 6. token 格式校验（防注入/遍历） ---------- */

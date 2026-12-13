@@ -354,6 +354,43 @@ switch ($action) {
     }
 
     /* 清理无效作品：把没有标题、或无 CDN / 分享链接的作品下架（软删，可在后台恢复） */
+    case 'author_pending': {
+        $rows = db_all("SELECT id, community_id, title, author_name, author_kind, author_note, created_at
+                          FROM works WHERE author_claimed = 0 ORDER BY id DESC LIMIT 200");
+        ok(array('list' => $rows));
+        break;
+    }
+
+    /* 管理员直接确认归属：指定作者后作品立即上线（用于认领超时或作者联系不上时） */
+    case 'author_assign': {
+        csrf_verify();
+        $wid = param_int('work_id', 0);
+        $tu  = trim(param_str('target_user_id', ''));
+        $tn  = trim(strip_invisible(nfc_normalize(param_str('target_name', ''))));
+        $ta  = trim(param_str('target_avatar', ''));
+        if ($wid <= 0) { fail(400, '请选择作品'); }
+        if ($tn === '') { fail(400, '请选择作者'); }
+        $w = db_one('SELECT id, community_id, title FROM works WHERE id = ?', array($wid));
+        if (!$w) { fail(404, '作品不存在'); }
+        db_exec(
+            "UPDATE works SET author_name = ?, author_user_id = ?, author_source = 'kimi', author_claimed = 1,
+                    is_hidden = 0, author_note = ?, updated_at = UTC_TIMESTAMP() WHERE id = ?",
+            array($tn, $tu, mb_substr('管理员手动确认归属', 0, 255, 'UTF-8'), $wid)
+        );
+        try {
+            db_insert(
+                "INSERT INTO author_claims (claim_token, work_id, community_id, target_user_id, target_name, target_avatar,
+                        requested_by, status, created_at, expires_at, verified_at)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, 'verified', UTC_TIMESTAMP(), UTC_TIMESTAMP(), UTC_TIMESTAMP())",
+                array(rand_hex(16), $wid, (string)$w['community_id'], $tu, $tn, $ta, (int)$ACTOR['uid'])
+            );
+        } catch (Throwable $e) {
+            app_log('author_assign claim row failed: ' . $e->getMessage());
+        }
+        ok(array('title' => (string)$w['title'], 'author' => $tn), '已确认归属并上线');
+        break;
+    }
+
     case 'prune_invalid': {
         require_panel();
         csrf_verify();

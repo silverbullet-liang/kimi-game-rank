@@ -12,6 +12,8 @@ This site keeps evolving. Every version is recorded here — **what was added, w
 ### Claim comment now speaks as the submitter
 
 - The comment is posted from the submitter's account, so it no longer speaks as a site assistant. It now says "I submitted this work to Kimi Game Rank, and the signature read ...", so the author does not mistake it for an official message.
+- The words "Kimi Game Rank" are now a hyperlink to the site; the request carries only the URL, no extra ID field.
+- The admin panel now has a "pending claims" list: view works without confirmed authorship, search an author and assign, which lists the work immediately.
 - Everything else is unchanged: work title, claim link, 3-day validity, QR scan without registration.
 
 ---

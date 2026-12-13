@@ -324,14 +324,33 @@ function author_claim_url(string $token): string
     return $base . '/claim/' . $token;
 }
 
-function author_claim_comment(string $title, string $author, string $url): string
+/**
+ * 认领评论：返回 array('text' => 正文, 'links' => 富文本链接)
+ * links 只带 type/text/displayText/offset/length/url —— 社区接口的 Link.id 不需要传。
+ */
+function author_claim_comment(string $title, string $author, string $url): array
 {
-    $t = $title !== '' ? '《' . $title . '》' : '一条作品';
-    return '你好，我在「Kimi 游戏榜」提交了 ' . $t . '，当时的署名写的是「' . $author . '」。' . "\n\n"
+    $t    = $title !== '' ? '《' . $title . '》' : '一条作品';
+    $site = 'Kimi 游戏榜';
+    $home = rtrim((string)cfg('site.url', 'https://kimi-game-rank.de5.net'), '/');
+    $text = '你好，我在「' . $site . '」提交了 ' . $t . '，当时的署名写的是「' . $author . '」。' . "\n\n"
         . '如果这确实是你做的，点下面的链接就能把署名认回你名下：' . "\n"
         . $url . "\n\n"
         . '用 Kimi App 扫一下码就行，不用注册，也不会保存你的登录状态。'
         . '链接 3 天内有效，过期作废。';
+    $offset = mb_strpos($text, $site, 0, 'UTF-8');
+    $links  = array();
+    if ($offset !== false) {
+        $links[] = array(
+            'type'        => 'LINK_TYPE_WEB',
+            'text'        => $site,
+            'displayText' => $site,
+            'offset'      => (int)$offset,
+            'length'      => mb_strlen($site, 'UTF-8'),
+            'url'         => $home,
+        );
+    }
+    return array('text' => $text, 'links' => $links);
 }
 
 /** 目标作者最新一条动态；取不到返回空串 */
@@ -356,7 +375,7 @@ function author_latest_moment_id(string $token, string $userId): string
  * 发认领评论：优先发在目标作者最新动态下，没有动态再退回作品本身。
  * 返回 place=author|work|none，便于前端如实说明。
  */
-function author_send_claim_comment(string $token, string $targetUserId, string $cid, string $text): array
+function author_send_claim_comment(string $token, string $targetUserId, string $cid, $text, array $links = array()): array
 {
     $mid   = author_latest_moment_id($token, $targetUserId);
     $place = 'author';
@@ -365,10 +384,12 @@ function author_send_claim_comment(string $token, string $targetUserId, string $
         return array('ok' => false, 'error' => '没有可发送评论的动态', 'place' => 'none', 'moment_id' => '', 'comment_id' => '');
     }
     try {
-        $r = kimi_call('moment.v1.CommentService/CreateComment', array(
+        $payload = array(
             'momentId' => $mid,
-            'content'  => array('text' => $text),
-        ), $token);
+            'content'  => array('text' => (string)$text),
+        );
+        if ($links) { $payload['links'] = $links; }
+        $r = kimi_call('moment.v1.CommentService/CreateComment', $payload, $token);
     } catch (Throwable $e) {
         return array('ok' => false, 'error' => $e->getMessage(), 'place' => $place, 'moment_id' => $mid, 'comment_id' => '');
     }

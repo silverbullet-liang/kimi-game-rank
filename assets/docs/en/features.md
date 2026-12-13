@@ -316,6 +316,7 @@ When the site receives an extreme burst of traffic it switches to **static mode*
 8. The claim link verifies identity with a Kimi App QR scan: only whether the scanned account matches the claimed author. No site account is needed and no login state is stored. On success the signature becomes the original author and the work goes live.
 9. If not a community user, the work is listed under the external author name provided.
 10. Decisions rely only on the work text and page metadata; without evidence the work is treated as original. Disputes can be raised through in-site feedback.
+11. Admins can open "pending claims" in the admin panel to see works without confirmed authorship, search an author and assign, which lists the work immediately.
 
 ---
 

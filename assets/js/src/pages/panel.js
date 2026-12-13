@@ -115,6 +115,7 @@ export async function renderPanel(container) {
   bindAiRank(container);
   bindBeta(container);
   loadWorks(container, '', isSub);
+  bindAuthorPending(container);
   container.querySelector('#wSearch').addEventListener('click', () => loadWorks(container, container.querySelector('#wq').value.trim(), isSub, 1));
   const sizeSeg = container.querySelector('#wSizeSeg');
   if (sizeSeg) {
@@ -165,6 +166,7 @@ function adminLayout() {
     ${mailBlock()}
     ${dbBlock()}
     ${backupBlock()}
+    ${authorPendingBlock()}
     ${workListBlock(true)}
 
     <div class="panel-plain">
@@ -1138,6 +1140,106 @@ function reclassifyBlock() {
       </div>
       <button class="btn btn-sm" id="mvBtn" style="margin-top:8px">执行迁移</button>
     </div>`;
+}
+
+/* ---------- 待认领作品：管理员直接确认归属 ---------- */
+function authorPendingBlock() {
+  return `
+    <div class="panel-plain" id="apBlock">
+      <h3>${IC('user.admin', 'ico-sm')}待认领作品</h3>
+      <p class="tiny muted">判定为他人作品冒用、尚未确认归属的作品。可直接搜索作者并指定，指定后立即上线。</p>
+      <div id="apList"><div class="skeleton" style="height:60px"></div></div>
+      <div id="apPicker" hidden style="margin-top:10px">
+        <div class="prow">
+          <input class="input" id="apQ" placeholder="搜索 Kimi 社区用户（名称或 ID）" autocomplete="off">
+          <button class="btn btn-sm" id="apSearch">搜索</button>
+        </div>
+        <div id="apUsers"></div>
+      </div>
+    </div>`;
+}
+
+function bindAuthorPending(container) {
+  const list = container.querySelector('#apList');
+  if (!list) { return; }
+  let pickedWork = null;
+
+  async function load() {
+    try {
+      const d = await api('admin', 'author_pending', null, { silent: true });
+      const rows = (d && d.list) || [];
+      list.innerHTML = rows.length
+        ? rows.map(w => `
+          <div class="prow" style="align-items:center;gap:8px">
+            <span style="flex:1;min-width:0">
+              <b>${esc(w.title || '')}</b>
+              <span class="tiny muted"> · ${esc(w.author_name || '')} · ${esc(w.community_id || '')}${w.author_note ? ' · ' + esc(w.author_note) : ''}</span>
+            </span>
+            <button class="btn btn-sm" data-ap="${w.id}" data-t="${esc(w.title || '')}" type="button">指定作者</button>
+          </div>`).join('')
+        : '<p class="tiny muted">没有待认领作品。</p>';
+    } catch (e) {
+      list.innerHTML = '<p class="tiny muted">' + esc(e.message || '读取失败') + '</p>';
+    }
+  }
+
+  async function searchUsers() {
+    const q = container.querySelector('#apQ').value.trim();
+    const box = container.querySelector('#apUsers');
+    if (!q) { box.innerHTML = '<p class="tiny muted">请输入作者名称或 ID。</p>'; return; }
+    box.innerHTML = '<p class="tiny muted">搜索中…</p>';
+    try {
+      const d = await api('admin', 'community_users', { q }, { silent: true });
+      const us = (d && d.users) || [];
+      box.innerHTML = us.length ? us.map(u => `
+        <div class="sb-user" data-id="${esc(u.user_id)}" data-name="${esc(u.name)}" data-avatar="${esc(u.avatar || '')}">
+          ${u.avatar ? `<img src="${esc(u.avatar)}" alt="" loading="lazy" draggable="false">` : '<span class="sb-noimg"></span>'}
+          <div class="sb-hit-main"><b>${esc(u.name)}</b><span class="tiny muted">${esc(u.user_id)}</span></div>
+          <span class="sb-tag">指定</span>
+        </div>`).join('') : '<p class="tiny muted">没有找到这个用户。</p>';
+    } catch (e) {
+      box.innerHTML = '<p class="tiny muted">' + esc(e.message || '搜索失败') + '</p>';
+    }
+  }
+
+  list.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-ap]');
+    if (!b) { return; }
+    pickedWork = { id: Number(b.dataset.ap), title: b.dataset.t || '' };
+    container.querySelector('#apPicker').hidden = false;
+    container.querySelector('#apUsers').innerHTML = '';
+    const q = container.querySelector('#apQ');
+    q.value = '';
+    q.focus();
+  });
+
+  container.querySelector('#apSearch').addEventListener('click', searchUsers);
+  container.querySelector('#apQ').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); searchUsers(); }
+  });
+
+  container.querySelector('#apUsers').addEventListener('click', async (e) => {
+    const u = e.target.closest('.sb-user');
+    if (!u || !pickedWork) { return; }
+    const name = u.dataset.name || '';
+    if (!(await dialog('确认归属', '把《' + esc(pickedWork.title) + '》的署名改给「' + esc(name) + '」并立即上线？', '确认'))) { return; }
+    try {
+      await api('admin', 'author_assign', {
+        work_id: pickedWork.id,
+        target_user_id: u.dataset.id,
+        target_name: name,
+        target_avatar: u.dataset.avatar || '',
+      });
+      toast('已确认归属并上线');
+      container.querySelector('#apPicker').hidden = true;
+      pickedWork = null;
+      load();
+    } catch (err) {
+      toast(err.message || '操作失败', 'bad');
+    }
+  });
+
+  load();
 }
 
 function workListBlock(editable) {

@@ -327,8 +327,9 @@ if ($action === 'claim_send') {
         $c = author_claim_create($wid, $workId, array('user_id' => $tu, 'name' => $tn, 'avatar' => $ta), $uid);
     }
 
-    $text = author_claim_comment((string)$w['title'], $tn !== '' ? $tn : (string)$w['author_name'], $c['url']);
-    $send = author_send_claim_comment($token, $tu, $workId, $text);
+    $cm   = author_claim_comment((string)$w['title'], $tn !== '' ? $tn : (string)$w['author_name'], $c['url']);
+    $text = (string)$cm['text'];
+    $send = author_send_claim_comment($token, $tu, $workId, $text, (array)$cm['links']);
     if (!empty($send['ok']) && (string)$send['comment_id'] !== '') {
         db_exec('UPDATE author_claims SET comment_id = ? WHERE claim_token = ?', array((string)$send['comment_id'], $c['token']));
     }
