@@ -58,7 +58,7 @@ function seo_is_mirror(): bool
 function seo_route_names(): array
 {
     return array('rank','detail','chat','mine','login','submit','doc','panel','monitor',
-                 'feedback','about','violation','discipline','history','incident','today','theme');
+                 'feedback','about','violation','discipline','history','incident','today','theme','claim','thanks');
 }
 
 /**
@@ -87,6 +87,7 @@ function seo_route_segments(): array
         'incident'   => 'incident',
         'theme'      => 'themes',
         'thanks'     => 'thanks',
+        'claim'      => 'claim',
     );
 }
 

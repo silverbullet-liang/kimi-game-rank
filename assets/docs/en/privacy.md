@@ -212,13 +212,22 @@ To exercise these rights, contact us as described above; we will respond within 
 2. We do not **actively** collect personal information of minors under 14. If a guardian finds that we have collected such information without prior consent, contact us and we will delete it promptly.
 3. Guardians with questions, or requests to access, correct or delete a minor's personal information, may contact us as described above.
 
-## 15. Updates to this policy
+## 15. Work page fetching and author verification
+
+1. To determine authorship, importing or submitting a work visits the work page to read its title, description, signature and HTML comments. This happens server-side only; visitor information is not collected.
+2. The normalised text is sent to the model service used for content review, solely to classify original / derivative / misattributed. It contains no personal information about you.
+3. Claim verification uses a Kimi App QR scan. The login state obtained is used only for that verification and is never stored, logged or echoed back.
+4. Verification reads the account ID only, to compare it with the claimed author.
+5. Claim records store the work, target author and timestamps to prevent duplicate claims and support dispute tracing.
+6. Fetching is limited to public http(s) pages, refuses private network addresses, caps a page at 2 MB and times out after 8 seconds.
+
+## 16. Updates to this policy
 
 1. This policy may be updated as features change or the law requires; the new version is published on this page with an updated date.
 2. **Material changes** (substantive changes to purposes, categories or recipients) are announced through site announcements and similar reasonable means; where fresh consent is required, we will obtain it as the law provides.
 3. Continuing to use the site means accepting the updated policy.
 
-## 16. Disclaimer and limitation of liability
+## 17. Disclaimer and limitation of liability
 
 1. This site provides the service free of charge "as is". **We are not liable for leakage, loss or damage caused by your own actions, force majeure, third-party service failures, network attacks or the hosting provider**, though we will do our best to remedy it.
 2. Information you **publish publicly** here (public comments, public feedback, World Chat messages) may be seen, reposted or used by others; this site is not responsible for their actions.
@@ -226,14 +235,14 @@ To exercise these rights, contact us as described above; we will respond within 
 4. To the maximum extent permitted by law, this site is not liable for any indirect, incidental or consequential loss arising from the use of, or inability to use, the service.
 5. This article does not exclude or limit liability that cannot be excluded or limited by law.
 
-## 17. Definitions
+## 18. Definitions
 
 1. **Personal information**: information recorded electronically or otherwise relating to an identified or identifiable natural person, excluding anonymised information.
 2. **Anonymisation**: the process by which personal information can no longer identify a specific natural person and cannot be restored.
 3. **De-identification**: the process by which personal information can no longer identify a specific natural person without additional information.
 4. **Entrusted processing**: a controller entrusting another party to process personal information.
 
-## 18. Contact and remedies
+## 19. Contact and remedies
 
 1. For any question, appeal, complaint or rights request about personal information, use the site's "Feedback" (optionally marked "visible to administrators only") or contact the site owner, `admin`.
 2. We respond within a reasonable period, normally no more than 15 working days.

@@ -33,7 +33,7 @@ ORDER = [
     # md.js：Markdown 渲染，文档页与 AI 回复共用
     'core.js', 'md.js', 'icons.js', 'theme.js', 'theme-json.js', 'transitions.js', 'captcha.js', 'guard.js', 'eggs.js', 'scan.js',
     'pages/rank.js', 'pages/detail.js', 'pages/lobby.js', 'pages/mine.js',
-    'pages/login.js', 'pages/monitor.js', 'pages/panel.js', 'pages/doc.js', 'pages/feedback.js', 'pages/submit.js',
+    'pages/login.js', 'pages/monitor.js', 'pages/panel.js', 'pages/doc.js', 'pages/feedback.js', 'pages/submit.js', 'pages/claim.js',
     'pages/violation.js', 'pages/history.js', 'pages/today.js', 'pages/theme.js', 'pages/thanks.js',
     'app.js',
 ]

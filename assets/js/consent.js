@@ -126,6 +126,9 @@
     try {
       var u = new URL(location.href);
       if (u.searchParams.get('read') === '1') { return true; }
+      /* 作者认领页：站外作者点链接进来，第一眼不该是条款弹窗。
+         该页不写同意凭证、不启动统计，只做一次账号归属核验。 */
+      if (/(^|\/)claim\/[0-9a-f]{32}/.test(decodeURIComponent(u.pathname))) { return true; }
       var p = decodeURIComponent(u.pathname + u.hash);
       return READ_DOCS.some(function (d) { return p.indexOf(d) >= 0; });
     } catch (e) { return false; }

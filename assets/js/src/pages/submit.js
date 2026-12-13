@@ -55,6 +55,168 @@ function sbLoadQR(cb) {
   next();
 }
 
+/* ---------- 作者确认流（仅「他人作品被冒用」时出现） ---------- */
+function authorFlow(container, r, token, workId) {
+  const old = container.querySelector('#sbAuthorBox');
+  if (old) { old.remove(); }
+  const box = document.createElement('div');
+  box.className = 'card';
+  box.id = 'sbAuthorBox';
+  container.appendChild(box);
+
+  const st = {
+    stage: 'name',
+    author: String(r.suggest_author || '').trim(),
+    isMember: null,
+    list: [],
+    picked: null,
+    loading: false,
+    result: null,
+    err: '',
+    done: false,
+  };
+  const E = (v) => esc(String(v == null ? '' : v));
+
+  async function searchUsers(q) {
+    st.loading = true; paint();
+    try {
+      const d = await api('submit', 'community_users', { q, token }, { silent: true });
+      st.list = (d && d.list) || [];
+      if (!st.list.length) { st.err = '没有搜到这个用户，换个名字或 ID 试试'; }
+      else { st.err = ''; }
+    } catch (e) { st.list = []; st.err = e.message || '搜索失败'; }
+    st.loading = false; paint();
+  }
+
+  async function sendClaim() {
+    st.loading = true; st.err = ''; paint();
+    try {
+      st.result = await api('submit', 'claim_send', {
+        work_id: workId, token,
+        target_user_id: st.picked.user_id,
+        target_name: st.picked.name || '',
+        target_avatar: st.picked.avatar || '',
+      }, { silent: true });
+    } catch (e) { st.err = e.message || '发送失败'; }
+    st.loading = false;
+    if (st.result) { st.stage = 'done'; }
+    paint();
+  }
+
+  async function useExternal(name) {
+    st.loading = true; st.err = ''; paint();
+    try {
+      await api('submit', 'author_external', { work_id: workId, author_name: name }, { silent: true });
+      st.done = true;
+    } catch (e) { st.err = e.message || '保存失败'; }
+    st.loading = false; paint();
+  }
+
+  function paint() {
+    if (st.done) {
+      box.innerHTML = '<div class="card-title">已按外部作者收录</div>'
+        + '<p class="muted">作者「' + E(st.author) + '」不在 Kimi 社区，作品已按此署名上线。</p>';
+      return;
+    }
+    if (st.stage === 'done' && st.result) {
+      const rr = st.result;
+      box.innerHTML = '<div class="card-title">认领评论</div>'
+        + '<p class="tiny muted">' + (rr.sent
+          ? (rr.place === 'author' ? '已发送到该作者最新动态下' : '该作者暂无动态，已发送到作品本身')
+          : '评论没有发出去：' + E(rr.error || '接口不支持')) + '</p>'
+        + '<pre class="af-copy" id="afText">' + E(rr.comment_text || '') + '</pre>'
+        + '<div class="af-actions">'
+        + '<button class="btn btn-sm" id="afCopy" type="button">复制认领链接</button>'
+        + '<a class="btn btn-sm btn-ghost" href="' + E(rr.url) + '" target="_blank" rel="noopener noreferrer">打开认领页</a>'
+        + '</div>'
+        + '<p class="tiny muted" style="margin-top:8px">作品会在作者扫码认领后自动上线，链接 7 天内有效。</p>';
+      const cp = box.querySelector('#afCopy');
+      if (cp) {
+        cp.addEventListener('click', async () => {
+          try { await navigator.clipboard.writeText(rr.url); toast('链接已复制'); }
+          catch (e) { toast('复制失败，请手动选中链接', 'bad'); }
+        });
+      }
+      return;
+    }
+
+    const head = '<div class="card-title">确认原作者</div>'
+      + '<p class="tiny muted">判定：他人作品 · ' + E(r.author_reason || '') + '</p>';
+
+    if (st.stage === 'name') {
+      box.innerHTML = head
+        + '<div class="field" style="margin-top:12px"><label>原作者名称 <span class="req">*</span></label>'
+        + '<input class="input" id="afName" maxlength="64" placeholder="填作品真正的作者" value="' + E(st.author) + '"></div>'
+        + '<div class="af-actions"><button class="btn" id="afNext" type="button">下一步</button></div>'
+        + '<p class="tiny muted" style="margin-top:8px">' + (st.err ? E(st.err) : '名字会显示在榜单上，请填写准确。') + '</p>';
+      box.querySelector('#afNext').addEventListener('click', () => {
+        const v = box.querySelector('#afName').value.trim();
+        if (v.length < 2) { st.err = '请填写原作者名称（至少 2 字）'; paint(); return; }
+        st.author = v; st.err = ''; st.stage = 'ask'; paint();
+      });
+      return;
+    }
+
+    if (st.stage === 'ask') {
+      box.innerHTML = head
+        + '<p class="muted" style="margin:8px 0 12px">原作者「<b>' + E(st.author) + '</b>」是 Kimi 社区用户吗？</p>'
+        + '<div class="af-actions">'
+        + '<button class="btn" id="afYes" type="button">是，搜一下账号</button>'
+        + '<button class="btn btn-ghost" id="afNo" type="button">不是，按外部作者收录</button>'
+        + '</div>';
+      box.querySelector('#afYes').addEventListener('click', () => { st.stage = 'pick'; paint(); });
+      box.querySelector('#afNo').addEventListener('click', () => useExternal(st.author));
+      return;
+    }
+
+    if (st.stage === 'pick') {
+      const rows = st.list.map(u => ''
+        + '<div class="sb-user" data-id="' + E(u.user_id) + '" data-name="' + E(u.name) + '" data-avatar="' + E(u.avatar || '') + '">'
+        + (u.avatar ? '<img src="' + E(u.avatar) + '" alt="" loading="lazy" draggable="false">' : '<span class="sb-noimg"></span>')
+        + '<div class="sb-hit-main"><b>' + E(u.name) + '</b><span class="tiny muted">' + E(u.user_id) + '</span></div>'
+        + '<span class="sb-tag">选择</span></div>').join('');
+      box.innerHTML = head
+        + '<div class="sb-row" style="margin:12px 0"><input class="input" id="afQ" style="flex:1;min-width:0" placeholder="作者社区名称或 ID" autocomplete="off">'
+        + '<button class="btn btn-sm" id="afGo" type="button">搜索</button></div>'
+        + '<div id="afList">' + (rows || '<p class="tiny muted">输入作者名后点搜索。</p>') + '</div>'
+        + '<div class="af-actions" style="margin-top:10px"><button class="btn btn-sm btn-ghost" id="afBack" type="button">← 上一步</button></div>'
+        + '<p class="tiny muted" style="margin-top:8px">' + E(st.err || (st.loading ? '搜索中…' : '搜索结果来自 Kimi 社区。')) + '</p>';
+      const q = box.querySelector('#afQ');
+      q.value = st.author;
+      box.querySelector('#afGo').addEventListener('click', () => searchUsers(q.value.trim()));
+      q.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); searchUsers(q.value.trim()); } });
+      box.querySelector('#afBack').addEventListener('click', () => { st.stage = 'ask'; paint(); });
+      box.querySelector('#afList').addEventListener('click', (e) => {
+        const u = e.target.closest('.sb-user');
+        if (!u) { return; }
+        st.picked = { user_id: u.dataset.id, name: u.dataset.name, avatar: u.dataset.avatar };
+        st.stage = 'confirm'; paint();
+      });
+      return;
+    }
+
+    if (st.stage === 'confirm' && st.picked) {
+      box.innerHTML = head
+        + '<div class="af-picked">'
+        + (st.picked.avatar ? '<img src="' + E(st.picked.avatar) + '" alt="" draggable="false">' : '<span class="sb-noimg"></span>')
+        + '<div><b>' + E(st.picked.name) + '</b><div class="tiny muted">' + E(st.picked.user_id) + '</div></div>'
+        + '</div>'
+        + '<p class="tiny muted">确认是这位作者吗？确认后会以你的身份到该作者最新动态下发一条认领评论。</p>'
+        + '<div class="af-actions">'
+        + '<button class="btn" id="afOk" type="button">' + (st.loading ? '发送中…' : '确认并发送认领评论') + '</button>'
+        + '<button class="btn btn-ghost" id="afOther" type="button">不是，从列表重选</button>'
+        + '</div>'
+        + (st.err ? '<p class="tiny" style="color:var(--danger);margin-top:8px">' + E(st.err) + '</p>' : '');
+      const okBtn = box.querySelector('#afOk');
+      if (st.loading) { okBtn.disabled = true; }
+      okBtn.addEventListener('click', sendClaim);
+      box.querySelector('#afOther').addEventListener('click', () => { st.stage = 'pick'; paint(); });
+    }
+  }
+
+  paint();
+}
+
 export async function renderSubmit(container) {
   if (state.role === 'guest') {
     container.innerHTML = `
@@ -324,6 +486,14 @@ export async function renderSubmit(container) {
     hint.textContent = t('正在抓取作品并计算评分，可能需要十几秒…');
     try {
       const r = await api('submit', 'submit', { name, work_id: wid, cover, token }, { silent: true });
+      if (r && r.needs_author) {
+        /* 判定为他人作品被冒用：先确认原作者归属，再放出作品 */
+        hint.textContent = '已入库，确认原作者归属后上线';
+        btnLoading(btn, false);
+        btn.disabled = true;
+        authorFlow(container, r, token, wid);
+        return;
+      }
       const newId = (r && r.id) ? Number(r.id) : 0;
       hint.textContent = t('已收录，正在跳转到作品页…');
       toast('提交成功');

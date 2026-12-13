@@ -250,12 +250,134 @@ if ($action === 'submit') {
                 array(json_encode(array_values(array_unique(array_slice($arr, 0, 9))), JSON_UNESCAPED_UNICODE), $workId));
     }
 
+    /* ---------- 作者归一化：抓页面 → 归一化文本 → 模型判定 ---------- */
+    $analysis = array('kind' => 'original', 'original_author' => '', 'confidence' => 0.0,
+        'reason' => '未分析', 'category' => '', 'text' => '', 'fetched' => false,
+        'fetch_error' => '', 'challenge' => false, 'judge_raw' => '');
+    try {
+        $analysis = author_analyze($item);
+    } catch (Throwable $e) {
+        app_log('submit author_analyze failed: ' . get_class($e) . ' ' . $e->getMessage());
+    }
+    $kind = in_array($analysis['kind'], array('original', 'derivative', 'other'), true) ? $analysis['kind'] : 'original';
+    $curCat = (string)db_val('SELECT category FROM works WHERE community_id = ?', array($workId));
+    $cat = ($kind === 'derivative') ? 'derivative' : $curCat;
+    /* 他人作品被冒用：先入库但不上榜，等原作者确认归属后再放出 */
+    $claimed = ($kind === 'other') ? 0 : 1;
+    $hidden  = ($kind === 'other') ? 1 : 0;
+    db_exec(
+        'UPDATE works SET category = ?, author_kind = ?, author_claimed = ?, is_hidden = ?, author_note = ?, analysis = ?, updated_at = UTC_TIMESTAMP() WHERE community_id = ?',
+        array(
+            $cat, $kind, $claimed, $hidden,
+            mb_substr((string)$analysis['reason'], 0, 255, 'UTF-8'),
+            json_encode(array(
+                'text' => $analysis['text'], 'raw' => $analysis['judge_raw'],
+                'conf' => $analysis['confidence'], 'fetched' => $analysis['fetched'],
+                'challenge' => $analysis['challenge'], 'error' => $analysis['fetch_error'],
+                'suggest' => $analysis['original_author'],
+            ), JSON_UNESCAPED_UNICODE),
+            $workId,
+        )
+    );
+
     ok(array(
         'id'           => isset($res['work_id']) ? (int)$res['work_id'] : 0,
         'community_id' => $workId,
         'status'       => isset($res['status']) ? (string)$res['status'] : 'inserted',
         'score'        => isset($res['scores']['total']) ? (int)$res['scores']['total'] : 0,
-    ), '提交成功，已加入榜单');
+        /* 判定结果：original/derivative 直接收录；other 需要确认原作者 */
+        'author_kind'       => $kind,
+        'author_reason'     => (string)$analysis['reason'],
+        'author_confidence' => (float)$analysis['confidence'],
+        'suggest_author'    => (string)$analysis['original_author'],
+        'needs_author'      => ($kind === 'other'),
+        'category'          => $cat,
+    ), $kind === 'other' ? '已入库，待确认原作者后上线' : '提交成功，已加入榜单');
+}
+
+/* ============================================================
+ * 认领：到原作者最新动态下发认领评论
+ * ============================================================ */
+if ($action === 'claim_send') {
+    $memberId = require_member();
+    $uid = actor_uid($memberId);
+    csrf_verify();
+    if (!rate_limit('claim_send_' . $uid, 5, 3600)) {
+        fail(429, '操作过于频繁，请一小时后再试');
+    }
+    $workId = trim(param_str('work_id', ''));
+    $token  = trim(param_str('token', ''));
+    $tu     = trim(param_str('target_user_id', ''));
+    $tn     = trim(strip_invisible(nfc_normalize(param_str('target_name', ''))));
+    $ta     = trim(param_str('target_avatar', ''));
+    if ($workId === '' || $token === '' || $tu === '') { fail(400, '信息不完整，请重新搜索作者'); }
+
+    $w = db_one('SELECT id, title, author_name, author_claimed FROM works WHERE community_id = ?', array($workId));
+    if (!$w) { fail(404, '作品不存在'); }
+    $wid = (int)$w['id'];
+
+    $verified = db_one("SELECT id FROM author_claims WHERE work_id = ? AND status = 'verified' ORDER BY id DESC LIMIT 1", array($wid));
+    if ($verified) { fail(409, '这个作品已经完成认领了'); }
+
+    /* 已有待认领记录：复用同一条链接，避免重复刷表 */
+    $pend = db_one("SELECT claim_token FROM author_claims WHERE work_id = ? AND status = 'pending' ORDER BY id DESC LIMIT 1", array($wid));
+    if ($pend) {
+        $c = array('token' => (string)$pend['claim_token'], 'url' => author_claim_url((string)$pend['claim_token']));
+    } else {
+        $c = author_claim_create($wid, $workId, array('user_id' => $tu, 'name' => $tn, 'avatar' => $ta), $uid);
+    }
+
+    $text = author_claim_comment($tn !== '' ? $tn : (string)$w['author_name'], $c['url']);
+    $send = author_send_claim_comment($token, $tu, $workId, $text);
+    if (!empty($send['ok']) && (string)$send['comment_id'] !== '') {
+        db_exec('UPDATE author_claims SET comment_id = ? WHERE claim_token = ?', array((string)$send['comment_id'], $c['token']));
+    }
+    ok(array(
+        'url'          => $c['url'],
+        'sent'         => !empty($send['ok']),
+        'place'        => (string)$send['place'],
+        'error'        => (string)$send['error'],
+        'comment_text' => $text,
+    ), !empty($send['ok']) ? '认领评论已发送' : '评论未发送成功，可复制链接自行发送');
+}
+
+/* ============================================================
+ * 外部作者：不是 Kimi 社区用户，按填写的名字收录并上线
+ * ============================================================ */
+if ($action === 'author_external') {
+    $memberId = require_member();
+    csrf_verify();
+    $workId = trim(param_str('work_id', ''));
+    $name   = trim(strip_invisible(nfc_normalize(param_str('author_name', ''))));
+    if (mb_strlen($name, 'UTF-8') < 2 || mb_strlen($name, 'UTF-8') > 64) {
+        fail(400, '作者名需 2-64 字');
+    }
+    $w = db_one('SELECT id FROM works WHERE community_id = ?', array($workId));
+    if (!$w) { fail(404, '作品不存在'); }
+    $verdict = moderate_text($name, 'username', 0);
+    if (empty($verdict['ok'])) { moderate_reject($verdict); }
+    db_exec(
+        "UPDATE works SET author_name = ?, author_source = 'external', author_claimed = 1, is_hidden = 0, updated_at = UTC_TIMESTAMP() WHERE id = ?",
+        array($name, (int)$w['id'])
+    );
+    ok(array('author' => $name), '已按外部作者收录');
+}
+
+/* ============================================================
+ * 待确认作者的作品：供提交流程回查（防止刷新后丢失上下文）
+ * ============================================================ */
+if ($action === 'author_pending') {
+    $workId = trim(param_str('work_id', ''));
+    $w = db_one('SELECT id, title, author_name, author_kind, author_note, analysis, author_claimed FROM works WHERE community_id = ?', array($workId));
+    if (!$w) { fail(404, '作品不存在'); }
+    $an = json_decode((string)$w['analysis'], true);
+    ok(array(
+        'title'        => (string)$w['title'],
+        'author_kind'  => (string)$w['author_kind'],
+        'author_note'  => (string)$w['author_note'],
+        'needs_author' => ((int)$w['author_claimed'] === 0),
+        'suggest_author' => (string)(is_array($an) && isset($an['suggest']) ? $an['suggest'] : ''),
+    ));
 }
 
 fail(400, '这个操作暂不支持，请刷新页面后再试');

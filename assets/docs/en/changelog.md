@@ -7,6 +7,24 @@ This site keeps evolving. Every version is recorded here — **what was added, w
 
 ---
 
+## 26.12.13.4 · 2026-12-13 (Sunlight Is the Best Disinfectant)
+
+### New: normalised authorship
+
+- A work's author is no longer assumed to be whoever posted it. The site reads the page title, description, signature and comments, then asks a model whether the work is original, derivative, or someone else's work presented as one's own.
+- Original and derivative works are listed right away (derivative goes to the Derivative board). Misattributed works are stored but stay unlisted until authorship is confirmed.
+- The original author is extracted from the text when possible, otherwise the submitter fills it in. Either way the site asks whether that author is a Kimi community user.
+- If yes, the submitter's own login is used to search and confirm the account, with avatar and name shown; picking from a list is also supported.
+- If not, the work is listed under the external author name provided.
+
+### New: one-click claiming
+
+- After confirmation, a claim comment is posted as the submitter under that author's latest post, with a one-time link valid for 7 days.
+- The link verifies identity with a Kimi App QR scan: only whether the scanned account matches the claimed author. No site account is needed and no login state is stored.
+- On success the signature becomes the original author and the work goes live.
+
+---
+
 ## 26.12.13.3 · 2026-12-13 (Nip Trouble in the Bud)
 
 ### New: non-code security status page

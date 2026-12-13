@@ -7,7 +7,7 @@
  */
 declare(strict_types=1);
 
-define('SCHEMA_VERSION', 59);
+define('SCHEMA_VERSION', 60);
 
 /**
  * 表的全部列名（按表名缓存）。
@@ -2931,6 +2931,48 @@ INCDOC36;
             app_log('schema migrated to v59（临时节日主题）');
         } catch (Throwable $e) {
             app_log('migrate v59 failed: ' . $e->getMessage());
+        }
+    }
+
+    /* ---------- v60：作者归一化与认领 ---------- */
+    if ($cur < 60) {
+        try {
+            foreach (array(
+                'author_kind'     => "VARCHAR(16) NOT NULL DEFAULT 'original' COMMENT 'original|derivative|other'",
+                'author_source'   => "VARCHAR(16) NOT NULL DEFAULT 'kimi' COMMENT 'kimi|external'",
+                'author_claimed'  => "TINYINT(1) NOT NULL DEFAULT 1 COMMENT '1=署名已确定 0=待认领'",
+                'author_user_id'  => "VARCHAR(64) NOT NULL DEFAULT '' COMMENT 'Kimi 社区用户 ID'",
+                'author_note'     => "VARCHAR(255) NOT NULL DEFAULT '' COMMENT '判定依据/原作者线索'",
+                'analysis'        => "TEXT NULL COMMENT '归一化文本与模型判定快照 JSON'",
+            ) as $col => $def) {
+                if (!column_exists('works', $col)) {
+                    db_exec('ALTER TABLE `works` ADD COLUMN `' . $col . '` ' . $def);
+                }
+            }
+            db_exec("CREATE TABLE IF NOT EXISTS `author_claims` (
+                `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+                `claim_token` CHAR(32) NOT NULL,
+                `work_id` INT UNSIGNED NOT NULL DEFAULT 0,
+                `community_id` VARCHAR(64) NOT NULL,
+                `target_user_id` VARCHAR(64) NOT NULL DEFAULT '',
+                `target_name` VARCHAR(64) NOT NULL DEFAULT '',
+                `target_avatar` VARCHAR(255) NOT NULL DEFAULT '',
+                `requested_by` INT UNSIGNED NOT NULL DEFAULT 0,
+                `comment_id` VARCHAR(64) NOT NULL DEFAULT '',
+                `status` ENUM('pending','verified','revoked') NOT NULL DEFAULT 'pending',
+                `created_at` DATETIME NULL,
+                `expires_at` DATETIME NULL,
+                `verified_at` DATETIME NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_ac_token` (`claim_token`),
+                KEY `idx_ac_work` (`work_id`),
+                KEY `idx_ac_target` (`target_user_id`),
+                KEY `idx_ac_status` (`status`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='作者认领'");
+            setting_set('schema_version', '60');
+            app_log('schema migrated to v60（作者归一化与认领）');
+        } catch (Throwable $e) {
+            app_log('migrate v60 failed: ' . $e->getMessage());
         }
     }
 

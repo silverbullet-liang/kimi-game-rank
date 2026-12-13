@@ -304,6 +304,21 @@ When the site receives an extreme burst of traffic it switches to **static mode*
 
 ---
 
+## 17. Authorship and claiming
+
+1. A work's author is no longer assumed to be whoever posted it. On import or submission, the site reads the page title, description, signature and HTML comments, builds a normalised text, and asks a model whether it is original, derivative, or someone else's work presented as one's own.
+2. **Original**: imported directly, no further questions.
+3. **Derivative**: imported directly, filed under the Derivative board; the community poster stays as the signature.
+4. **Someone else's work** (repost, forwarding, or a different author named in comments or metadata): stored but not listed until authorship is confirmed.
+5. The original author is first extracted from the text; if that fails, the submitter must fill it in. Either way, the site asks whether that author is a Kimi community user.
+6. If yes, the site searches users with the submitter's own login, shows the avatar and name for confirmation, and allows picking from a list instead.
+7. On confirmation, a claim comment is posted as the submitter under that author's **latest post**, containing a one-time claim link valid for 7 days. If the author has no posts, it goes under the work itself.
+8. The claim link verifies identity with a Kimi App QR scan: only whether the scanned account matches the claimed author. No site account is needed and no login state is stored. On success the signature becomes the original author and the work goes live.
+9. If not a community user, the work is listed under the external author name provided.
+10. Decisions rely only on the work text and page metadata; without evidence the work is treated as original. Disputes can be raised through in-site feedback.
+
+---
+
 **Related documents**: [AI Guide](/docs/ai) · [Community Guidelines](/docs/community) · [Scoring Standard](/docs/scoring) · [Admission Rules](/docs/admission) · [Terms of Service](/docs/terms) · [Privacy Policy](/docs/privacy) · [Data Transfer Notice](/docs/transfer) · [Changelog](/docs/changelog)
 
 > Last updated: 2026-12-04

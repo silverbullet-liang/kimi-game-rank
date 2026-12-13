@@ -23,6 +23,7 @@ import { renderMonitor } from './pages/monitor.js';
 import { renderDoc } from './pages/doc.js';
 import { renderFeedback } from './pages/feedback.js';
 import { renderSubmit } from './pages/submit.js';
+import { renderClaim } from './pages/claim.js';
 import { renderViolation, renderDiscipline } from './pages/violation.js';
 import { renderHistory, renderIncident } from './pages/history.js';
 import { renderTheme } from './pages/theme.js';
@@ -57,6 +58,7 @@ const routes = {
   doc: renderDoc,
   feedback: renderFeedback,
   submit: renderSubmit,
+  claim: renderClaim,
   about: renderAbout,
   violation: renderViolation,
   discipline: renderDiscipline,
@@ -107,7 +109,7 @@ const SENSITIVE_PAGES = ['panel'];
 
 function readRoute() {
   if (location.hash && location.hash.length > 1) { return location.hash; }   // 旧式 #/ 链接优先
-  const KNOWN = ['rank', 'detail', 'chat', 'mine', 'login', 'submit', 'doc', 'panel', 'monitor', 'feedback', 'about', 'violation', 'discipline', 'history', 'incident', 'today', 'theme', 'thanks'];
+  const KNOWN = ['rank', 'detail', 'chat', 'mine', 'login', 'submit', 'doc', 'panel', 'monitor', 'feedback', 'about', 'violation', 'discipline', 'history', 'incident', 'today', 'theme', 'thanks', 'claim'];
 
   /* 主路径：/rank 、/detail/12 、/doc/入榜规则 */
   let path = location.pathname;

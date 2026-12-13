@@ -523,10 +523,24 @@ function work_upsert(array $item, string $html = '', $autoScore = null): array
 
     // 已存在：只更新作品信息，不重复插入
     $wid = (int)$existing['id'];
+    /* 署名保护：待认领（author_claimed=0）或已确认为外部作者（external）时，
+       同步任务不能把作者名覆盖回社区发布者，否则认领成果会被下一轮抓取抹掉。 */
+    $keepAuthor = false;
+    $keepAvatar = false;
+    if (col_ok('works', 'author_claimed')) {
+        $ar = db_one('SELECT author_claimed, author_source FROM works WHERE id = ?', array($wid));
+        if ($ar) {
+            $keepAuthor = ((int)$ar['author_claimed'] === 0) || ((string)$ar['author_source'] === 'external');
+            $keepAvatar = ((int)$ar['author_claimed'] === 0);
+        }
+    }
     $sets = 'title=?, intro=?, author_name=?, author_avatar=?, html_url=?,
             like_num=?, comment_num=?, collect_num=?, images=?, has_html=?, updated_at=?';
     $args = array(
-        $item['title'], $item['intro'], $item['author_name'], $item['author_avatar'], $item['html_url'],
+        $item['title'], $item['intro'],
+        $keepAuthor ? (string)db_val('SELECT author_name FROM works WHERE id = ?', array($wid)) : $item['author_name'],
+        $keepAvatar ? (string)db_val('SELECT author_avatar FROM works WHERE id = ?', array($wid)) : $item['author_avatar'],
+        $item['html_url'],
         $item['like_num'], $item['comment_num'], $item['collect_num'],
         json_encode($item['images'], JSON_UNESCAPED_UNICODE),
         $item['html_url'] !== '' ? 1 : 0, $now,
