@@ -7,6 +7,16 @@ This site keeps evolving. Every version is recorded here — **what was added, w
 
 ---
 
+## 26.12.14.1 · 2026-12-14 (Renewed Daily)
+
+### Renaming is now a regular feature
+
+- Changing your own username under "My" no longer needs an invite code: tap the pencil icon next to your name and enter the new name.
+- The rules are unchanged: 2-64 characters, no line breaks or decorative characters, must not duplicate an existing username or a reserved name, must pass content review; at most 5 renames per account per hour.
+- The "beta invite codes" section in the admin panel stays, for future beta features.
+
+---
+
 ## 26.12.13.9 · 2026-12-13 (In Peace, Think of Danger)
 
 ### Hardening: marking where access came from

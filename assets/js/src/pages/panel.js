@@ -84,6 +84,7 @@ export async function renderPanel(container) {
     loadPeer(container);
     loadIntegrity(container);
     bindAiRank(container);
+  bindBeta(container);
     bindPanelReauth();
     startPanelPolling(container);
   } else {
@@ -113,7 +114,6 @@ export async function renderPanel(container) {
   bindScore(container);
   bindLink(container);
   bindAiRank(container);
-  bindBeta(container);
   loadWorks(container, '', isSub);
   bindAuthorPending(container);
   bindCanary(container);
@@ -207,6 +207,7 @@ function adminLayout() {
     ${panelThemeBlock()}
 
     ${betaBlock()}
+
 
     <div class="panel-plain">
       <h3>公告设置</h3>

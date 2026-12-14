@@ -130,8 +130,7 @@ How to use it:
    - more than **10 minutes after signing in there is still no browser-side trace** (page scripts never ran);
    - more than **24 hours after signing in there has been no activity at all**.
 8. **Privacy**: you can **turn visit history off at any time** in settings, and request deletion of what has already been recorded. See the [Privacy Policy](/docs/privacy).
-9. **Renaming (beta)**: the pencil icon next to your name opens it (2-64 characters, no line breaks or decorative special characters, must not duplicate an existing username or a reserved name, and must pass content review).
-   Renaming is currently a **beta feature** and needs a **12-character invite code**: it takes effect only if the code is valid, and each successful rename consumes one use. Codes are created by an administrator or sub-admin in the control panel and can be restricted to a single account. Renaming first asks whether a code is needed; if it is, the code box opens immediately and one submission completes the change.
+9. **Renaming**: the pencil icon next to your name opens it (2-64 characters, no line breaks or decorative special characters, must not duplicate an existing username or a reserved name, and must pass content review). No invite code is needed and the change takes effect immediately; the same account can rename at most 5 times per hour.
    Two cases need no code: an administrator renaming themselves, and older usernames that break the current rules (the sign-in prompt) — those must be fixed anyway and should not be blocked for lack of a code.
 
 ---

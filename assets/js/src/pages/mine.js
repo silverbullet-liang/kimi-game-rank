@@ -247,16 +247,7 @@ export async function renderMine(container) {
     } catch (e) { /* 静默 */ }
   })();
 
-  if (isAdmin) {
-    const panelBtn = container.querySelector('#panelBtn');
-    if (panelBtn) { panelBtn.addEventListener('click', () => navigate('#/panel')); }
-    const monBtn = container.querySelector('#monitorBtn');
-    if (monBtn) { monBtn.addEventListener('click', () => navigate('#/monitor')); }
-    const scanBtn = container.querySelector('#scanBtn');
-    if (scanBtn) { scanBtn.addEventListener('click', () => scanQrLogin()); }
-
-    /* 改名（内测）：先问要不要码，再一次性提交。
-       免码口径由后端 beta_rename_need 统一给出，前端不猜。 */
+    /* 改名：正式功能，直接提交（后端另有每小时次数限制与内容校验） */
     const renBtn = container.querySelector('#renameBtn');
     if (renBtn) {
       renBtn.addEventListener('click', async () => {
@@ -267,43 +258,12 @@ export async function renderMine(container) {
         const name = String(v).trim();
         if (!name) { toast(t('用户名不能为空'), 'err'); return; }
         if (name === d.username) { toast(t('名字没有变化')); return; }
-
-        /* 邀请码输入框只在这里弹：先问后端要不要码，要码就先填再提交。
-           旧版靠第一次提交的报错文案猜，文案一变就不弹了。 */
-        async function askCode() {
-          const code = await prompt_(t('内测功能'),
-            t('改名还在内测，需要 12 位邀请码。可用次数会在这条码上扣一次。'),
-            t('确认改名'), '');
-          if (code === null) { return null; }
-          const c = String(code).trim();
-          if (!c) { toast(t('请填写邀请码'), 'err'); return null; }
-          return c;
-        }
-
-        let code = '';
-        try {
-          const gate = await api('beta', 'need', { kind: 'rename' });
-          if (gate && gate.need) {
-            const c = await askCode();
-            if (c === null) { return; }
-            code = c;
-          }
-        } catch (e) { toast(String((e && e.message) || t('改名失败')), 'err'); return; }
-
         let r = null;
         try {
-          r = await api('auth', 'rename', { username: name, code: code });
+          r = await api('auth', 'rename', { username: name });
         } catch (e) {
-          const msg = String((e && e.message) || '');
-          /* 竞态兜底：改名期间规则变了、第一次没问到码，再补一次 */
-          if (Number(e && e.code) !== 428 && msg.indexOf('邀请码') < 0) {
-            toast(msg || t('改名失败'), 'err'); return;
-          }
-          const c = await askCode();
-          if (c === null) { return; }
-          try {
-            r = await api('auth', 'rename', { username: name, code: c });
-          } catch (e2) { toast((e2 && e2.message) || t('改名失败'), 'err'); return; }
+          toast(String((e && e.message) || t('改名失败')), 'err');
+          return;
         }
         if (!r) { return; }
         state.username = r.username || name;
@@ -311,6 +271,14 @@ export async function renderMine(container) {
         setTimeout(() => location.reload(), 500);
       });
     }
+  if (isAdmin) {
+    const panelBtn = container.querySelector('#panelBtn');
+    if (panelBtn) { panelBtn.addEventListener('click', () => navigate('#/panel')); }
+    const monBtn = container.querySelector('#monitorBtn');
+    if (monBtn) { monBtn.addEventListener('click', () => navigate('#/monitor')); }
+    const scanBtn = container.querySelector('#scanBtn');
+    if (scanBtn) { scanBtn.addEventListener('click', () => scanQrLogin()); }
+
     const copyBtn = container.querySelector('#copyUid');
     if (copyBtn) copyBtn.addEventListener('click', async () => {
       const v = String(d.uid8 || '');

@@ -124,9 +124,9 @@ switch ($action) {
         ok(null, '已退出');
         break;
 
-    /* 用户自行更新用户名：内测功能，需要邀请码。
-       免码的两种情况：管理员（对自己的账号负责）；当前用户名本身不合规
-       （属于必须修正的存量数据，不该因为没码而卡死在引导里）。 */
+    /* 用户自行更新用户名：正式功能。
+       限制：每账号每小时 5 次；字符、长度、保留名、唯一性与内容审核
+       与管理員改名的口径完全一致（见 user_rename_check）。 */
     case 'rename': {
         $id = require_token();
         if (!in_array((string)$id['role'], array('user', 'subadmin', 'admin'), true)) { fail(403, '先登录一下再操作吧'); }
@@ -144,13 +144,6 @@ switch ($action) {
         $chk = user_rename_check($uid, param_str('username', ''));
         if (!$chk['changed']) {
             ok(array('username' => $chk['clean'], 'old' => $chk['old']), '名字没有变化');
-        }
-        $need = beta_rename_need($id);
-        if ($need['need']) {
-            $code = (string)param_str('code', '');
-            if ($code === '') { fail(428, '请先填写邀请码'); }
-            $used = beta_invite_consume($code, 'rename', $uid);
-            app_log('rename via invite: uid=' . $uid . ' left=' . $used['left']);
         }
         $r = user_rename_apply($uid, $chk);
         ok(array('username' => $r['username'], 'old' => $r['old']), '用户名已更新');
