@@ -151,9 +151,24 @@ function brk_decide(): array
 }
 
 /**
- * 冻结：把入口与引导文件换成静态页。
- * 顺序上先备份、再写静态页、最后替换入口 —— 任一环节失败都不会让站点变成白屏，
- * 因为最坏情况只是「换了一半」：入口还在，业务还在，只是多了一个 index.html。
+ * 32 位数字随机目录名（10^32 种，不可猜）。
+ */
+function brk_rand_name(): string
+{
+    $s = '';
+    for ($i = 0; $i < 32; $i++) {
+        $s .= (string)(function_exists('random_int') ? random_int(0, 9) : mt_rand(0, 9));
+    }
+    return $s;
+}
+
+/**
+ * 冻结：把站点文件整体移进一个 32 位随机数字目录，根目录只留说明页 index.html。
+ * ------------------------------------------------------------
+ * 顺序：先备份（恢复靠 storage/frozen），再建随机目录、把除 storage 外的
+ * 全部顶层文件移进去（原根 .htaccess 改名 htaccess.alter 一并移走）、
+ * 给随机目录写「拒绝所有访问」的 .htaccess，最后在根目录写 index.html。
+ * 移完之后根目录没有 PHP 入口，任何地址都不会再启动业务代码。
  */
 function brk_trip(int $rate)
 {
@@ -175,32 +190,44 @@ function brk_trip(int $rate)
         return;
     }
 
-    /* 2. 静态页 */
+    /* 2. 32 位随机数字目录 */
+    $rand = brk_rand_name();
+    $safe = $root . '/' . $rand;
+    if (!@mkdir($safe, 0755, true)) {
+        brk_write(BRK_STATE, array('state' => 'degraded', 'at' => time(), 'rate' => $rate));
+        return;
+    }
+
+    /* 3. 把除 storage / index.html 外的顶层条目全部移进去 */
+    $skip  = array('.', '..', 'storage', 'index.html', $rand);
+    $moved = 0;
+    foreach ((array)@scandir($root) as $it) {
+        if (in_array($it, $skip, true)) { continue; }
+        $to = $safe . '/' . ($it === '.htaccess' ? 'htaccess.alter' : $it);
+        if (@rename($root . '/' . $it, $to)) { $moved++; }
+    }
+    if ($moved === 0) {
+        brk_write(BRK_STATE, array('state' => 'degraded', 'at' => time(), 'rate' => $rate, 'dir' => $rand));
+        return;
+    }
+
+    /* 4. 随机目录拒绝一切外部访问（名字不可猜，再加一层） */
+    @file_put_contents($safe . '/.htaccess',
+        "# 目录整体禁止外部访问\n"
+        . "<IfModule mod_authz_core.c>\n    Require all denied\n</IfModule>\n"
+        . "<IfModule !mod_authz_core.c>\n    Order allow,deny\n    Deny from all\n</IfModule>\n", LOCK_EX);
+
+    /* 5. 根目录只留说明页 */
     @file_put_contents($root . '/index.html', $html, LOCK_EX);
 
-    $static = "<?php\n"
-        . "/* 静态入口 */\n"
-        . "if (!headers_sent()) { header('Content-Type: text/html; charset=utf-8'); }\n"
-        . "readfile(__DIR__ . '/index.html');\n";
-
-    /* 3. 入口换成静态输出 */
-    @file_put_contents($root . '/index.php', $static, LOCK_EX);
-
-    /* 4. 引导文件换成静态输出：所有接口同样只回一张页面，不再加载业务代码 */
-    $boot = "<?php\n"
-        . "/* 静态入口 */\n"
-        . "if (!headers_sent()) { header('Content-Type: text/html; charset=utf-8'); }\n"
-        . "readfile(dirname(__DIR__) . '/index.html');\n";
-    @file_put_contents($root . '/app/bootstrap.php', $boot, LOCK_EX);
-
-    brk_write(BRK_STATE, array('state' => 'frozen', 'at' => time(), 'rate' => $rate));
+    brk_write(BRK_STATE, array('state' => 'frozen', 'at' => time(), 'rate' => $rate, 'dir' => $rand));
 
     @file_put_contents($fz . '/RECOVER.txt',
         "手动恢复步骤（主机商文件管理器 / FTP）\n"
-        . "1. 把本目录的 index.master.php 覆盖回站点根目录的 index.php\n"
-        . "2. 把本目录的 bootstrap.master.php 覆盖回 app/bootstrap.php\n"
-        . "3. 删除站点根目录的 index.html\n"
-        . "4. 删除本目录（storage/frozen）\n"
+        . "1. 把根目录里 " . $rand . '/ 下的全部内容移回站点根目录\n'
+        . "   （该目录里的 htaccess.alter 改名为 .htaccess；它自己的 .htaccess 不要移回去）\n"
+        . "2. 删除站点根目录的 index.html\n"
+        . "3. 删除随机目录 " . $rand . " 与 storage/frozen\n"
         . "恢复前请先确认攻击已经停止，否则会再次冻结。\n");
 }
 

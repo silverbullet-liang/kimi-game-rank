@@ -7,6 +7,15 @@ This site keeps evolving. Every version is recorded here — **what was added, w
 
 ---
 
+## 26.12.16.2 · 2026-12-16 (Doors Closed)
+
+### Hardening: on a trip, all site files move into a random directory
+
+- When the breaker trips, the site is no longer just replaced by a static entry page: all site files are moved into a 32-digit random directory that refuses all outside access, and the root keeps only an explanatory page.
+- From then on no address runs any program or answers any API; recovery is still done manually by the site owner through the host's file manager or FTP.
+
+---
+
 ## 26.12.16.1 · 2026-12-16 (Past Lessons, Future Guides)
 
 ### New: "Remembering History" adds the 12·14 attack record

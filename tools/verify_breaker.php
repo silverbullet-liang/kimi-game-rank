@@ -40,9 +40,24 @@ function wipe()
         @rmdir($d);
     }
     @unlink($GLOBALS['TMP'] . '/index.html');
-    /* 还原入口与引导文件，让每个用例都在同一初始态下跑 */
+    /* 清掉冻结时建的 32 位随机数字目录（其中的文件一并丢弃） */
+    foreach ((array)glob($GLOBALS['TMP'] . '/*') as $p) {
+        if (is_dir($p) && preg_match('/^[0-9]{32}$/', basename($p))) {
+            foreach ((array)glob($p . '/{,.}[!.,!..]*', GLOB_BRACE) as $f) {
+                if (is_dir($f)) {
+                    foreach ((array)glob($f . '/{,.}[!.,!..]*', GLOB_BRACE) as $g) { @unlink($g); }
+                    @rmdir($f);
+                } else { @unlink($f); }
+            }
+            @rmdir($p);
+        }
+    }
+    if (!is_dir($GLOBALS['TMP'] . '/app')) { @mkdir($GLOBALS['TMP'] . '/app', 0755, true); }
+    @unlink($GLOBALS['TMP'] . '/app/bootstrap.php.never');
+    /* 还原入口、引导与根 .htaccess，让每个用例都在同一初始态下跑 */
     file_put_contents($GLOBALS['TMP'] . '/index.php', "<?php\n/* 原入口 */\nrequire __DIR__ . '/app/bootstrap.php';\n");
     file_put_contents($GLOBALS['TMP'] . '/app/bootstrap.php', "<?php\n/* 原引导 */\n");
+    file_put_contents($GLOBALS['TMP'] . '/.htaccess', "# 原配置\n");
     $_SERVER['REMOTE_ADDR'] = '203.0.113.9';
     $_SERVER['REQUEST_URI'] = '/api/db_dump.php';
     $_SERVER['HTTP_USER_AGENT'] = 'Mozilla/5.0 test';
@@ -95,7 +110,7 @@ wipe();
 brk_tick(); brk_tick();
 chk(brk_rate() === 2, '两次请求计数为 2');
 
-echo "\n== 冻结动作 ==\n";
+echo "\n== 冻结动作（全部文件移入 32 位随机目录）==\n";
 wipe();
 chk(brk_frozen() === false, '冻结前状态为未冻结');
 brk_trip(9999);
@@ -103,19 +118,31 @@ chk(brk_frozen() === true, '冻结后留下标记');
 chk(is_file(brk_dir() . '/frozen/index.master.php'), '备份了原入口');
 chk(is_file(brk_dir() . '/frozen/bootstrap.master.php'), '备份了原引导文件');
 chk(strpos((string)@file_get_contents(brk_dir() . '/frozen/index.master.php'), '原入口') !== false, '备份内容正确');
-chk(is_file($tmp . '/index.html'), '生成静态页');
-$idx = (string)@file_get_contents($tmp . '/index.php');
-chk(strpos($idx, 'readfile') !== false && strpos($idx, 'bootstrap') === false, '入口已换成静态输出（不再加载引导）');
-$boot = (string)@file_get_contents($tmp . '/app/bootstrap.php');
-chk(strpos($boot, 'readfile') !== false, '引导文件已换成静态输出（接口一并失效）');
-chk(is_file(brk_dir() . '/frozen/RECOVER.txt'), '留下手动恢复说明');
+chk(is_file($tmp . '/index.html'), '根目录只留说明页 index.html');
 $st = brk_read(BRK_STATE);
+$rand = isset($st['dir']) ? (string)$st['dir'] : '';
+chk(preg_match('/^[0-9]{32}$/', $rand) === 1, '随机目录名是 32 位数字');
+chk($rand !== '' && is_dir($tmp . '/' . $rand), '随机目录已建在根下');
+chk(!is_file($tmp . '/index.php'), '原入口已从根目录移走');
+chk(!is_file($tmp . '/app/bootstrap.php'), '业务代码已从根目录移走');
+chk(is_file($tmp . '/' . $rand . '/index.php'), '原入口已移入随机目录');
+chk(strpos((string)@file_get_contents($tmp . '/' . $rand . '/index.php'), '原入口') !== false, '移入的原入口内容完整');
+chk(is_file($tmp . '/' . $rand . '/app/bootstrap.php'), '引导文件已移入随机目录');
+chk(is_file($tmp . '/' . $rand . '/.htaccess'), '随机目录有 .htaccess 拒绝访问');
+chk(strpos((string)@file_get_contents($tmp . '/' . $rand . '/.htaccess'), 'Require all denied') !== false, '随机目录 .htaccess 拒绝所有访问');
+chk(is_file($tmp . '/' . $rand . '/htaccess.alter'), '原根 .htaccess 改名 htaccess.alter 一并移走');
+chk(!is_file($tmp . '/.htaccess'), '根目录不再保留原 .htaccess');
+chk(is_dir(brk_dir()), 'storage 留在根目录（状态与备份在这里）');
+chk(is_file(brk_dir() . '/frozen/RECOVER.txt'), '留下手动恢复说明');
+chk(strpos((string)@file_get_contents(brk_dir() . '/frozen/RECOVER.txt'), $rand) !== false, '恢复说明里写着随机目录名');
 chk(isset($st['state']) && $st['state'] === 'frozen', '状态记为 frozen');
 
 echo "\n== 幂等与不可自动解除 ==\n";
-$before = (string)@file_get_contents($tmp . '/index.php');
+$before = (string)@file_get_contents($tmp . '/index.html');
+$dirsBefore = (array)glob($tmp . '/[0-9]*');
 brk_trip(9999);
-chk((string)@file_get_contents($tmp . '/index.php') === $before, '重复冻结不重复改写');
+chk((string)@file_get_contents($tmp . '/index.html') === $before && count((array)glob($tmp . '/[0-9]*')) === count($dirsBefore),
+    '重复冻结不重复改写、不再建第二个随机目录');
 $html = (string)@file_get_contents($tmp . '/index.html');
 chk(strpos($html, '维护') === false && strpos($html, '拦截') === false, '静态页不提「维护」「拦截」');
 chk(strpos($html, '内容正在整理') !== false, '静态页像正常站点文案');
