@@ -7,6 +7,16 @@ This site keeps evolving. Every version is recorded here — **what was added, w
 
 ---
 
+## 26.12.16.4 · 2026-12-16 (Nothing Left Out)
+
+### Improved: the sitemap now covers every public page
+
+- The sitemap (sitemap.xml) now lists the rankings, submit, world chat, me, about, history and each attack record, the theme directory, today, thanks, notices, feedback, and every public document.
+- Work pages are weighted by rank: the top 20 come first with higher priority, and all remaining works are still listed.
+- The me, world chat and feedback pages are no longer marked noindex, keeping them consistent with the sitemap.
+
+---
+
 ## 26.12.16.3 · 2026-12-16 (Adapt to the Adversary)
 
 ### Hardening: the breaker now recognises the three attack signatures separately

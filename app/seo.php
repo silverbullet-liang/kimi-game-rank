@@ -246,9 +246,8 @@ function seo_meta_for(array $route): array
     $name  = $route['name'];
     $sub   = $route['sub'];
 
-    $noindex = ($name === 'mine' || $name === 'login' || $name === 'panel'
-                || $name === 'monitor' || $name === 'chat' || $name === 'feedback'
-                || $name === 'violation');
+    $noindex = ($name === 'login' || $name === 'panel'
+                || $name === 'monitor' || $name === 'violation');
 
     $title = $site . ' · 六维综合排行榜';
     $desc  = $site . '：收录 Kimi 社区公开作品的六维评分榜单，覆盖游戏、工具、文学与二创，支持搜索、评论与 AI 问答。';
@@ -620,26 +619,68 @@ function seo_sitemap_xml(): string
     if (seo_is_mirror()) {
         return "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\"></urlset>\n";
     }
-    $cached = cache_get('seo_sitemap', 21600);
+    $ck = 'seo_sitemap_' . str_replace('.', '_', defined('APP_VERSION') ? APP_VERSION : '0');   // 带版本：升级后立即生效，不等旧缓存过期
+    $cached = cache_get($ck, 21600);
     if (is_string($cached) && $cached !== '') { return $cached; }
 
+    $now  = gmdate('c');
     $urls = array();
-    $urls[] = array('loc' => seo_abs('rank'), 'priority' => '1.0', 'changefreq' => 'daily', 'lastmod' => gmdate('c'));
-    $urls[] = array('loc' => seo_abs('discipline'), 'priority' => '0.4', 'changefreq' => 'weekly', 'lastmod' => gmdate('c'));
-    $urls[] = array('loc' => seo_abs('about'), 'priority' => '0.3', 'changefreq' => 'monthly', 'lastmod' => gmdate('c'));
+    $add  = function (string $loc, string $priority, string $freq, string $lastmod) use (&$urls) {
+        $urls[] = array('loc' => $loc, 'priority' => $priority, 'changefreq' => $freq, 'lastmod' => $lastmod);
+    };
+    $iso  = function (string $dt) use ($now) {
+        $dt = trim($dt);
+        return $dt !== '' ? str_replace(' ', 'T', $dt) . '+00:00' : $now;
+    };
+
+    /* 站点主页面 */
+    $add(seo_abs('rank'), '1.0', 'daily', $now);
+    foreach (array(
+        array('submit',     '0.7', 'weekly'),
+        array('chat',       '0.6', 'weekly'),
+        array('mine',       '0.5', 'weekly'),
+        array('history',    '0.5', 'weekly'),
+        array('theme',      '0.4', 'weekly'),
+        array('today',      '0.4', 'daily'),
+        array('about',      '0.3', 'monthly'),
+        array('discipline', '0.3', 'weekly'),
+        array('feedback',   '0.2', 'monthly'),
+        array('thanks',     '0.2', 'monthly'),
+    ) as $p) { $add(seo_abs($p[0]), $p[1], $p[2], $now); }
+
+    /* 全部公开文档 */
     foreach (seo_doc_names() as $d) {
         $f = APP_ROOT . '/assets/docs/' . $d . '.md';
-        $urls[] = array('loc' => seo_abs('doc', $d), 'priority' => '0.5', 'changefreq' => 'monthly',
-            'lastmod' => is_file($f) ? gmdate('c', (int)@filemtime($f)) : gmdate('c'));
+        $add(seo_abs('doc', $d), '0.5', 'monthly',
+            is_file($f) ? gmdate('c', (int)@filemtime($f)) : $now);
     }
+
+    /* 铭记历史：每篇攻击事件档案 */
+    try {
+        foreach (db_all('SELECT id, updated_at FROM incidents WHERE is_public = 1 ORDER BY id DESC') as $r) {
+            $add(seo_abs('incident', (string)(int)$r['id']), '0.5', 'monthly',
+                $iso((string)$r['updated_at']));
+        }
+    } catch (Throwable $e) { /* 失败即降级 */ }
+
+    /* 作品：榜单前 20 优先（高权重），其余作品全量列出 */
+    $seen = array();
+    try {
+        $page = works_list_page('all', 'total', '', 1, 20, 0, true);
+        foreach ((array)$page['items'] as $w) {
+            $id = (int)$w['id'];
+            $seen[$id] = 1;
+            $add(seo_abs('detail', (string)$id), '0.8', 'weekly',
+                $iso(isset($w['updated_at']) ? (string)$w['updated_at'] : ''));
+        }
+    } catch (Throwable $e) { /* 失败即降级 */ }
     try {
         foreach (db_all('SELECT id, updated_at FROM works WHERE is_hidden = 0 ORDER BY id DESC LIMIT 20000') as $r) {
-            $lm = trim((string)$r['updated_at']);
-            $urls[] = array('loc' => seo_abs('detail', (string)(int)$r['id']),
-                'priority' => '0.6', 'changefreq' => 'weekly',
-                'lastmod' => $lm !== '' ? str_replace(' ', 'T', $lm) . '+00:00' : gmdate('c'));
+            $id = (int)$r['id'];
+            if (isset($seen[$id])) { continue; }
+            $add(seo_abs('detail', (string)$id), '0.6', 'weekly', $iso((string)$r['updated_at']));
         }
-    } catch (Throwable $e) { /* 失败即降级：SEO 附加信息缺失不影响页面 */ }
+    } catch (Throwable $e) { /* 失败即降级 */ }
 
     $out  = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n";
     $out .= "<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n";
@@ -650,7 +691,7 @@ function seo_sitemap_xml(): string
               . "<priority>" . $u['priority'] . "</priority></url>\n";
     }
     $out .= "</urlset>\n";
-    if (strlen($out) < 4000000) { cache_set('seo_sitemap', $out, 21600); }
+    if (strlen($out) < 4000000) { cache_set($ck, $out, 21600); }
     return $out;
 }
 

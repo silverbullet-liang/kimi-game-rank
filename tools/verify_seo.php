@@ -34,6 +34,9 @@ function db_one($sql, $a = array()) {
     return ($id === 12) ? $GLOBALS['ROW'] : null;
 }
 function db_all($sql, $a = array()) {
+    if (stripos((string)$sql, 'incidents') !== false) {
+        return array(array('id' => 7, 'updated_at' => '2026-12-14 21:30:00'));
+    }
     return array(array('id' => 12, 'updated_at' => '2026-10-01 12:00:00'),
                  array('id' => 13, 'updated_at' => '2026-10-02 08:30:00'));
 }
@@ -91,7 +94,7 @@ $m = seo_meta_for(seo_request_route());
 ok('不存在的作品：noindex', $m['robots'] === 'noindex,follow');
 
 seo_reset_get(array('p' => 'mine'));
-ok('「我的」页：noindex', seo_meta_for(seo_request_route())['robots'] === 'noindex,follow');
+ok('「我的」页：index', seo_meta_for(seo_request_route())['robots'] === 'index,follow');
 seo_reset_get(array('p' => 'panel'));
 ok('控制面板：noindex', seo_meta_for(seo_request_route())['robots'] === 'noindex,follow');
 seo_reset_get(array('p' => 'discipline'));
@@ -127,13 +130,17 @@ $xml = seo_sitemap_xml();
 ok('sitemap：含 urlset 命名空间', strpos($xml, 'sitemaps.org/schemas/sitemap/0.9') !== false);
 ok('sitemap：含作品详情地址', strpos($xml, '/works/') !== false);
 ok('sitemap：含文档页地址', strpos($xml, '/docs/') !== false);
+foreach (array('/world</loc>', '/submit</loc>', '/me</loc>', '/about</loc>', '/history</loc>', '/incident/7</loc>', '/themes</loc>', '/today</loc>', '/thanks</loc>', '/feedback</loc>', '/notices</loc>') as $seg) {
+    ok('sitemap：含 ' . $seg, strpos($xml, $seg) !== false);
+}
+ok('sitemap：前 20 作品优先权重', strpos($xml, '/works/12</loc><lastmod>') !== false && strpos($xml, '<priority>0.8</priority>') !== false);
 host('kimi-game-rank.byethost33.com');
 ok('sitemap：镜像为空列表', strpos(seo_sitemap_xml(), '<urlset') !== false && strpos(seo_sitemap_xml(), '<url>') === false);
 
 host('kimi-game-rank.wuaze.com');
 $rb = seo_robots_txt();
 ok('robots：含 Sitemap 指令', strpos($rb, 'Sitemap: https://kimi-game-rank.wuaze.com/sitemap.xml') !== false);
-ok('robots：屏蔽 /api/', strpos($rb, 'Disallow: /api/') !== false);
+ok('robots：不列内部路径', strpos($rb, 'Disallow: /api/') === false);
 host('kimi-game-rank.byethost33.com');
 ok('robots：镜像 Disallow All', trim(seo_robots_txt()) === "User-agent: *\nDisallow: /");
 
