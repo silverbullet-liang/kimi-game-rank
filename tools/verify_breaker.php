@@ -25,7 +25,7 @@ function chk($cond, $name)
 }
 function wipe()
 {
-    foreach (array('breaker.json', 'breaker_hb.json', 'breaker_day.json', 'breaker.off') as $f) {
+    foreach (array('breaker.json', 'breaker_hb.json', 'breaker_day.json', 'breaker_win.json', 'breaker.off') as $f) {
         $p = brk_dir() . '/' . $f;
         if (is_file($p)) { unlink($p); }
     }
@@ -103,6 +103,51 @@ brk_write(BRK_DAY, array('d' => gmdate('Ymd'), 'n' => 10001));
 $GLOBALS['APP_CONFIG'] = array('breaker' => array('daily' => 0));
 $r = brk_decide();
 chk($r['trip'] === false, 'daily=0 时关闭每日预算');
+unset($GLOBALS['APP_CONFIG']);
+
+echo "\n== 行为窗口（三次攻击特调）==\n";
+wipe();
+chk(brk_project(1000, 3600) === 24000, '按当前速率外推当日总量（24 倍）');
+
+/* 12·14 型：低速率消耗 —— 按当前速率外推，今天会超预算就提前冻结 */
+wipe();
+brk_write(BRK_DAY, array('d' => gmdate('Ymd'), 'n' => 2000));
+$r = brk_decide();
+$el = (int)gmdate('G') * 3600 + (int)gmdate('i') * 60 + (int)gmdate('s');
+$expect = brk_project(2000, $el) >= 10000;
+chk($r['trip'] === $expect, '外推超预算时触发（与预算外推一致）');
+chk(isset($r['proj']) && $r['proj'] === brk_project((int)$r['day'], $el), '判定结果带外推值');
+
+/* 11·14 型：10 分钟内 20 次注册类 POST → 熔断 */
+wipe();
+$_SERVER['REQUEST_URI'] = '/api/auth.php?action=register';
+$_SERVER['REQUEST_METHOD'] = 'POST';
+for ($i = 0; $i < 19; $i++) { brk_decide(); }
+$r = brk_decide();
+chk($r['win']['reg'] >= 20 && $r['trip'] === true, '10 分钟内 20 次注册请求 → 熔断（11·14 型）');
+
+/* 11·3 型：10 分钟内 60 次管理接口调用 → 熔断 */
+wipe();
+$_SERVER['REQUEST_URI'] = '/api/admin.php?action=users';
+$_SERVER['REQUEST_METHOD'] = 'POST';
+for ($i = 0; $i < 59; $i++) { brk_decide(); }
+$r = brk_decide();
+chk($r['win']['admin'] >= 60 && $r['trip'] === true, '10 分钟内 60 次管理接口调用 → 熔断（11·3 型）');
+
+/* 11·3 型：10 分钟内 20 次删除类操作 → 熔断 */
+wipe();
+$_SERVER['REQUEST_URI'] = '/api/admin.php?action=work_delete';
+$_SERVER['REQUEST_METHOD'] = 'POST';
+for ($i = 0; $i < 19; $i++) { brk_decide(); }
+$r = brk_decide();
+chk($r['win']['del'] >= 20 && $r['trip'] === true, '10 分钟内 20 次删除类操作 → 熔断（11·3 批量删除型）');
+
+/* 未达阈值不触发 */
+wipe();
+$_SERVER['REQUEST_URI'] = '/api/auth.php?action=register';
+$_SERVER['REQUEST_METHOD'] = 'POST';
+for ($i = 0; $i < 8; $i++) { brk_decide(); }
+chk(brk_decide()['trip'] === false, '8 次注册请求未达阈值不熔断');
 unset($GLOBALS['APP_CONFIG']);
 
 echo "\n== 计数 ==\n";

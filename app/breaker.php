@@ -10,6 +10,9 @@
  * 这样即便有人拿到了站内管理权限，也无法把门打开；也不会有「维护 X 分钟后恢复」
  * 这类字样告诉对方「我认得你在攻击我」。
  *
+ * 检测参考企业界通用做法：滑动窗口计数（10 分钟行为窗口）、
+ * 基线 + 外推（按当前速率预测当日总量，Google SRE 式自适应思路）。
+ *
  * 本文件必须自包含：只用常量、$_SERVER、storage 目录，
  * 不 require 其它模块、不查数据库 —— 它跑在一切之前。
  */
@@ -17,6 +20,7 @@
 define('BRK_STATE', 'breaker.json');
 define('BRK_HB', 'breaker_hb.json');
 define('BRK_DAY', 'breaker_day.json');
+define('BRK_WIN', 'breaker_win.json');
 define('BRK_FROZEN', 'frozen');
 
 function brk_dir(): string
@@ -118,6 +122,74 @@ function brk_signals(): int
 }
 
 /**
+ * 请求归类（只看路径 / 方法 / 查询串，不查库、不加载业务代码）。
+ * 三种历史攻击各有特征：
+ *   11·3 入侵型   —— 管理接口密集调用（admin）、批量删除（del）
+ *   11·14 注水型  —— 注册类 POST 密集（reg）
+ *   12·14 消耗型  —— 首页/榜单低速率长跑（由 rate × 日预算 × 预测 覆盖）
+ * 返回可能命中的多个类别。
+ */
+function brk_req_kinds(): array
+{
+    $out = array();
+    $uri = isset($_SERVER['REQUEST_URI']) ? (string)$_SERVER['REQUEST_URI'] : '';
+    $p   = strpos($uri, '?');
+    $path = $p === false ? $uri : substr($uri, 0, $p);
+    $qs   = $p === false ? '' : substr($uri, $p + 1);
+    $meth = isset($_SERVER['REQUEST_METHOD']) ? strtoupper((string)$_SERVER['REQUEST_METHOD']) : 'GET';
+
+    if (preg_match('#^/api/admin(\.php)?(/|$)#', $path)) {
+        $out[] = 'admin';
+        /* 11·3 的删除动作：work_delete / user_delete / comment_purge / disc_delete ... */
+        if (preg_match('/(^|&)action=([a-z_]*delete|[a-z_]*_del|comment_purge)/i', $qs)) { $out[] = 'del'; }
+    }
+    if (preg_match('#^/api/comments(\.php)?(/|$)#', $path)
+        && preg_match('/(^|&)action=(delete|del)/i', $qs)) { $out[] = 'del'; }
+    if ($meth === 'POST' && preg_match('#^/api/(auth|account)(\.php)?(/|$)#', $path)) {
+        if (preg_match('/(^|&)action=(register|reg_send|signup|sign_up)/i', $qs)) { $out[] = 'reg'; }
+        elseif (preg_match('/(^|&)action=(login|login_send|login_code|login_2fa)/i', $qs)) { $out[] = 'login'; }
+    }
+    return $out;
+}
+
+/** 行为窗口：本次请求计入，返回该类近 10 分钟累计次数 */
+function brk_win_bump(string $k): int
+{
+    $min = (int)floor(time() / 60);
+    $w = brk_read(BRK_WIN);
+    if (!isset($w['b']) || !is_array($w['b'])) { $w = array('b' => array()); }
+    if (!isset($w['b'][$k]) || !is_array($w['b'][$k])) { $w['b'][$k] = array(); }
+    $w['b'][$k][$min] = isset($w['b'][$k][$min]) ? (int)$w['b'][$k][$min] + 1 : 1;
+    foreach ($w['b'][$k] as $mk => $c) {
+        if ((int)$mk < $min - 9) { unset($w['b'][$k][$mk]); }
+    }
+    brk_write(BRK_WIN, $w);
+    $sum = 0;
+    foreach ($w['b'][$k] as $c) { $sum += (int)$c; }
+    return $sum;
+}
+
+/** 近 10 分钟某类行为累计次数（只读） */
+function brk_win_sum(string $k): int
+{
+    $w = brk_read(BRK_WIN);
+    if (!isset($w['b'][$k]) || !is_array($w['b'][$k])) { return 0; }
+    $min = (int)floor(time() / 60);
+    $sum = 0;
+    foreach ($w['b'][$k] as $mk => $c) {
+        if ((int)$mk >= $min - 9) { $sum += (int)$c; }
+    }
+    return $sum;
+}
+
+/** 按当前速率推算的当日总量（参考「基线 + 外推」的异常检测做法） */
+function brk_project(int $day, int $elapsed): int
+{
+    if ($elapsed < 60) { $elapsed = 60; }
+    return (int)round($day / $elapsed * 86400);
+}
+
+/**
  * 判定一次：返回 array(rate, limit, signals, trip)。
  * 只看请求数会被慢速绕开，也容易把正常高峰误判成攻击 —— 所以越线之后还要看信号：
  *   · 速率达到两倍阈值：直接熔断；
@@ -127,6 +199,7 @@ function brk_signals(): int
 function brk_decide(): array
 {
     brk_tick();
+    foreach (brk_req_kinds() as $k) { brk_win_bump($k); }
     $rate  = brk_rate();
     $limit = (int)brk_cfg('rate', 1200);
     if ($limit < 120) { $limit = 120; }
@@ -146,8 +219,29 @@ function brk_decide(): array
     if ($budget < 0) { $budget = 0; }
     if ($budget > 0 && $day >= $budget) { $trip = true; }
 
+    /* 12·14 型（低速率消耗）：尚未到预算，但按当前速度今天必然超预算 → 提前关门。
+     * 类比「基线 + 外推」：day / 已过秒数 × 86400。 */
+    $el   = (int)gmdate('G') * 3600 + (int)gmdate('i') * 60 + (int)gmdate('s');
+    $proj = brk_project($day, $el);
+    if ($budget > 0 && $day >= 300 && $proj >= $budget) { $trip = true; }
+
+    /* 11·3 / 11·14 型（行为特征）：滑动 10 分钟窗口，按类别计数。
+     * 阈值来自三次真实事件读数：11·14 注水 180 个/26 分钟（约 70 个/10 分钟）；
+     * 11·3 批量删 200 条作品；11·3 管理接口被轮换 IP 密集调用。 */
+    $wReg   = brk_win_sum('reg');
+    $wAdmin = brk_win_sum('admin');
+    $wDel   = brk_win_sum('del');
+    $tReg   = (int)brk_cfg('win_reg', 20);
+    $tAdmin = (int)brk_cfg('win_admin', 60);
+    $tDel   = (int)brk_cfg('win_del', 20);
+    if ($tReg > 0 && $wReg >= $tReg) { $trip = true; }
+    if ($tAdmin > 0 && $wAdmin >= $tAdmin) { $trip = true; }
+    if ($tDel > 0 && $wDel >= $tDel) { $trip = true; }
+
     return array('rate' => $rate, 'limit' => $limit, 'signals' => $sig,
-                 'day' => $day, 'daily' => $budget, 'trip' => $trip);
+                 'day' => $day, 'daily' => $budget, 'proj' => $proj,
+                 'win' => array('reg' => $wReg, 'admin' => $wAdmin, 'del' => $wDel),
+                 'trip' => $trip);
 }
 
 /**

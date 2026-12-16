@@ -7,6 +7,15 @@ This site keeps evolving. Every version is recorded here — **what was added, w
 
 ---
 
+## 26.12.16.3 · 2026-12-16 (Adapt to the Adversary)
+
+### Hardening: the breaker now recognises the three attack signatures separately
+
+- Each of the three past attacks gets its own trigger: concentrated sign-ups in a short window (11·14 watering type), repeated admin-API calls or bulk deletions (11·3 intrusion type), and a projected overrun of the daily request cap at the current pace (12·14 slow-burn type).
+- Any hit puts the site into read-only mode (site files moved into a random directory, root keeps only an explanatory page), without waiting for the host to suspend the account.
+
+---
+
 ## 26.12.16.2 · 2026-12-16 (Doors Closed)
 
 ### Hardening: on a trip, all site files move into a random directory
