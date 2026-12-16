@@ -25,7 +25,7 @@ function chk($cond, $name)
 }
 function wipe()
 {
-    foreach (array('breaker.json', 'breaker_hb.json', 'breaker.off') as $f) {
+    foreach (array('breaker.json', 'breaker_hb.json', 'breaker_day.json', 'breaker.off') as $f) {
         $p = brk_dir() . '/' . $f;
         if (is_file($p)) { unlink($p); }
     }
@@ -66,6 +66,29 @@ wipe();
 brk_write(BRK_HB, array('m' => (int)floor(time() / 60) - 5, 'n' => 9000));
 $r = brk_decide();
 chk($r['trip'] === false, '五分钟前的旧计数不参与判定');
+
+echo "\n== 每日预算 ==\n";
+wipe();
+$r = brk_decide();
+chk($r['daily'] === 10000, '默认每日预算 10000 次 PHP 请求');
+chk($r['trip'] === false, '空状态下不触发每日预算');
+wipe();
+brk_write(BRK_DAY, array('d' => gmdate('Ymd'), 'n' => 10001));
+$r = brk_decide();
+chk($r['trip'] === true, '当日累计超过预算即冻结（低速率也可触发）');
+chk($r['day'] >= 10000, '判定时带上当日累计');
+wipe();
+brk_write(BRK_DAY, array('d' => gmdate('Ymd', time() - 86400), 'n' => 99999));
+$r = brk_decide();
+chk($r['trip'] === false, '昨天的累计不计入今天');
+wipe();
+brk_tick(); brk_tick();
+chk(brk_day() >= 2, 'brk_tick 同时累计当日');
+brk_write(BRK_DAY, array('d' => gmdate('Ymd'), 'n' => 10001));
+$GLOBALS['APP_CONFIG'] = array('breaker' => array('daily' => 0));
+$r = brk_decide();
+chk($r['trip'] === false, 'daily=0 时关闭每日预算');
+unset($GLOBALS['APP_CONFIG']);
 
 echo "\n== 计数 ==\n";
 wipe();

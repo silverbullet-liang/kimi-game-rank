@@ -2,7 +2,7 @@
 /**
  * 站点看门与冻结保护
  * ------------------------------------------------------------
- * 每次请求在文件里拍一张轻量快照：本分钟请求数。请求量越过阈值时，
+ * 每次请求在文件里拍一张轻量快照：本分钟请求数 + 当日累计请求数。请求量越过阈值时，
  * 站点**就地冻结**：入口与引导文件被替换成静态页，所有接口一并失效，
  * 不再加载任何业务代码。
  *
@@ -16,6 +16,7 @@
 
 define('BRK_STATE', 'breaker.json');
 define('BRK_HB', 'breaker_hb.json');
+define('BRK_DAY', 'breaker_day.json');
 define('BRK_FROZEN', 'frozen');
 
 function brk_dir(): string
@@ -76,6 +77,21 @@ function brk_tick()
         $hb = array('m' => $min, 'n' => 1);
     }
     brk_write(BRK_HB, $hb);
+
+    /* 当日（UTC）累计：防「低速率、长时间」把主机每日点击数刷满 */
+    $ymd = gmdate('Ymd');
+    $dd  = brk_read(BRK_DAY);
+    if (!isset($dd['d']) || (string)$dd['d'] !== $ymd) { $dd = array('d' => $ymd, 'n' => 0); }
+    $dd['n'] = (int)$dd['n'] + 1;
+    brk_write(BRK_DAY, $dd);
+}
+
+/** 当日（UTC）已记的请求数 */
+function brk_day(): int
+{
+    $dd = brk_read(BRK_DAY);
+    if (!isset($dd['d']) || (string)$dd['d'] !== gmdate('Ymd')) { return 0; }
+    return (int)$dd['n'];
 }
 
 /**
@@ -122,7 +138,16 @@ function brk_decide(): array
         || ($rate >= $limit && $sig >= 1)
         || ($sig >= 3 && $rate >= (int)round($limit * 0.6));
 
-    return array('rate' => $rate, 'limit' => $limit, 'signals' => $sig, 'trip' => $trip);
+    /* 每日预算：主机按「日点击数」停站（免费站 50,000/日），只看分钟速率会漏掉
+     * 「低速率、长时间」的消耗战（12·14：45 次/分钟，6 小时刷满配额）。
+     * 实测主机 hits ≈ 3.45 × PHP 请求，缺省 10,000 次 PHP ≈ 34,500 hits，留在 50,000 以内。 */
+    $day    = brk_day();
+    $budget = (int)brk_cfg('daily', 10000);
+    if ($budget < 0) { $budget = 0; }
+    if ($budget > 0 && $day >= $budget) { $trip = true; }
+
+    return array('rate' => $rate, 'limit' => $limit, 'signals' => $sig,
+                 'day' => $day, 'daily' => $budget, 'trip' => $trip);
 }
 
 /**

@@ -7,6 +7,21 @@ This site keeps evolving. Every version is recorded here — **what was added, w
 
 ---
 
+## 26.12.16.1 · 2026-12-16 (Past Lessons, Future Guides)
+
+### New: "Remembering History" adds the 12·14 attack record
+
+- "Remembering History" has a new record for the 12·14 incident: from late on 14 December 2026, a flood of automated requests exhausted the site's daily request quota within hours; the host suspended the site at 05:30 on 15 December, and it came back at 18:40 on 16 December.
+- The conclusion differs from 11·3: there was no intrusion, no data or files were lost, nothing was added or removed, and the only resource affected was the daily request quota.
+- "Remembering History" is an archive page that records each attack as its own entry: 12·14 sits alongside 11·3 and 11·14 as separate pages with their own discussions, not appended to or merged with one another.
+
+### Hardening: protecting the daily request budget
+
+- The site now switches itself to a read-only page before the day's request count approaches the host's daily limit, instead of being suspended by the host as happened on 12·14.
+- The existing per-minute rate protection is unchanged (a short burst still trips it at once); this layer covers the "low rate, long duration" case that slowly uses up the daily quota.
+
+---
+
 ## 26.12.14.1 · 2026-12-14 (Renewed Daily)
 
 ### Renaming is now a regular feature

@@ -7,7 +7,7 @@
  */
 declare(strict_types=1);
 
-define('SCHEMA_VERSION', 63);
+define('SCHEMA_VERSION', 64);
 
 /**
  * 表的全部列名（按表名缓存）。
@@ -3091,6 +3091,47 @@ INCDOC36;
             app_log('schema migrated to v63（留痕告警标记）');
         } catch (Throwable $e) {
             app_log('migrate v63 failed: ' . $e->getMessage());
+        }
+    }
+
+    /* ---------- v64：12·14 攻击事件档案 ----------
+     * 铭记历史是「攻击事件档案」的通用容器，不是 11·3 专用：
+     * 每起攻击事件各自一条 incidents 记录、各自独立成篇，互不追加、互不合并。
+     * 正文直接复用完整复盘文档 app/data/incident-1214.md，不二次创作。
+     * 已存在时只在「现存正文比原文短」时补写，不覆盖更完整的版本。 */
+    if ($cur < 64) {
+        try {
+            if (table_exists('incidents')) {
+                $f64   = APP_ROOT . '/app/data/incident-1214.md';
+                $doc64 = is_file($f64) ? (string)@file_get_contents($f64) : '';
+                if ($doc64 !== '') {
+                    $hit = db_one('SELECT id, CHAR_LENGTH(IFNULL(doc, \'\')) AS dlen FROM incidents
+                                    WHERE title = ? ORDER BY id LIMIT 1', array('12·14 攻击事件'));
+                    if ($hit === null) {
+                        db_insert('INSERT INTO incidents (oid, title, started_at, ended_at, summary, doc, culprit, severity, is_public, created_at, updated_at)
+                                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, UTC_TIMESTAMP(), UTC_TIMESTAMP())',
+                            array(
+                                function_exists('oid_new') && oid_ready('incidents') ? oid_new('incidents') : '20261214006471',
+                                '12·14 攻击事件',
+                                '2026-12-14 15:00:00',
+                                '2026-12-16 10:40:00',
+                                '24 小时内约 8.76 万次请求、92.5% 来自两台固定来源（无头浏览器），主机每日请求配额被刷满而暂停，停站约 37 小时。站内数据与文件零损失，无入侵。',
+                                $doc64,
+                                '未确认 · 两台腾讯云（AS45090）IP 承担 92.5% 请求',
+                                'normal'
+                            ));
+                        app_log('schema v64：写入 12·14 档案');
+                    } elseif ((int)$hit['dlen'] < mb_strlen($doc64)) {
+                        db_exec('UPDATE incidents SET doc = ?, updated_at = UTC_TIMESTAMP() WHERE id = ?',
+                            array($doc64, (int)$hit['id']));
+                        app_log('schema v64：12·14 档案补写为完整原文');
+                    }
+                }
+            }
+            setting_set('schema_version', '64');
+            app_log('schema migrated to v64（12·14 事件档案）');
+        } catch (Throwable $e) {
+            app_log('migrate v64 failed: ' . $e->getMessage());
         }
     }
 
