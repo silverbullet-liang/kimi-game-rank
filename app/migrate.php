@@ -7,7 +7,7 @@
  */
 declare(strict_types=1);
 
-define('SCHEMA_VERSION', 64);
+define('SCHEMA_VERSION', 65);
 
 /**
  * 表的全部列名（按表名缓存）。
@@ -3091,6 +3091,31 @@ INCDOC36;
             app_log('schema migrated to v63（留痕告警标记）');
         } catch (Throwable $e) {
             app_log('migrate v63 failed: ' . $e->getMessage());
+        }
+    }
+
+    /* ---------- v65：12·14 档案重写为补全证据版（两波合并） ----------
+     * 依据补全后的 31 文件证据包重写正文，直接复用 app/data/incident-1214.md。
+     * 按 title 找到 v64 写入的那条，只在原文更短时替换，避免覆盖更完整版本。 */
+    if ($cur < 65) {
+        try {
+            if (table_exists('incidents')) {
+                $f65   = APP_ROOT . '/app/data/incident-1214.md';
+                $doc65 = is_file($f65) ? (string)@file_get_contents($f65) : '';
+                if ($doc65 !== '') {
+                    $hit65 = db_one('SELECT id, CHAR_LENGTH(IFNULL(doc, \'\')) AS dlen FROM incidents
+                                      WHERE title = ? ORDER BY id LIMIT 1', array('12·14 攻击事件'));
+                    if ($hit65 !== null && (int)$hit65['dlen'] < mb_strlen($doc65)) {
+                        db_exec('UPDATE incidents SET doc = ?, updated_at = UTC_TIMESTAMP() WHERE id = ?',
+                            array($doc65, (int)$hit65['id']));
+                        app_log('schema v65：12·14 档案更新为补全证据版');
+                    }
+                }
+            }
+            setting_set('schema_version', '65');
+            app_log('schema migrated to v65（12·14 档案重写）');
+        } catch (Throwable $e) {
+            app_log('migrate v65 failed: ' . $e->getMessage());
         }
     }
 

@@ -7,6 +7,19 @@ This site keeps evolving. Every version is recorded here — **what was added, w
 
 ---
 
+## 26.12.19.2 · 2026-12-19 (Clearing the Clouds)
+
+### Remembering History: the 12·14 record rewritten from the complete evidence set
+
+- The 12·14 attack record in "Remembering History" has been rewritten from the completed evidence package: both waves are analysed together, with the eight Cloudflare views, three host suspensions, hourly server-side traffic, interface enumeration, admin login attempts and hashed-IP enumeration listed item by item.
+- Two new sections cover the attacker profile and legal responsibility. The record explains that the monitoring panel showing no alarm was a truncated export, not an absent attack, and corrects the earlier overstatement that equated two IP sets with the attacker.
+
+### Note: restoration and update schedule
+
+- The hosting account has been reactivated; the temporary CDN access restriction is kept during the investigation. The site is expected to return around Sunday this week together with a major update — the security changes made during this period have so far only entered the code repository and have not been deployed.
+
+---
+
 ## 26.12.16.4 · 2026-12-16 (Nothing Left Out)
 
 ### Improved: the sitemap now covers every public page
