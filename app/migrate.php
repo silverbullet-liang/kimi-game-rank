@@ -7,7 +7,7 @@
  */
 declare(strict_types=1);
 
-define('SCHEMA_VERSION', 65);
+define('SCHEMA_VERSION', 66);
 
 /**
  * 表的全部列名（按表名缓存）。
@@ -3116,6 +3116,30 @@ INCDOC36;
             app_log('schema migrated to v65（12·14 档案重写）');
         } catch (Throwable $e) {
             app_log('migrate v65 failed: ' . $e->getMessage());
+        }
+    }
+
+    /* ---------- v66：12·14 档案脱敏（移除源站 IP） ----------
+     * 公开档案不得暴露本站源站地址；按句替换旧文，兼容新旧库内已写入的正文。 */
+    if ($cur < 66) {
+        try {
+            if (table_exists('incidents')) {
+                $re66 = '/，f1[0-9a-f]{6}… = [0-9.]+（站点源站 IP，站长访问）/u';
+                $new66 = '。还有一条指纹来自本站源站地址（站长访问），该地址与对应指纹已隐去，不在公开文档中保留';
+                foreach ((array)db_all("SELECT id, doc FROM incidents
+                                        WHERE doc LIKE '%站点源站 IP，站长访问%' OR doc LIKE '%源站 IP%'") as $r66) {
+                    $d66 = preg_replace($re66, $new66, (string)$r66['doc']);
+                    if ($d66 !== null && $d66 !== (string)$r66['doc']) {
+                        db_exec('UPDATE incidents SET doc = ?, updated_at = UTC_TIMESTAMP() WHERE id = ?',
+                            array($d66, (int)$r66['id']));
+                        app_log('schema v66：12·14 档案源站 IP 已脱敏 id=' . (int)$r66['id']);
+                    }
+                }
+            }
+            setting_set('schema_version', '66');
+            app_log('schema migrated to v66（档案源站 IP 脱敏）');
+        } catch (Throwable $e) {
+            app_log('migrate v66 failed: ' . $e->getMessage());
         }
     }
 

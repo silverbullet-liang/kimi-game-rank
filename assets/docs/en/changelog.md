@@ -7,6 +7,14 @@ This site keeps evolving. Every version is recorded here — **what was added, w
 
 ---
 
+## 26.12.19.4 · 2026-12-19 (Mend the Fold)
+
+### Security: redacted origin details from the 12·14 incident record
+
+- The 12·14 record in "Remembering History" no longer includes the attribution that exposed the site's origin address; that address and its fingerprint have been removed from the public text so it cannot help an attacker locate the origin.
+
+---
+
 ## 26.12.19.3 · 2026-12-19 (Forewarned, Forearmed)
 
 ### Added: back up the site to a database from the control panel
