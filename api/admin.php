@@ -5,7 +5,7 @@
  *          | refresh_plan | refresh_batch | users | user_delete | visits_top | announce_get | announce_set
  *          | token_set | userscript | subs | sub_add | sub_del
  *          | comments_deleted | comment_restore | comment_purge（评论回收站，仅主管理员）
- *          | backup | backup_list | backup_delete | backup_download（数据库备份，仅主管理员）
+ *          | backup | backup_list | backup_delete | backup_download | backup_db（数据库备份，仅主管理员）
  *          | score_mode（读）| score_mode_set（评分方式：收录与更新是否重算评分）
  *          | disc_create | disc_list | disc_delete | disc_reasons | disc_reasons_set
  *          | （违纪通报：一键通报用户、封停账号与 IP，仅主管理员）
@@ -834,7 +834,19 @@ switch ($action) {
             'items'    => backup_list(),
             'writable' => backup_writable(),
             'limit_text' => backup_size_text(BACKUP_MAX_BYTES),
+            'db'       => backup_db_status(),
         ));
+        break;
+    }
+
+    /* 备份到配置文件填写的目标数据库（MySQL / SQLite，1～2 个目标） */
+    case 'backup_db': {
+        require_admin();
+        require_panel();
+        csrf_verify();
+        @set_time_limit(0);
+        try { ok(backup_db_run(), '已备份到数据库'); }
+        catch (Throwable $e) { fail_raw(500, $e->getMessage()); }
         break;
     }
 

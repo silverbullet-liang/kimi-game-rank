@@ -583,6 +583,20 @@ function backupBlock() {
         <button class="btn-sm btn-ghost" id="bkListBtn">${IC('field.refresh', 'ico-sm')}<span>刷新列表</span></button>
       </div>
       <div id="bkList" style="margin-top:12px"><div class="skeleton" style="height:60px"></div></div>
+    </div>
+
+    <div class="panel-plain" id="bkDbBlock">
+      <h3>备份到数据库</h3>
+      <p class="tiny muted">
+        把全站数据直接写入配置文件（<code>backup_db</code> 段）填写的目标数据库，支持 MySQL 与 SQLite，
+        可填一至两个目标。每次备份会覆盖目标库里与源库同名的表，不影响目标库里的其他表。
+        备份含账号与评论数据，<b>请妥善保管</b>。
+      </p>
+      <div id="bkDbMeta" class="tiny muted" style="margin-bottom:10px"></div>
+      <div class="row-gap">
+        <button class="btn btn-sm" id="bkDbRunBtn">立即备份到数据库</button>
+      </div>
+      <div id="bkDbRes" style="margin-top:12px"></div>
     </div>`;
 }
 
@@ -597,6 +611,20 @@ function bindBackup(container) {
     meta.innerHTML = d.writable
       ? '共 <b>' + d.items.length + '</b> 份备份 · 单份上限 ' + d.limit_text
       : '<span style="color:var(--danger)">服务器上的备份目录不可写，请检查该目录权限</span>';
+    const dbMeta = container.querySelector('#bkDbMeta');
+    const dbBtn0 = container.querySelector('#bkDbRunBtn');
+    if (dbMeta) {
+      const db = d.db || {};
+      if (db.enabled) {
+        const ts = (db.targets || []).map(function (x) {
+          return '<b>' + esc(x.label) + '</b>（' + esc(x.type) + '：' + esc(x.where) + '）';
+        }).join('、');
+        dbMeta.innerHTML = '源库：<b>' + esc(db.sources_text || '') + '</b> · 目标：' + ts;
+      } else {
+        dbMeta.innerHTML = '未在配置文件填写目标数据库（<code>backup_db</code> 段），填写后即可在这里手动备份。';
+      }
+      if (dbBtn0) { dbBtn0.disabled = !db.enabled; }
+    }
     if (!d.items.length) {
       box.innerHTML = '<div class="tiny muted">还没有备份。点「立即备份」生成第一份。</div>';
       return;
@@ -681,6 +709,37 @@ function bindBackup(container) {
     runBtn.disabled = false; listBtn.disabled = false;
     load();
   });
+
+  /* 备份到配置文件填写的目标数据库（MySQL / SQLite） */
+  const dbBtn = container.querySelector('#bkDbRunBtn');
+  const dbRes = container.querySelector('#bkDbRes');
+  if (dbBtn) {
+    dbBtn.addEventListener('click', async function () {
+      dbBtn.disabled = true;
+      btnLoading(dbBtn, true);
+      dbRes.innerHTML = '<div class="tiny muted">正在写入目标数据库，请勿关闭页面…</div>';
+      try {
+        const d = await api('admin', 'backup_db', {}, { timeout: 600000, silent: true });
+        toast('已备份到数据库');
+        let h = '<table class="table"><thead><tr><th>目标</th><th>结果</th></tr></thead><tbody>';
+        (d.targets || []).forEach(function (r) {
+          h += '<tr><td class="tiny">' + esc(r.label) + '<br><span class="muted">'
+            + esc(r.type) + ' · ' + esc(r.where) + '</span></td><td class="tiny">'
+            + (r.ok
+              ? (r.tables + ' 张表 / ' + r.rows + ' 行 · ' + r.seconds + ' 秒')
+              : '<span style="color:var(--danger)">' + esc(r.error || '失败') + '</span>')
+            + '</td></tr>';
+        });
+        h += '</tbody></table><div class="tiny muted" style="margin-top:6px">总耗时 '
+          + d.seconds + ' 秒</div>';
+        dbRes.innerHTML = h;
+      } catch (e) {
+        dbRes.innerHTML = '<div class="tiny" style="color:var(--danger)">' + esc(e.message) + '</div>';
+      }
+      btnLoading(dbBtn, false);
+      dbBtn.disabled = false;
+    });
+  }
 
   listBtn.addEventListener('click', load);
   load();

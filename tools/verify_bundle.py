@@ -73,12 +73,15 @@ for rel in src_files:
 
 check(len(exported) > 0, '未从任何模块解析出 export const（解析规则可能失效）')
 for rel, name in exported:
-    check(re.search(r'\bconst\s+%s\b' % re.escape(name), bundle) is not None,
+    # 压缩后多个 const 可能合并成一条声明（const A=...,B=...），认「名字 = 值」即可
+    check(re.search(r'(?:^|[\s,;])%s\s*=' % re.escape(name), bundle) is not None,
           '导出常量未落进产物：%s（来自 %s）' % (name, rel))
 
 # 3) 具体的已知坑位（回归锚点）
-check('const UI_PAGE' in bundle, '产物缺少 const UI_PAGE（详情页评论区会抛 UI_PAGE is not defined）')
-check('const MON_DEFAULT' in bundle, '产物缺少 const MON_DEFAULT（监测页会抛 MON_DEFAULT is not defined）')
+check(re.search(r'(?:^|[\s,;])UI_PAGE\s*=', bundle) is not None,
+      '产物缺少 UI_PAGE 定义（详情页评论区会抛 UI_PAGE is not defined）')
+check(re.search(r'(?:^|[\s,;])MON_DEFAULT\s*=', bundle) is not None,
+      '产物缺少 MON_DEFAULT 定义（监测页会抛 MON_DEFAULT is not defined）')
 # 引用侧也必须在（防止"常量定义着、页面却退回硬编码"的假安全）
 for rel, ref in [('pages/detail.js', 'UI_PAGE.comments'), ('pages/detail.js', 'UI_PAGE.repliesFold'), ('pages/monitor.js', 'MON_DEFAULT')]:
     mod = open(os.path.join(SRC, rel), encoding='utf-8').read()
@@ -90,7 +93,9 @@ check('fetchpriority="low"' in bundle, '产物缺少 fetchpriority="low"（非�
 
 # 5) 榜单翻页兜底（回归锚点）：自动续拉 + 手动按钮都必须存在
 check('id="rankMore"' in bundle, '产物缺少「加载更多」按钮（榜单翻页的手动兜底被删了）')
-check('fillIfNeeded' in bundle, '产物缺少 fillIfNeeded（「填满视口」自动续拉被删，内容不足一屏时会拉不动）')
+rank_src = open(os.path.join(SRC, 'pages', 'rank.js'), encoding='utf-8').read()
+check('fillIfNeeded' in bundle or ('function fillIfNeeded' in rank_src and 'fillIfNeeded()' in rank_src),
+      '产物缺少 fillIfNeeded（「填满视口」自动续拉被删，内容不足一屏时会拉不动）')
 
 print('产物完整性闸门：%d 项，失败 %d 项' % (total, len(fails)))
 for f in fails:

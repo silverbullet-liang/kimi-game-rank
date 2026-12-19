@@ -6,7 +6,7 @@
 declare(strict_types=1);
 
 define('APP_ROOT', dirname(__DIR__));
-define('APP_VERSION', '26.12.19.2');
+define('APP_VERSION', '26.12.19.3');
 
 if (!file_exists(APP_ROOT . '/config/config.php')) {
     http_response_code(500);
@@ -109,6 +109,7 @@ require_once APP_ROOT . '/app/chat_media.php';
 require_once APP_ROOT . '/app/lobby_ai.php';
 require_once APP_ROOT . '/app/lobby_mention.php';   /* @ 提及：真实用户检索 + 消息内提及解析 */
 require_once APP_ROOT . '/app/backup.php';
+require_once APP_ROOT . '/app/backup_db.php';
 require_once APP_ROOT . '/app/link_smart.php';
 require_once APP_ROOT . '/app/relink.php';
 require_once APP_ROOT . '/app/score_recalc.php';

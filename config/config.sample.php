@@ -29,6 +29,38 @@ return array(
         'charset' => 'utf8mb4',
     ),
 
+    /* ---------- 数据库备份目标（控制面板「备份到数据库」） ----------
+     * 在控制面板点「立即备份到数据库」时，把源库数据直接写入下面填写的目标数据库。
+     *  · sources：要备份的源库，填一个或两个 —— 'db'（主库）/ 'db_admin'（管理员凭证库）
+     *  · targets：目标库，最多两个；type 支持 mysql 或 sqlite，两者可混用
+     *      mysql  需填 host / port / db（库名）/ user / pass
+     *      sqlite 需填 path（服务器上的路径；相对路径以站点根目录为基准）
+     *  · 每次备份会先 DROP 再重建目标库里与源库同名的表，目标库其他表不受影响
+     *  · 目标 MySQL 库不能与源库是同一个库（会被拒绝）；targets 留空则不启用该功能
+     */
+    'backup_db' => array(
+        'sources' => array('db', 'db_admin'),
+        'targets' => array(
+            // 目标一：MySQL 备份库
+            array(
+                'label'   => 'MySQL 备份库',
+                'type'    => 'mysql',
+                'host'    => '127.0.0.1',
+                'port'    => 3306,
+                'db'      => 'kimi_rank_backup',
+                'user'    => 'root',
+                'pass'    => '',
+                'charset' => 'utf8mb4',
+            ),
+            // 目标二：SQLite 备份文件（不需要就把这一项删掉）
+            array(
+                'label' => 'SQLite 备份',
+                'type'  => 'sqlite',
+                'path'  => '/home/your-account/kimi_rank_backup.sqlite',
+            ),
+        ),
+    ),
+
     /* ---------- 站点 ---------- */
     'site' => array(
         'name'        => 'kimi游戏榜',

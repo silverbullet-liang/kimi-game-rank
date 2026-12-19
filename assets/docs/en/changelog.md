@@ -7,6 +7,15 @@ This site keeps evolving. Every version is recorded here — **what was added, w
 
 ---
 
+## 26.12.19.3 · 2026-12-19 (Forewarned, Forearmed)
+
+### Added: back up the site to a database from the control panel
+
+- A new "Back up to database" section in the control panel's backup area: once target databases are filled in under the server configuration (MySQL and SQLite are both supported; one or two targets can be set), one click writes the whole site directly into the target databases.
+- The contents match the exported SQL file, and the source can be the main database, the admin credential database, or both. Each run replaces tables in the target that share a name with the source tables and leaves other tables untouched. Backups contain account and comment data — keep them safe.
+
+---
+
 ## 26.12.19.2 · 2026-12-19 (Clearing the Clouds)
 
 ### Remembering History: the 12·14 record rewritten from the complete evidence set
