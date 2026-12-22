@@ -7,7 +7,7 @@
  */
 declare(strict_types=1);
 
-define('SCHEMA_VERSION', 66);
+define('SCHEMA_VERSION', 67);
 
 /**
  * 表的全部列名（按表名缓存）。
@@ -3181,6 +3181,37 @@ INCDOC36;
             app_log('schema migrated to v64（12·14 事件档案）');
         } catch (Throwable $e) {
             app_log('migrate v64 failed: ' . $e->getMessage());
+        }
+    }
+
+    /* ---------- v67：12·14 三波定稿（严重 / 攻击者代号已确定） ----------
+     * 将「铭记历史」12·14 条目的攻击等级设为 severe，攻击者状态设为已确定，
+     * 正文直接复用 app/data/incident-1214.md，必须放在 v64 之后执行。 */
+    if ($cur < 67) {
+        try {
+            if (table_exists('incidents')) {
+                $f67 = APP_ROOT . '/app/data/incident-1214.md';
+                $doc67 = is_file($f67) ? (string)@file_get_contents($f67) : '';
+                $hit67 = db_one('SELECT id FROM incidents WHERE title = ? ORDER BY id LIMIT 1',
+                    array('12·14 攻击事件'));
+                if ($hit67 !== null && $doc67 !== '') {
+                    db_exec('UPDATE incidents SET started_at = ?, ended_at = ?, summary = ?, culprit = ?, severity = ?, doc = ?, updated_at = UTC_TIMESTAMP() WHERE id = ?',
+                        array(
+                            '2026-12-14 15:00:00',
+                            '2026-12-21 03:45:00',
+                            '三波请求洪水打满主机日配额，叠加入口枚举、25 次 admin 撞库与绕过 Cloudflare 直连源站；攻击者代号 4RCH1T3CT 已确定，零入侵零数据改动。',
+                            '已确定 · 4RCH1T3CT（GitHub / 抖音同形主页，Unbase 同类警告邮件）',
+                            'severe',
+                            $doc67,
+                            (int)$hit67['id'],
+                        ));
+                    app_log('schema v67：12·14 档案升级为三波定稿（severe / 4RCH1T3CT）');
+                }
+            }
+            setting_set('schema_version', '67');
+            app_log('schema migrated to v67（12·14 攻击等级与攻击者状态）');
+        } catch (Throwable $e) {
+            app_log('migrate v67 failed: ' . $e->getMessage());
         }
     }
 

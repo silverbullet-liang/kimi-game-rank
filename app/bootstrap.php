@@ -6,7 +6,7 @@
 declare(strict_types=1);
 
 define('APP_ROOT', dirname(__DIR__));
-define('APP_VERSION', '26.12.19.4');
+define('APP_VERSION', '26.12.22.1');
 
 if (!file_exists(APP_ROOT . '/config/config.php')) {
     http_response_code(500);
@@ -57,6 +57,7 @@ cf_shield_guard(isset($APP_CONFIG['cf_shield']) && is_array($APP_CONFIG['cf_shie
 /* ---------- 流量看门：请求量异常时先出维护页，避免整站被主机停掉 ----------
  * 必须放在连库之前 —— 熔断期间不加载数据库，也不跑迁移与后台任务。
  * storage/breaker.off 存在则永不熔断（调试用）。 */
+require_once APP_ROOT . '/app/yanzhen.php';
 require_once APP_ROOT . '/app/breaker.php';
 brk_guard();
 

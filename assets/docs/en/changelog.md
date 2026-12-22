@@ -7,6 +7,20 @@ This site keeps evolving. Every version is recorded here — **what was added, w
 
 ---
 
+## 26.12.22.1 · 2026-12-22 (Edge Formation)
+
+### Security: edge protection via Yanzhen
+
+The site now integrates the self-made open-source "Yanzhen" edge protection. When abnormal traffic hits the threshold, the edge serves a static notice page and keeps requests away from the origin. Recovery is manual and requires administrator confirmation; it never reopens automatically.
+
+### Interface: redesigned breaker notice
+
+The breaker notice follows the site's original visual language and now states the request peak, suspected attack, administrator contact and manual recovery rules, plus seven Q&A entries. Mobile scrolling and content clipping were fixed.
+
+### Record: three-wave 12·14 archive
+
+The 12·14 entry in "Remember History" was rewritten as a complete three-wave review, marked as severe with attacker alias 4RCH1T3CT identified, and includes cumulative downtime up to the time of writing.
+
 ## 26.12.19.4 · 2026-12-19 (Mend the Fold)
 
 ### Security: redacted origin details from the 12·14 incident record

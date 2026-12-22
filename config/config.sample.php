@@ -144,7 +144,7 @@ return array(
     'admin' => array(
         'username' => 'admin',
         // 原始密钥文本（sha256 之前）；install.php 会写入管理员库
-        'secret_raw' => 'vsisgywhssis sjebehevegejdcdje euavxaxagshsceche846455185',
+        'secret_raw' => '',   // 安装时由 install.php 生成真实值，示例留空
     ),
 
     /* ---------- AI 用量限额 ---------- */
@@ -177,6 +177,8 @@ return array(
         'fail_delay_us'    => array(60000, 180000),  // 失败随机延迟区间（微秒）
         'request_guard'    => 1,        // 写操作同源校验 + 幂等去重 + 页面安全头；0=全关（排障用）
         'allowed_origins'  => array(),  // 额外信任的来源（如独立前端域名）；镜像站通常无需填
+        'dev_online_min'   => 15,       // 设备「在线」判定窗口（分钟）
+        'dev_recent_hours' => 24,       // 设备「最近活跃」判定窗口（小时）
     ),
 
     /* ---------- 链接守卫（发送前的本地初筛） ---------- */
@@ -206,6 +208,16 @@ return array(
         'win_reg'   => 20,      /* 10 分钟内注册类 POST 次数上限（11·14 注水型，0 关闭） */
         'win_admin' => 60,      /* 10 分钟内管理接口调用次数上限（11·3 入侵型，0 关闭） */
         'win_del'   => 20,      /* 10 分钟内删除类操作次数上限（11·3 批量删除型，0 关闭） */
+    ),
+
+    /* ---------- 雁阵（Yanzhen）边缘防护上报 ----------
+     * on 是否上报；url 填 Worker 的 /eb32/site 地址；site_id 与 key
+     * 必须与 Worker KV yz:config 中 sites 一项一致。不填则不上报。 */
+    'yanzhen' => array(
+        'on'       => 0,
+        'url'      => '',
+        'site_id'  => 1,
+        'key'      => '',
     ),
 
     /* ---------- 液态玻璃 ---------- */

@@ -325,42 +325,24 @@ function brk_trip(int $rate)
         . "恢复前请先确认攻击已经停止，否则会再次冻结。\n");
 }
 
-/** 冻结后对外呈现的页面：一个普通的静态首页，不写「维护」「拦截」之类的字。 */
+/** 冻结后对外呈现的页面：与边缘熔断页共用同一份静态 HTML。 */
 function brk_page(): string
 {
+    $f = APP_ROOT . '/app/data/breach.html';
+    if (is_file($f)) {
+        $html = (string)@file_get_contents($f);
+        if ($html !== '') { return $html; }
+    }
     $name = 'Kimi 游戏榜';
     if (isset($GLOBALS['APP_CONFIG']['site']['name'])) {
         $n = trim((string)$GLOBALS['APP_CONFIG']['site']['name']);
         if ($n !== '') { $name = $n; }
     }
     $name = htmlspecialchars($name, ENT_QUOTES, 'UTF-8');
-
-    return '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">'
-        . '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
-        . '<title>' . $name . '</title><style>'
-        . '*{box-sizing:border-box}html,body{height:100%;margin:0}'
-        . 'body{display:flex;align-items:center;justify-content:center;padding:22px;'
-        . 'font:15px/1.8 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;'
-        . 'color:#1c1c1e;background:#f6f5f9}'
-        . 'body::before{content:"";position:fixed;inset:-20%;z-index:-1;'
-        . 'background:radial-gradient(38% 32% at 22% 18%,rgba(124,77,255,.24),transparent 70%),'
-        . 'radial-gradient(36% 30% at 80% 30%,rgba(88,140,255,.18),transparent 70%)}'
-        . '.c{width:100%;max-width:420px;padding:28px 22px;border-radius:22px;text-align:center;'
-        . 'background:rgba(255,255,255,.74);border:1px solid rgba(255,255,255,.85);'
-        . 'box-shadow:0 18px 50px -18px rgba(60,30,120,.28)}'
-        . 'h1{margin:0 0 10px;font-size:19px;letter-spacing:.3px}'
-        . 'p{margin:0;color:#5b5b66;font-size:13.5px}'
-        . '.m{margin-top:16px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}'
-        . '.m span{font-size:12px;color:#6b5b96;padding:5px 11px;border-radius:999px;'
-        . 'background:rgba(124,77,255,.10);border:1px solid rgba(124,77,255,.16)}'
-        . '@media(prefers-color-scheme:dark){body{color:#eceaf3;background:#141218}'
-        . '.c{background:rgba(32,29,40,.74);border-color:rgba(255,255,255,.1)}p{color:#a8a3b8}'
-        . '.m span{color:#cfc2ff;background:rgba(124,77,255,.16);border-color:rgba(124,77,255,.28)}}'
-        . '</style></head><body><div class="c">'
-        . '<h1>' . $name . '</h1>'
-        . '<p>内容正在整理，页面稍后恢复。</p>'
-        . '<div class="m"><span>榜单</span><span>作品</span><span>主题</span><span>社区</span></div>'
-        . '</div></body></html>';
+    return '<!DOCTYPE html><html lang="zh-CN"><meta charset="utf-8"><title>' . $name . '</title>'
+        . '<body style="background:#f6f5f9;color:#1c1c1e;font:15px/1.8 -apple-system,sans-serif;'
+        . 'display:flex;align-items:center;justify-content:center;height:100vh;margin:0">'
+        . '<div><h1>站点请求数已达到顶峰，怀疑攻击</h1><p>请联系管理员 silverbullet_liang@qq.com，确认无事后恢复。</p></div></body></html>';
 }
 
 /**
@@ -376,13 +358,24 @@ function brk_guard()
     if (brk_frozen()) { return; }
 
     $r = brk_decide();
-    if (empty($r['trip'])) { return; }
+    $total = (int)$r['day'];
+    $perMin = (int)$r['rate'];
+    $hard = (int)brk_cfg('rate_hard', 0);
+    if ($hard <= 0) { $hard = (int)$r['limit'] * 2; }
 
-    brk_trip((int)$r['rate']);
+    if (!empty($r['trip'])) {
+        if (function_exists('yanzhen_report')) { yanzhen_report(3, $total, $perMin); }
+        brk_trip($perMin);
+        if (!headers_sent()) { header('Content-Type: text/html; charset=utf-8'); }
+        echo brk_page();
+        exit;
+    }
 
-    if (!headers_sent()) { header('Content-Type: text/html; charset=utf-8'); }
-    echo brk_page();
-    exit;
+    if ($perMin >= $hard || ((int)$r['signals'] >= 3 && $perMin >= (int)round((int)$r['limit'] * 0.6))) {
+        if (function_exists('yanzhen_report')) { yanzhen_report(2, $total, $perMin); }
+    } elseif ($perMin >= (int)$r['limit'] || (int)$r['signals'] >= 1) {
+        if (function_exists('yanzhen_report')) { yanzhen_report(1, $total, $perMin); }
+    }
 }
 
 /**
