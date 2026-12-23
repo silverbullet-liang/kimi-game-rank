@@ -14,12 +14,34 @@ function db_conn(string $key): PDO
     $isAdmin = ($key === '__pdo_admin');
     $c = $GLOBALS['APP_CONFIG'][$isAdmin ? 'db_admin' : 'db'];
     $dsn = 'mysql:host=' . $c['host'] . ';port=' . (int)$c['port'] . ';dbname=' . $c['name'] . ';charset=' . $c['charset'];
-    $pdo = new PDO($dsn, $c['user'], $c['pass'], array(
+    $opts = array(
         PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
         PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
         PDO::ATTR_EMULATE_PREPARES   => false,
         PDO::ATTR_TIMEOUT            => 10,
-    ));
+    );
+    /* 云数据库（如 TiDB Cloud Public Endpoint）强制 TLS（官方 CA 为 Let's Encrypt ISRG Root X1）。
+       config 设 ssl=true 启用；ssl_ca 指定 CA 路径（默认用内置 config/isrgrootx1.pem），
+       ssl_verify 默认 true 校验证书链。 */
+    if (!empty($c['ssl'])) {
+        $ca = trim((string)($c['ssl_ca'] ?? ''));
+        if ($ca !== '' && $ca[0] !== '/') {
+            $ca = rtrim(APP_ROOT, '/') . '/' . $ca;
+        }
+        if ($ca === '' || !is_file($ca)) {
+            $bundled = rtrim(APP_ROOT, '/') . '/config/isrgrootx1.pem';
+            $sysCa = (string)ini_get('openssl.cafile');
+            if (is_file($bundled)) { $ca = $bundled; }
+            elseif ($sysCa !== '' && is_file($sysCa)) { $ca = $sysCa; }
+            elseif (is_file('/etc/ssl/certs/ca-certificates.crt')) { $ca = '/etc/ssl/certs/ca-certificates.crt'; }
+            elseif (is_file('/etc/pki/tls/certs/ca-bundle.crt')) { $ca = '/etc/pki/tls/certs/ca-bundle.crt'; }
+        }
+        $opts[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = !array_key_exists('ssl_verify', $c) || $c['ssl_verify'] !== false;
+        if ($ca !== '' && is_file($ca)) {
+            $opts[PDO::MYSQL_ATTR_SSL_CA] = $ca;
+        }
+    }
+    $pdo = new PDO($dsn, $c['user'], $c['pass'], $opts);
     /* 长请求（AI 生成、图片审核）可能几十秒不碰数据库；把会话超时放宽，
        减少中途被服务端断开的概率。无权限时忽略即可，读写层还有重连兜底。 */
     try { $pdo->exec('SET SESSION wait_timeout = 600'); } catch (Throwable $e) {}
@@ -66,12 +88,48 @@ function db_retry(callable $fn, bool $admin = false)
 }
 
 /** 取一行 */
+/** 执行预处理并回填参数：普通语句原样 execute；仅当 LIMIT/OFFSET 含 ? 时按整数绑定（TiDB 强制 LIMIT 参数为整型） */
+function db_exec_params(PDOStatement $st, string $sql, array $args)
+{
+    if (strpos($sql, '?') === false || !preg_match('/\b(?:LIMIT|OFFSET)\s+\?/i', $sql)) {
+        $st->execute($args);
+        return;
+    }
+    $len = strlen($sql); $qPos = array(); $inQ = '';
+    for ($i = 0; $i < $len; $i++) {
+        $ch = $sql[$i];
+        if ($inQ !== '') {
+            if ($ch === '\\') { $i++; continue; }
+            if ($ch === $inQ) { $inQ = ''; }
+            continue;
+        }
+        if ($ch === "'" || $ch === '"' || $ch === '`') { $inQ = $ch; continue; }
+        if ($ch === '?') { $qPos[] = $i; }
+    }
+    $intPos = array();
+    foreach ($qPos as $k => $off) {
+        $before = substr($sql, max(0, $off - 20), min(20, $off));
+        if (preg_match('/(?:LIMIT|OFFSET)\s*$/i', $before) || preg_match('/\bLIMIT\s+\?\s*,\s*$/i', $before)) {
+            $intPos[$k + 1] = true;
+        }
+    }
+    $args = array_values($args);
+    foreach ($args as $i => $v) {
+        $pos = $i + 1;
+        if (isset($intPos[$pos])) { $st->bindValue($pos, (int)$v, PDO::PARAM_INT); }
+        elseif ($v === null) { $st->bindValue($pos, null, PDO::PARAM_NULL); }
+        elseif (is_int($v)) { $st->bindValue($pos, $v, PDO::PARAM_INT); }
+        else { $st->bindValue($pos, (string)$v, PDO::PARAM_STR); }
+    }
+    $st->execute();
+}
+
 function db_one(string $sql, array $args = array())
 {
     return db_retry(function () use ($sql, $args) {
         $mt = function_exists('mon_srv_db'); $t0 = $mt ? microtime(true) : 0.0;
         $st = db()->prepare($sql);
-        $st->execute($args);
+        db_exec_params($st, $sql, $args);
         $row = $st->fetch();
         if ($mt) { mon_srv_db($sql, (microtime(true) - $t0) * 1000); }
         return $row === false ? null : $row;
@@ -84,7 +142,7 @@ function db_all(string $sql, array $args = array()): array
     return db_retry(function () use ($sql, $args) {
         $mt = function_exists('mon_srv_db'); $t0 = $mt ? microtime(true) : 0.0;
         $st = db()->prepare($sql);
-        $st->execute($args);
+        db_exec_params($st, $sql, $args);
         $rows = $st->fetchAll();
         if ($mt) { mon_srv_db($sql, (microtime(true) - $t0) * 1000); }
         return $rows;
@@ -97,7 +155,7 @@ function db_exec(string $sql, array $args = array()): int
     return (int)db_retry(function () use ($sql, $args) {
         $mt = function_exists('mon_srv_db'); $t0 = $mt ? microtime(true) : 0.0;
         $st = db()->prepare($sql);
-        $st->execute($args);
+        db_exec_params($st, $sql, $args);
         $n = $st->rowCount();
         if ($mt) { mon_srv_db($sql, (microtime(true) - $t0) * 1000); }
         return $n;
@@ -110,7 +168,7 @@ function db_insert(string $sql, array $args = array()): int
     return (int)db_retry(function () use ($sql, $args) {
         $mt = function_exists('mon_srv_db'); $t0 = $mt ? microtime(true) : 0.0;
         $st = db()->prepare($sql);
-        $st->execute($args);
+        db_exec_params($st, $sql, $args);
         $id = (int)db()->lastInsertId();
         if ($mt) { mon_srv_db($sql, (microtime(true) - $t0) * 1000); }
         return $id;
@@ -123,7 +181,7 @@ function db_val(string $sql, array $args = array())
     return db_retry(function () use ($sql, $args) {
         $mt = function_exists('mon_srv_db'); $t0 = $mt ? microtime(true) : 0.0;
         $st = db()->prepare($sql);
-        $st->execute($args);
+        db_exec_params($st, $sql, $args);
         $v = $st->fetchColumn();
         if ($mt) { mon_srv_db($sql, (microtime(true) - $t0) * 1000); }
         return $v === false ? null : $v;
@@ -135,7 +193,7 @@ function db_admin_one(string $sql, array $args = array())
 {
     return db_retry(function () use ($sql, $args) {
         $st = db_admin()->prepare($sql);
-        $st->execute($args);
+        db_exec_params($st, $sql, $args);
         $row = $st->fetch();
         return $row === false ? null : $row;
     }, true);
@@ -146,7 +204,7 @@ function db_admin_val(string $sql, array $args = array())
 {
     return db_retry(function () use ($sql, $args) {
         $st = db_admin()->prepare($sql);
-        $st->execute($args);
+        db_exec_params($st, $sql, $args);
         $row = $st->fetch();
         return $row === false ? null : reset($row);
     }, true);
@@ -156,7 +214,7 @@ function db_admin_exec(string $sql, array $args = array()): int
 {
     return (int)db_retry(function () use ($sql, $args) {
         $st = db_admin()->prepare($sql);
-        $st->execute($args);
+        db_exec_params($st, $sql, $args);
         return $st->rowCount();
     }, true);
 }
@@ -165,7 +223,7 @@ function db_admin_all(string $sql, array $args = array()): array
 {
     return db_retry(function () use ($sql, $args) {
         $st = db_admin()->prepare($sql);
-        $st->execute($args);
+        db_exec_params($st, $sql, $args);
         return $st->fetchAll();
     }, true);
 }

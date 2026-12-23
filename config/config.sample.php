@@ -9,24 +9,33 @@ declare(strict_types=1);
 
 return array(
 
-    /* ---------- 数据库：主库 ---------- */
+    /* ---------- 数据库：主库 ----------
+     * ssl 设为 true 可启用 TLS 加密连接（云数据库强制 TLS 时使用）；
+     * ssl_ca 可填 CA 证书路径（留空自动使用内置 config/isrgrootx1.pem 或系统根证书），
+     * ssl_verify 建议保持 true（校验服务器证书链）。 */
     'db' => array(
-        'host'    => '127.0.0.1',
-        'port'    => 3306,
-        'name'    => 'kimi_rank',
-        'user'    => 'root',
-        'pass'    => '',
-        'charset' => 'utf8mb4',
+        'host'      => '127.0.0.1',
+        'port'      => 3306,
+        'name'      => 'kimi_rank',
+        'user'      => 'root',
+        'pass'      => '',
+        'charset'   => 'utf8mb4',
+        'ssl'       => false,
+        'ssl_ca'    => '',
+        'ssl_verify'=> true,
     ),
 
     /* ---------- 数据库：管理员凭证库（独立库，物理分离） ---------- */
     'db_admin' => array(
-        'host'    => '127.0.0.1',
-        'port'    => 3306,
-        'name'    => 'kimi_admin_sec',
-        'user'    => 'root',
-        'pass'    => '',
-        'charset' => 'utf8mb4',
+        'host'      => '127.0.0.1',
+        'port'      => 3306,
+        'name'      => 'kimi_admin_sec',
+        'user'      => 'root',
+        'pass'      => '',
+        'charset'   => 'utf8mb4',
+        'ssl'       => false,
+        'ssl_ca'    => '',
+        'ssl_verify'=> true,
     ),
 
     /* ---------- 数据库备份目标（控制面板「备份到数据库」） ----------

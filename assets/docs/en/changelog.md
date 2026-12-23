@@ -7,6 +7,22 @@ This site keeps evolving. Every version is recorded here — **what was added, w
 
 ---
 
+## 26.12.24.1 · 2026-12-24 (New Foundation)
+
+### Configuration: database migrated to TiDB Cloud
+
+- The site's database has been migrated to TiDB Cloud (both the main database and the administrator credential database). Existing business data, user accounts and administrator settings were carried over intact, so passwords and previously encrypted data continue to work.
+- Database connections now use TLS encryption with server certificate verification, preventing plaintext transmission to the remote database.
+- Server settings were updated with the full set of security and circuit-breaker options. The public sample configuration is updated accordingly and contains no real site credentials.
+
+### Code: TLS support for database connections
+
+- The database connection layer now supports optional TLS settings, server certificate verification and a bundled official root certificate. Setups that do not enable TLS behave exactly as before.
+
+### Code: compatibility with TiDB parameter typing
+
+- Pagination and offset placeholders in database queries are now bound as integers when used in LIMIT clauses, matching TiDB's stricter parameter typing for native prepared statements and preventing pagination errors.
+
 ## 26.12.22.1 · 2026-12-22 (Edge Formation)
 
 ### Security: edge protection via Yanzhen
