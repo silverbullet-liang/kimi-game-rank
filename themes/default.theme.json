@@ -12,9 +12,9 @@
     "ink": "#FFFFFF"
   },
   "colourDesc": {
-    "zh": "液态玻璃 · 紫",
-    "en": "Liquid Glass · Violet",
-    "ja": "リキッドグラス · バイオレット"
+    "zh": "玻璃拟态 · 紫",
+    "en": "Glassmorphism · Violet",
+    "ja": "グラスモーフィズム · バイオレット"
   },
   "radius": {
     "lg": 22,

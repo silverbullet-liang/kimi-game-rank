@@ -32,6 +32,7 @@ const I = {
   clock: 'M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm0 2a8 8 0 1 0 0 16 8 8 0 0 0 0-16zm1 3v5.6l4 2.3-1 1.7-5-2.9V7h2z',
   /* —— 以下为 v3.61.3 新增：把 75 个位置全部落到真实图标 —— */
   chevronLeft: 'M15 5l-7 7 7 7 1.4-1.4L10.8 12l5.6-5.6z',
+  chevronRight: 'M9 5l7 7-7 7-1.4-1.4L13.2 12 7.6 6.4z',
   chevronDown: 'M7 10l5 5 5-5z',
   close: 'M18.3 5.7 12 12l6.3 6.3-1.4 1.4L10.6 13.4 4.3 19.7 2.9 18.3 9.2 12 2.9 5.7 4.3 4.3l6.3 6.3 6.3-6.3z',
   more: 'M12 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm0 6a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm0 6a2 2 0 1 0 0-4 2 2 0 0 0 0 4z',
@@ -95,6 +96,7 @@ const SLOT_KEYS = {
   'nav.chat': 'comment', 'nav.submit': 'plus', 'nav.mine': 'users', 'nav.help': 'doc',
   'nav.feedback': 'mail', 'nav.admin': 'shield', 'nav.monitor': 'activity', 'nav.today': 'info',
   'action.back': 'chevronLeft', 'action.close': 'close', 'action.more': 'more',
+  'action.like': 'heart', 'action.block': 'eyeOff', 'action.unblock': 'eye', 'action.chevronRight': 'chevronRight',
   'action.vote': 'heart', 'action.star': 'star', 'action.comment': 'comment',
   'action.reply': 'reply', 'action.copy': 'copy', 'action.share': 'share',
   'action.external': 'plug', 'action.edit': 'edit', 'action.delete': 'trash',
@@ -133,6 +135,105 @@ function T(slot, base) {
  *   'css|<slot>'                 → <i>（样式由主题注入的 .ti-<slot> 规则提供）
  *   其它（SVG path）              → <svg><path>
  */
+
+/* ------------------------------------------------------------
+ * 双层精细矢量图标库（玻璃拟态默认视觉）
+ *   <g class="s">   1.8px 圆角线性主轮廓
+ *   <... class="soft"> 16% 浅填充底衬（层次）
+ *   <... class="f"> 实心点缀（焦点）
+ * 仅替换「默认内置图标」；主题 JSON 覆盖的自定义 path / img / css 仍走 icon() 原路径。
+ * ------------------------------------------------------------ */
+const DETAIL = {
+  rank: '<path class="soft" d="M7 4h10v5a5 5 0 0 1-10 0V4z"/><g class="s"><path d="M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 6H4.5v1.5A2.5 2.5 0 0 0 7 10M17 6h2.5v1.5A2.5 2.5 0 0 1 17 10M12 14v4M8.5 20h7M10 18h4"/></g>',
+  play: '<path class="soft" d="M8 5.5v13l10.5-6.5z"/><g class="s"><path d="M8.2 5.4c0-.6.7-1 1.2-.6l10 6.6c.5.3.5.9 0 1.2l-10 6.6c-.5.4-1.2 0-1.2-.6V5.4z"/></g>',
+  send: '<path class="soft" d="M20.5 3.5L3.5 10.8l6.8 3 2.8 6.7 7.4-17z"/><g class="s"><path d="M20.5 3.5L3.2 10.6c-.5.2-.4.9.1 1l6.6 2.3 2.3 6.6c.2.5.8.6 1 .1L21 4.3c.2-.5-.1-.8-.5-.8z"/><path d="M9.9 13.9l4.3-4.3"/></g>',
+  search: '<circle class="soft" cx="10.8" cy="10.8" r="6.2"/><g class="s"><circle cx="10.8" cy="10.8" r="6.3"/><path d="M15.6 15.6l4.4 4.4"/></g>',
+  vote: '<path class="soft" d="M12 3.4l2.6 5.4 5.9.8-4.3 4.2 1 5.9L12 16.8l-5.2 2.9 1-5.9-4.3-4.2 5.9-.8z"/><g class="s"><path d="M12 3.5l2.6 5.3 5.8.9-4.2 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.2-4.1 5.8-.9L12 3.5z"/></g>',
+  crown: '<path class="soft" d="M4 8l4.2 4L12 6l3.8 6L20 8l-1.6 9.5H5.6z"/><g class="s"><path d="M4 8l4.2 4L12 6l3.8 6L20 8l-1.6 9.5H5.6L4 8z"/><path d="M6 20h12"/></g>',
+  snow: '<g class="s"><path d="M12 2.5v19M4.8 6.75l14.4 10.5M19.2 6.75L4.8 17.25"/><path d="M9.8 4.5L12 6.7l2.2-2.2M9.8 19.5L12 17.3l2.2 2.2M4.5 10.2l2.9.5.6-2.9M19.5 13.8l-2.9-.5-.6 2.9M19.5 10.2l-2.9.5-.6-2.9M4.5 13.8l2.9-.5.6 2.9"/></g>',
+  mail: '<rect class="soft" x="3" y="5.5" width="18" height="13" rx="2.5"/><g class="s"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M4.5 7.5l6.1 4.8c.8.6 1.9.6 2.7 0l6.2-4.8"/></g>',
+  rule: '<path class="soft" d="M6 3.5h8.5L19 8v12.5H6z"/><g class="s"><path d="M14 3.5H6.8c-.5 0-.8.3-.8.8v15.4c0 .5.3.8.8.8h10.4c.5 0 .8-.3.8-.8V7.5L14 3.5z"/><path d="M14 3.5v4h4"/><path d="M9 12h6M9 16h4"/></g>',
+  list: '<g class="s"><path d="M9 6h11M9 12h11M9 18h7"/><circle class="f" cx="4.5" cy="6" r="1.3" stroke="none"/><circle class="f" cx="4.5" cy="12" r="1.3" stroke="none"/><circle class="f" cx="4.5" cy="18" r="1.3" stroke="none"/></g>',
+  users: '<g class="s"><circle cx="9" cy="8" r="3.4"/><path d="M3 19.5c0-3.2 2.7-5 6-5s6 1.8 6 5"/><path d="M15.5 5.2a3.1 3.1 0 0 1 0 5.8M17.5 14.8c2 .5 3.5 1.8 3.5 4.2"/></g>',
+  info: '<circle class="soft" cx="12" cy="12" r="8.5"/><g class="s"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.2"/></g><circle class="f" cx="12" cy="7.8" r="1.2"/>',
+  login: '<g class="s"><path d="M14 4h4.2c1 0 1.8.8 1.8 1.8v12.4c0 1-.8 1.8-1.8 1.8H14"/><path d="M4 12h11M11 8l4 4-4 4"/></g>',
+  logout: '<g class="s"><path d="M10 4H5.8c-1 0-1.8.8-1.8 1.8v12.4c0 1 .8 1.8 1.8 1.8H10"/><path d="M20 12H9M16 8l4 4-4 4"/></g>',
+  doc: '<path class="soft" d="M6 3h8l4 4v13.5H6z"/><g class="s"><path d="M14 3H6.8C6.3 3 6 3.3 6 3.8v16.4c0 .5.3.8.8.8h10.4c.5 0 .8-.3.8-.8V7L14 3z"/><path d="M14 3v4h4M9 12h6M9 15.5h6M9 18.5h3"/></g>',
+  plug: '<g class="s"><path d="M9 3v4.5M15 3v4.5M6 7.5h12v3a6 6 0 0 1-12 0v-3zM12 16.5V21"/></g>',
+  heart: '<path class="soft" d="M12 20.2s-7.8-4.7-8.8-9.5C2.4 7.5 4.5 4.8 7.6 4.8c2 0 3.4 1.2 4.4 2.6 1-1.4 2.4-2.6 4.4-2.6 3.1 0 5.2 2.7 4.4 5.9-1 4.8-8.8 9.5-8.8 9.5z"/><g class="s"><path d="M12 20.2s-7.8-4.7-8.8-9.5C2.4 7.5 4.5 4.8 7.6 4.8c2 0 3.4 1.2 4.4 2.6 1-1.4 2.4-2.6 4.4-2.6 3.1 0 5.2 2.7 4.4 5.9-1 4.8-8.8 9.5-8.8 9.5z"/></g>',
+  lock: '<g class="s"><rect x="4.5" y="10.5" width="15" height="10.5" rx="2.5"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/><path d="M12 14.5v2.5"/></g>',
+  gear: '<g class="s"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 14.5a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5v.2a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1h-.2a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3h.1a1.6 1.6 0 0 0 1-1.5v-.2a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8v.1a1.6 1.6 0 0 0 1.5 1h.2a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z" stroke-width="1.6"/></g>',
+  shield: '<path class="soft" d="M12 3l7.5 3v5.8c0 4.3-3 7.9-7.5 9.7-4.5-1.8-7.5-5.4-7.5-9.7V6z"/><g class="s"><path d="M12 3l7.5 3v5.8c0 4.3-3 7.9-7.5 9.7-4.5-1.8-7.5-5.4-7.5-9.7V6L12 3z"/><path d="M9 12l2.2 2.2L15.5 10"/></g>',
+  clock: '<circle class="soft" cx="12" cy="12" r="8.5"/><g class="s"><circle cx="12" cy="12" r="9"/><path d="M12 7v5.2l3.4 2"/></g>',
+  chevronLeft: '<g class="s"><path d="M14.5 5.5L8 12l6.5 6.5"/></g>',
+  chevronRight: '<g class="s"><path d="M9.5 5.5L16 12l-6.5 6.5"/></g>',
+  chevronDown: '<g class="s"><path d="M5.5 9.5L12 16l6.5-6.5"/></g>',
+  close: '<g class="s"><path d="M6 6l12 12M18 6L6 18"/></g>',
+  more: '<g class="s"><circle cx="5" cy="12" r="1.1"/><circle cx="12" cy="12" r="1.1"/><circle cx="19" cy="12" r="1.1"/></g>',
+  star: '<path class="soft" d="M12 3.5l2.5 5.2 5.7.8-4.1 4 1 5.7L12 16.5l-5.1 2.7 1-5.7-4.1-4 5.7-.8z"/><g class="s"><path d="M12 3.5l2.5 5.2 5.7.8-4.1 4 1 5.7L12 16.5l-5.1 2.7 1-5.7-4.1-4 5.7-.8L12 3.5z"/></g>',
+  comment: '<path class="soft" d="M4 5h16v11H9l-5 4V5z"/><g class="s"><path d="M5 4.5h14c.8 0 1.5.7 1.5 1.5v10c0 .8-.7 1.5-1.5 1.5H9.5l-4.3 3.2c-.5.3-1.2 0-1.2-.5V6c0-.8.2-1.5 1-1.5z"/><path d="M8 9h8M8 13h5"/></g>',
+  reply: '<g class="s"><path d="M9.5 5.5L3.5 11l6 5.5v-3.5h4.5c3.5 0 6 2 6.5 5 1.5-5-.5-9.5-6.5-9.5H9.5V5.5z"/></g>',
+  copy: '<g class="s"><rect x="8.5" y="8.5" width="11.5" height="12" rx="2"/><path d="M15.5 5.5V5a2 2 0 0 0-2-2H5.5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h3"/></g>',
+  share: '<g class="s"><path d="M14 5.5l4.5 4.5-4.5 4.5v-3c-5 0-8 1.8-9.5 5.5.5-5.5 3-8.5 9.5-8.5v-3z"/></g>',
+  edit: '<g class="s"><path d="M4 16.5V20h3.5L18.8 8.7a2.1 2.1 0 0 0 0-3l-.5-.5a2.1 2.1 0 0 0-3 0L4 16.5z"/><path d="M14 6.5l3.5 3.5"/></g>',
+  trash: '<g class="s"><path d="M4 6.5h16M9.5 6.5V4h5v2.5M6.5 6.5l.8 13h9.4l.8-13"/><path d="M10 10.5v5.5M14 10.5v5.5"/></g>',
+  flag: '<g class="s"><path d="M5.5 21V4M5.5 4.5c3-2 6 2 12.5 0v8.5c-6.5 2-9.5-2-12.5 0"/></g>',
+  stop: '<rect class="soft" x="6" y="6" width="12" height="12" rx="2.5"/><g class="s"><rect x="5.5" y="5.5" width="13" height="13" rx="2.5"/></g>',
+  retry: '<g class="s"><path d="M20 11a8 8 0 1 0-2.3 6.3"/><path d="M20 5v6h-6"/></g>',
+  download: '<g class="s"><path d="M12 3.5v11M7.5 10l4.5 4.5 4.5-4.5"/><path d="M4.5 15.5v3c0 .8.7 1.5 1.5 1.5h12c.8 0 1.5-.7 1.5-1.5v-3"/></g>',
+  expand: '<g class="s"><path d="M6.5 14.5L12 20l5.5-5.5M6.5 9.5L12 4l5.5 5.5"/></g>',
+  eye: '<g class="s"><path d="M2.5 12S6 5.8 12 5.8 21.5 12 21.5 12 18 18.2 12 18.2 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3.2"/></g>',
+  eyeOff: '<g class="s"><path d="M4 4l16 16M9.8 6.2c.7-.2 1.4-.3 2.2-.3 6 0 9.5 6.1 9.5 6.1a16.6 16.6 0 0 1-3.2 3.9M6.4 7.8C3.8 9.6 2.5 12 2.5 12s3.5 6.2 9.5 6.2c1.5 0 2.8-.4 4-1"/><path d="M10.2 10.2a2.5 2.5 0 0 0 3.5 3.5"/></g>',
+  smile: '<circle class="soft" cx="12" cy="12" r="8.5"/><g class="s"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c.9 1.2 2.1 1.8 3.5 1.8s2.6-.6 3.5-1.8"/></g><circle class="f" cx="8.8" cy="9.6" r="1.1"/><circle class="f" cx="15.2" cy="9.6" r="1.1"/>',
+  image: '<rect class="soft" x="3.5" y="4.5" width="17" height="15" rx="2.5"/><g class="s"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="9.5" r="1.6"/><path d="M4.5 18l4.8-5 3.5 3.6 2.7-3 4 4.4"/></g>',
+  video: '<g class="s"><rect x="3" y="5.5" width="13" height="13" rx="2.5"/><path d="M16 10.5l4.5-3v9l-4.5-3v-3z"/></g>',
+  upload: '<g class="s"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5"/><path d="M4.5 15.5v3c0 .8.7 1.5 1.5 1.5h12c.8 0 1.5-.7 1.5-1.5v-3"/></g>',
+  at: '<g class="s"><circle cx="12" cy="12" r="4"/><path d="M16 12v1.5a2.5 2.5 0 0 0 5 0V12a9 9 0 1 0-3.5 7.1"/></g>',
+  cpu: '<rect class="soft" x="7" y="7" width="10" height="10" rx="2"/><g class="s"><rect x="6" y="6" width="12" height="12" rx="2.2"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/><path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3"/></g>',
+  brain: '<g class="s"><path d="M9.5 4.5A3 3 0 0 0 6.7 7.3 3.2 3.2 0 0 0 4.5 10.5c0 1 .4 1.9 1.1 2.5A3.3 3.3 0 0 0 6.5 18c0 1.5 1.3 2.5 3 2.5V4.5zM14.5 4.5a3 3 0 0 1 2.8 2.8 3.2 3.2 0 0 1 2.2 3.2c0 1-.4 1.9-1.1 2.5A3.3 3.3 0 0 1 17.5 18c0 1.5-1.3 2.5-3 2.5V4.5z"/><path d="M12 4v17" stroke-dasharray="2 2.5"/></g>',
+  filter: '<g class="s"><path d="M4 5h16l-6.2 7.2v5.3L10.2 19v-6.8L4 5z"/></g>',
+  sort: '<g class="s"><path d="M7 4v16M3.5 7.5L7 4l3.5 3.5M17 20V4M13.5 16.5L17 20l3.5-3.5"/></g>',
+  refresh: '<g class="s"><path d="M19.5 12a7.5 7.5 0 0 1-13 5.1L4.5 15M4.5 12a7.5 7.5 0 0 1 13-5.1l2 2.1"/><path d="M4.5 10.5V15H9M19.5 13.5V9H15"/></g>',
+  pause: '<g class="s"><rect x="6.5" y="4.5" width="3.6" height="15" rx="1.2"/><rect x="13.9" y="4.5" width="3.6" height="15" rx="1.2"/></g>',
+  fullscreen: '<g class="s"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></g>',
+  mute: '<g class="s"><path d="M11 5L6.5 9H3v6h3.5L11 19V5z"/><path d="M16 9l5 6M21 9l-5 6"/></g>',
+  spinner: '<g class="s"><circle class="pulse-dot" cx="12" cy="6.5" r="1.4"/><circle class="pulse-dot" cx="6.5" cy="15" r="1.4"/><circle class="pulse-dot" cx="17.5" cy="15" r="1.4"/></g>',
+  inbox: '<g class="s"><path d="M4 13.5l2.6-8h10.8l2.6 8V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19v-5.5z"/><path d="M4 13.5h4.5l1.5 2.5h4l1.5-2.5H20"/></g>',
+  alert: '<g class="s"><path d="M10.4 4.5L2.8 18a1.4 1.4 0 0 0 1.2 2.1h16a1.4 1.4 0 0 0 1.2-2.1L13.6 4.5a1.8 1.8 0 0 0-3.2 0z"/><path d="M12 9.5v4.5"/></g><circle class="f" cx="12" cy="17.2" r="1"/>',
+  check: '<g class="s"><path d="M5 12.5l4.5 4.5L19 7.5"/></g>',
+  warning: '<circle class="soft" cx="12" cy="12" r="8.5"/><g class="s"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V13"/></g><circle class="f" cx="12" cy="16.5" r="1.1"/>',
+  offline: '<g class="s"><path d="M3 9a14 14 0 0 1 7.5-3.6M21 9a14 14 0 0 0-5.5-3.4M6.5 13a9 9 0 0 1 5.5-2.3M17.5 13c-.8-.6-1.6-1-2.5-1.4M10 17a3 3 0 0 1 4 0M4 4l16 16"/></g><circle class="f" cx="12" cy="19.2" r="1"/>',
+  badge: '<path class="soft" d="M12 3l2.5 2 3.2-.2.8 3.1 2.5 2-1.5 2.8 1.5 2.8-2.5 2-.8 3.1-3.2-.2-2.5 2-2.5-2-3.2.2-.8-3.1-2.5-2 1.5-2.8L2.5 9.9l2.5-2 .8-3.1 3.2.2z"/><g class="s"><path d="M12 3l2.4 1.9 3-.1.8 2.9 2.4 1.8-1.4 2.6 1.4 2.6-2.4 1.8-.8 2.9-3-.1L12 23l-2.4-1.9-3 .1-.8-2.9-2.4-1.8 1.4-2.6-1.4-2.6 2.4-1.8.8-2.9 3 .1L12 3z" transform="translate(0 -1) scale(1 .93)"/><path d="M8.5 12l2.4 2.4 4.6-4.8"/></g>',
+  palette: '<g class="s"><path d="M12 3a9 9 0 0 0 0 18c1.2 0 2-.8 2-1.8 0-.6-.2-1-.5-1.4-.3-.3-.5-.7-.5-1.2 0-1 .8-1.8 1.8-1.8h2.2a4 4 0 0 0 4-4C21 6.5 17 3 12 3z"/></g><circle class="f" cx="7.5" cy="10.5" r="1.1"/><circle class="f" cx="10" cy="7" r="1.1"/><circle class="f" cx="14.5" cy="7.2" r="1.1"/>',
+  globe: '<g class="s"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.4 3.8 5.4 3.8 9s-1.3 6.6-3.8 9c-2.5-2.4-3.8-5.4-3.8-9S9.5 5.4 12 3z"/></g>',
+  sun: '<g class="s"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4"/></g>',
+  moon: '<path class="soft" d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/><g class="s"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></g>',
+  auto: '<g class="s"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" class="f" stroke="none"/></g>',
+  menu: '<g class="s"><path d="M4 6.5h16M4 12h16M4 17.5h10"/></g>',
+  plus: '<g class="s"><path d="M12 5v14M5 12h14"/></g>',
+  activity: '<g class="s"><path d="M3 12h4l2.5-6 5 12 2.5-6h4"/></g>',
+  monitor: '<g class="s"><rect x="3" y="4" width="18" height="12.5" rx="2"/><path d="M9 20h6M12 16.5V20"/></g>',
+  phone: '<g class="s"><rect x="6.5" y="2.5" width="11" height="19" rx="2.2"/><path d="M10.5 18.5h3"/></g>',
+  tablet: '<g class="s"><rect x="4.5" y="2.5" width="15" height="19" rx="2.2"/><path d="M11 18.5h2"/></g>',
+  tv: '<g class="s"><rect x="2.5" y="5.5" width="19" height="13" rx="2"/><path d="M8 21h8"/></g>',
+  car: '<g class="s"><path d="M5 11l2-5.5h10L19 11M4 11h16v7h-2.5v-2h-11v2H4v-7z"/></g><circle class="f" cx="7" cy="13.8" r=".9"/><circle class="f" cx="17" cy="13.8" r=".9"/>',
+  kimi: '<path class="soft" d="M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><g class="s"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M8 8.5v7M14.5 8.5L8.5 12l6 3.5"/></g>',
+};
+
+const DETAIL_BY_D = {};
+Object.keys(I).forEach(function (k) { if (DETAIL[k]) { DETAIL_BY_D[I[k]] = k; } });
+
+function svgInner(key) {
+  if (DETAIL[key]) { return '<svg viewBox="0 0 24 24" class="ic ic-d">' + DETAIL[key] + '</svg>'; }
+  return '<svg viewBox="0 0 24 24" class="ic"><path d="' + escAttrJs(key && I[key] ? I[key] : '') + '"/></svg>';
+}
+
+/** 槽位对应的默认精细 SVG（不受主题覆盖时的内置视觉） */
+function nativeSlotSvg(slot) {
+  var key = SLOT_KEYS[slot];
+  return key && DETAIL[key] ? svgInner(key) : '';
+}
+
 function icon(x) {
   var s = (x == null) ? '' : String(x);
   if (s.slice(0, 4) === 'img:') {
@@ -145,6 +246,8 @@ function icon(x) {
     /* slot 里的点不能进 class 名：nav.total → ti-nav-total */
     return '<i class="ic ti-' + s.slice(4).replace(/\./g, '-') + '"></i>';
   }
+  var dk = DETAIL_BY_D[s];
+  if (dk) { return svgInner(dk); }
   return '<svg viewBox="0 0 24 24" class="ic"><path d="' + escAttrJs(s) + '"/></svg>';
 }
 
@@ -172,7 +275,8 @@ const STATIC_ORIG = new WeakMap();
  */
 function IC(slot, mod) {
   var key = SLOT_KEYS[slot];
-  var inner = '<svg viewBox="0 0 24 24" class="ic"><path d="' + escAttrJs(key ? I[key] : '') + '"/></svg>';
+  var inner = key && DETAIL[key] ? '<svg viewBox="0 0 24 24" class="ic ic-d">' + DETAIL[key] + '</svg>'
+    : '<svg viewBox="0 0 24 24" class="ic"><path d="' + escAttrJs(key ? I[key] : '') + '"/></svg>';
   return '<span class="ic-slot' + (mod ? ' ' + mod : '') + '" data-ic="' + escAttrJs(slot) + '">' + inner + '</span>';
 }
 
@@ -183,15 +287,15 @@ function icApplyNode(el) {
   if (!slot) { return; }
   if (!STATIC_ORIG.has(el)) { STATIC_ORIG.set(el, el.innerHTML); }
   var ovr = TIcon(slot);
-  if (ovr) {
-    if (el.getAttribute('data-ic-ovr') !== ovr) {
-      el.innerHTML = icon(ovr);
-      el.setAttribute('data-ic-ovr', ovr);
-    }
-  } else if (el.getAttribute('data-ic-ovr')) {
-    el.innerHTML = STATIC_ORIG.get(el);
-    el.removeAttribute('data-ic-ovr');
+  var target = ovr ? icon(ovr) : (nativeSlotSvg(slot) || STATIC_ORIG.get(el) || '');
+  var sig = ovr ? ('ovr:' + ovr) : ('native:' + slot);
+  /* 仅当内容签名变化时才写 DOM：避免触发 MutationObserver 造成自激循环 */
+  if (el.getAttribute('data-ic-applied') !== sig) {
+    el.innerHTML = target;
+    el.setAttribute('data-ic-applied', sig);
   }
+  if (ovr) { el.setAttribute('data-ic-ovr', ovr); }
+  else if (el.hasAttribute('data-ic-ovr')) { el.removeAttribute('data-ic-ovr'); }
 }
 
 function refreshStaticIcons() {

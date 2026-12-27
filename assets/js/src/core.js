@@ -498,14 +498,16 @@ export function btnLoading(btn, on) {
   if (!btn) { return; }
   btn.classList.toggle('loading', !!on);
   btn.disabled = !!on;
-  /* 加载态图标：只在 loading 时插入，避免每次都改 DOM */
-  const holder = btn.querySelector('[data-ic="state.loading"]');
-  if (on && !holder) {
-    const sp = document.createElement('span');
-    sp.innerHTML = IC('state.loading', 'ico-sm');
-    btn.insertBefore(sp.firstChild, btn.firstChild);
-  } else if (!on && holder) {
-    holder.remove();
+  /* 加载态：细腻三点错拍起伏波（不使用旋转器，也不额外挤占按钮文案布局） */
+  let w = btn.querySelector('.btn-wave');
+  if (on && !w) {
+    w = document.createElement('span');
+    w.className = 'btn-wave';
+    w.setAttribute('aria-hidden', 'true');
+    w.innerHTML = '<i></i><i></i><i></i>';
+    btn.appendChild(w);
+  } else if (!on && w) {
+    w.remove();
   }
 }
 

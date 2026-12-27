@@ -208,7 +208,17 @@ function toBottom(el) {
 const W_ICON_SMILE = '<span class="ic-slot" data-ic="field.emoji"><svg viewBox="0 0 24 24" class="ic"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zM8.5 9.5a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6zm7 0a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6zM7.6 14.2a1 1 0 0 1 1.4-.1 4.6 4.6 0 0 0 6 0 1 1 0 0 1 1.3 1.5 6.6 6.6 0 0 1-8.6 0 1 1 0 0 1-.1-1.4z"/></svg></span>';
 const W_ICON_IMAGE = '<span class="ic-slot" data-ic="field.image"><svg viewBox="0 0 24 24" class="ic"><path d="M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm1 12h14l-4.5-6-3.5 4.5-2.5-2.5L5 17zm3.5-7a1.6 1.6 0 1 0 0-3.2 1.6 1.6 0 0 0 0 3.2z"/></svg></span>';
 const W_ICON_VIDEO = '<span class="ic-slot" data-ic="field.video"><svg viewBox="0 0 24 24" class="ic"><path d="M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm1 2v10h14V7H5zm3.4 1.2l6.2 3.8-6.2 3.8V8.2z"/></svg></span>';
-const W_ICON_SEND = '<span class="ic-slot" data-ic="action.send"><svg viewBox="0 0 24 24" class="ic" style="width:18px;height:18px;fill:#fff"><path d="M3 20l18-8L3 4v6l12 2-12 2v6z"/></svg></span>';
+/* 发送键纸飞机「飞出复位」与消息气泡入场：纯 CSS 动画类，播完自动摘除 */
+function lobbyReplay(btn, cls, ms) {
+  if (!btn) { return; }
+  btn.classList.remove(cls);
+  void btn.offsetWidth;
+  btn.classList.add(cls);
+  setTimeout(function () { btn.classList.remove(cls); }, ms || 560);
+}
+
+const W_PLANE_SVG = '<svg viewBox="0 0 24 24" class="ic ic-d"><g class="s"><path d="M20.5 3.5L3.2 10.6c-.5.2-.4.9.1 1l6.6 2.3 2.3 6.6c.2.5.8.6 1 .1L21 4.3c.2-.5-.1-.8-.5-.8z"/><path d="M9.9 13.9l4.3-4.3"/></g></svg>';
+const W_ICON_SEND = '<span class="ic-slot" data-ic="action.send">' + W_PLANE_SVG + '</span>';
 
 /* ---------- 视频消息：卡片（点击才加载播放，省流量） ---------- */
 const MV_PLAY_ICON = '<span class="ic-slot" data-ic="media.play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6L19 12z"/></svg></span>';
@@ -317,7 +327,8 @@ async function mountWorld(body) {
 
   function render(m) {
     const el = document.createElement('div');
-    el.className = 'msg' + (m.mine ? ' mine' : '') + (m.msg_type === 'ai' ? ' ai' : '');
+    el.className = 'msg' + (m.mine ? ' mine' : '') + (m.msg_type === 'ai' ? ' ai' : '') + (m.pending ? ' pending' : '');
+    if (m.id) { el.dataset.mid = String(m.id); }
     let inner;
     if (m.recalled) {
       inner = '<span class="recall">该消息已撤回</span>';
@@ -406,11 +417,13 @@ async function mountWorld(body) {
   }
 
   function put(m, scroll) {
-    if (!m || !(m.id > 0) || seen.has(m.id)) { return; }
+    if (!m || !(m.id > 0) || seen.has(m.id)) { return null; }
     seen.add(m.id);
     if (m.id > cursor) { cursor = m.id; }
-    stream.appendChild(render(m));
-    if (scroll) { stick(); }
+    const el = render(m);
+    stream.appendChild(el);
+    if (scroll) { stick(); lobbyReplay(el, 'msg-pop', 620); }
+    return el;
     if (window.__setPollCursor) { window.__setPollCursor(cursor); }
   }
 
@@ -446,6 +459,7 @@ async function mountWorld(body) {
       const items = (d && d.items) || [];
       items.forEach(m => put(m, false));
       if (!items.length) { stream.appendChild(emptyNote(t('还没有人发言，来发第一条吧'))); }
+      lobbyReplay(stream, 'chat-list-in', 560);
       stick();
     } catch (e) {
       errorNote(e.message || t('加载失败'), load);
@@ -509,8 +523,11 @@ async function mountWorld(body) {
       mentions: atMentionsIn(payload.content || ''),
     };
     if (stream.querySelector('.empty')) { stream.innerHTML = ''; seen.clear(); }
+    lobbyReplay(sendBtn, 'plane-fly', 560);
     const optEl = render(optimistic);
+    optEl.classList.add('msg-fresh');
     stream.appendChild(optEl);
+    lobbyReplay(optEl, 'msg-pop', 620);
     stick();
     btnLoading(sendBtn, true);
     try {
@@ -885,7 +902,7 @@ function resolveTool(cards, ev) {
   if (dot) { dot.remove(); }
 }
 
-const AI_ICON_SEND = '<span class="ic-slot" data-ic="action.send"><svg viewBox="0 0 24 24" class="ic" style="width:18px;height:18px;fill:#fff"><path d="M3 20l18-8L3 4v6l12 2-12 2v6z"/></svg></span>';
+const AI_ICON_SEND = '<span class="ic-slot" data-ic="action.send">' + W_PLANE_SVG + '</span>';
 const AI_ICON_STOP = '<span class="ic-slot" data-ic="action.stop"><svg viewBox="0 0 24 24" class="ic" style="width:16px;height:16px;fill:#fff"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></span>';
 
 async function mountAi(body) {
@@ -927,7 +944,7 @@ async function mountAi(body) {
         <div class="cnt" id="aiCount">0/2000</div>
         <textarea class="input" id="aiInput" rows="1" maxlength="2000" placeholder="${t('向 AI 提问，可问榜单规则与作品信息…')}"></textarea>
         <button class="btn" id="aiSend" aria-label="${t('发送')}">
-          <span class="ic-slot" data-ic="action.send"><svg viewBox="0 0 24 24" class="ic" style="width:18px;height:18px;fill:#fff"><path d="M3 20l18-8L3 4v6l12 2-12 2v6z"/></svg></span>
+          ${AI_ICON_SEND}
         </button>
       </div>
       <div class="identity-tip">
@@ -1103,10 +1120,12 @@ async function mountAi(body) {
     input.style.height = 'auto';
     const mineEl = aiMsg('mine', text);
     stream.appendChild(mineEl);
+    lobbyReplay(mineEl, 'msg-pop', 620);
     toBottom(stream);
 
     const bubble = aiMsg('them', '');
     stream.appendChild(bubble);
+    lobbyReplay(bubble, 'msg-pop', 620);
     const target = bubble.querySelector('.bubble');
     aiParts(target);
     let firstChunk = true;

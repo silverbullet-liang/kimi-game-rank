@@ -30,7 +30,7 @@ export function festivalInWindow() { return festivalNow() !== ''; }
 /** 设计风格：只改变「结构语言」（圆角/边框/阴影/背景/字体），主题色仍由下方 ACCENTS 控制。
     节日皮肤由服务端下发并一并并入；窗口外它不会出现在外观设置中。 */
 export const SKINS = Object.assign({}, FESTIVALS, {
-  glass:  { name: '液态玻璃', desc: '磨砂通透' },
+  glass:  { name: '玻璃拟态', desc: '磨砂透光 · 柔光层叠' },
   md3:    { name: 'MD3 材质', desc: 'Material You · 色面层级' },
   pixel:  { name: '像素风',   desc: '8-bit 点阵字 · 台阶角' },
   sketch: { name: '手绘风',   desc: '纸纹 · 手绘标题' },

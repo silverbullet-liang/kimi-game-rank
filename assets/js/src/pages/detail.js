@@ -32,75 +32,90 @@ export async function renderDetail(container, ctx) {
   const sd = d.score_detail || {};
   container.innerHTML = `
     <div class="detail-head">
-      <button class="back-btn" id="backBtn">
-        <span class="ic-slot" data-ic="action.back"><svg viewBox="0 0 24 24" class="ic" style="width:18px;height:18px;fill:currentColor"><path d="M15 5l-7 7 7 7 1.4-1.4L10.8 12l5.6-5.6z"/></svg></span>
-        返回榜单
-      </button>
+      <button class="back-btn glass-back" id="backBtn">${IC('action.back', 'ico-sm')}<span>${t('返回榜单')}</span></button>
     </div>
 
-    <div class="card">
-      <div class="radar-wrap" id="radarWrap"></div>
-      <div style="text-align:center;margin-top:6px">
-        <div class="score-total" style="font-size:30px;font-weight:800;color:var(--accent)">${IC('action.star', 'ico-lg')}<span>${d.total}</span></div>
-        <span class="rating r-${esc(d.rating)}">${esc(d.rating)}</span>
-      </div>
-      <div style="margin-top:12px">
-        <div style="font-weight:700;font-size:17px">${esc(d.title)}</div>
-        <div class="rank-meta" style="margin-top:5px">
-          <span class="chip">${esc(d.category_name)}</span>
-          <span>${esc(d.author)}${userHonours(d.author)}</span>
+    <div class="card detail-hero">
+      <div class="dh-head">
+        <div class="dh-info">
+          <div class="dh-title">${esc(d.title)}</div>
+          <div class="rank-meta dh-meta">
+            <span class="chip">${esc(d.category_name)}</span>
+            <span class="meta-author">${IC('user.avatar', 'ico-xs')}<span>${esc(d.author)}</span>${userHonours(d.author)}</span>
+          </div>
+        </div>
+        <div class="dh-rating-box">
+          <span class="rating r-${esc(d.rating)}">${esc(d.rating)}</span>
+          <span class="dh-rating-lb">${t('当前评级')}</span>
         </div>
       </div>
+
+      <div class="vote-bar">
+        <button type="button" class="btn vote-btn ${d.voted ? 'btn-ghost is-voted' : ''}" id="voteBtn">
+          <span class="v-ico" aria-hidden="true"><span class="v-ico-a">${IC('action.like', 'ico-sm')}</span><span class="v-ico-b">${IC('action.like', 'ico-sm')}</span></span>
+          <span class="v-txt">${d.voted ? '已点赞' : t('点赞作品')}</span>
+        </button>
+        <span class="vote-count-pill">${IC('action.like', 'ico-xs')}<span class="vote-pre">${t('共')}</span><b id="voteCount" data-num="${d.votes == null ? 0 : Number(d.votes)}">${d.votes == null ? 0 : Number(d.votes)}</b><span class="vote-unit">${t('票')}</span></span>
+        <span class="vote-hint tiny">${t('计入「投票榜」 · 每人每作一票')}</span>
+      </div>
+
+      <div class="dh-divider"></div>
+
+      <div class="score-overview">
+        <div class="radar-wrap" id="radarWrap"></div>
+        <div class="score-summary">
+          <span class="ss-label">${t('综合总分')}</span>
+          <div class="score-total ss-num">${IC('action.star', 'ico-sm')}<span id="heroTotalNum" data-num="0">${Number(d.total) || 0}</span></div>
+          <span class="ss-scale tiny">${t('六维各 200 · 满分 1200')}</span>
+          <span class="ss-peak-pill">${IC('action.star', 'ico-xs')}<span>${t('历史峰值')}</span><b>${Number(d.peak_score) || 0}</b></span>
+        </div>
+      </div>
+
+      <div class="dim-grid dh-dims">
+        ${DIMS.map((x, i) => {
+          const v = Number(sd[x.k] || 0);
+          const pct = Math.max(0, Math.min(100, Math.round(v / 200 * 100)));
+          return `<div class="dim" style="--di:${i}"><div class="dim-head"><span class="k">${x.name}</span><span class="g">${gradeOf(v)}</span></div><div class="v">${v}</div><div class="dim-track"><i style="width:${pct}%"></i></div></div>`;
+        }).join('')}
+      </div>
+      <div class="tiny dh-updated">${t('更新于')} ${esc(d.updated_at || '—')}</div>
     </div>
 
     ${((d.images && d.images.length) || d.cover) ? `
     <div class="card">
       <div class="card-title">
-        <span class="ic-slot" data-ic="field.image"><svg viewBox="0 0 24 24" class="ic"><path d="M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm1 12h14l-4.5-6-3.5 4.5-2.5-2.5L5 17zm3.5-7a1.6 1.6 0 1 0 0-3.2 1.6 1.6 0 0 0 0 3.2z"/></svg></span>
-        作品预览
+        ${IC('field.image')}
+        <span>${t('作品预览')}</span>
       </div>
       <div class="shot-grid">
         ${(d.images && d.images.length ? d.images : [d.cover]).map((u, i) => `<button class="shot" data-i="${i}"><img src="${esc(u)}" alt="${t('预览图')} ${i + 1}" ${i === 0 ? 'loading="eager" fetchpriority="high"' : 'loading="lazy" fetchpriority="low"'} decoding="async" referrerpolicy="no-referrer" draggable="false"></button>`).join('')}
       </div>
-      <div class="tiny" style="margin-top:8px">点击图片可查看大图</div>
+      <div class="tiny" style="margin-top:8px">${t('点击图片可查看大图')}</div>
     </div>` : ''}
 
     <div class="card">
       <div class="card-title">
-        <span class="ic-slot" data-ic="doc.features"><svg viewBox="0 0 24 24" class="ic"><path d="M7 6h10a5 5 0 0 1 5 5v3a4 4 0 0 1-4 4h-1a3 3 0 0 1-2.4-1.2l-.6-.8a2 2 0 0 0-3.2 0l-.6.8A3 3 0 0 1 7.4 18H7a4 4 0 0 1-4-4v-3a5 5 0 0 1 5-5z"/></svg></span>
-        作品详情与介绍
+        ${IC('doc.features')}
+        <span>${t('作品详情与介绍')}</span>
       </div>
       <p class="muted" style="white-space:pre-wrap">${esc(d.intro || t('暂无介绍'))}</p>
       ${d.link ? `<button class="btn-link" id="openLink" data-href="${esc(d.link)}">
-        <span class="ic-slot" data-ic="action.external"><svg viewBox="0 0 24 24" class="ic" style="width:15px;height:15px;fill:currentColor"><path d="M10.6 13.4a1 1 0 0 1 0-1.4l4.2-4.2a3 3 0 1 1 4.2 4.2l-1.8 1.8-1.4-1.4 1.8-1.8a1 1 0 0 0-1.4-1.4l-4.2 4.2a1 1 0 0 1-1.4 0zm2.8-2.8a1 1 0 0 1 0 1.4l-4.2 4.2a1 1 0 0 0 1.4 1.4l1.8-1.8 1.4 1.4-1.8 1.8a3 3 0 0 1-4.2-4.2l4.2-4.2a1 1 0 0 1 1.4 0z"/></svg></span>
-        ${d.html_url ? '打开作品（CDN 直链）' : t('查看作品分享链接')}
+        ${IC('action.external')}
+        <span>${d.html_url ? t('打开作品（CDN 直链）') : t('查看作品分享链接')}</span>
       </button>
       <div class="link-actions">
-        <button class="btn-ghost btn-sm" id="copyLink">${IC('action.copy', 'ico-sm')}<span>复制链接</span></button>
-        <button class="btn-ghost btn-sm" id="shareLink">${IC('action.share', 'ico-sm')}<span>分享</span></button>
+        <button class="btn-ghost btn-sm" id="copyLink">${IC('action.copy', 'ico-sm')}<span>${t('复制链接')}</span></button>
+        <button class="btn-ghost btn-sm" id="shareLink">${IC('action.share', 'ico-sm')}<span>${t('分享')}</span></button>
       </div>
       <div class="tiny" style="margin-top:6px;word-break:break-all">${esc(d.link)}</div>` : ''}
-      <div class="tiny" style="margin-top:8px">作品 ID：${esc(d.source_id || '')} · 收录于 ${esc(d.added_at || '')}</div>
+      <div class="tiny" style="margin-top:8px">${t('作品 ID')}：${esc(d.source_id || '')} · ${t('收录于')} ${esc(d.added_at || '')}</div>
     </div>
 
     <div class="card">
-      <div class="card-title">${esc(d.category_name)} 六维评分明细</div>
-      <div class="dim-grid">
-        ${DIMS.map(x => `<div class="dim"><div class="k">${x.name}</div><div class="v">${Number(sd[x.k] || 0)}</div><div class="g">${gradeOf(Number(sd[x.k] || 0))}</div></div>`).join('')}
-      </div>
-      <div class="tiny" style="margin-top:10px">历史峰值总分 ${d.peak_score} · 更新于 ${esc(d.updated_at)}</div>
-      <div style="display:flex;gap:8px;margin-top:12px;align-items:center">
-        <button class="btn ${d.voted ? 'btn-ghost' : ''}" id="voteBtn">${IC('action.vote', 'ico-sm')}<span>${d.voted ? '已点赞' : t('点赞作品')}</span></button>
-        <span class="tiny" id="voteCount">${d.votes == null ? '' : (t('共 ') + Number(d.votes) + t(' 票'))}</span>
-        <span class="tiny">点赞计入「投票榜」，每人每作品限一次</span>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-title">${IC('action.comment')}评论区（<span id="cmtTotal">${d.comment_total}</span>）</div>
+      <div class="card-title">${IC('action.comment')}<span>${t('评论区')}（<span id="cmtTotal">${d.comment_total}</span>）</span></div>
       <div class="comment-tip">
-        <span class="ic-slot" data-ic="doc.community"><svg viewBox="0 0 24 24" class="ic"><path d="M12 2l8 4v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10V6l8-4z"/></svg></span>
-        文明发言，共建良好社区
+        ${IC('doc.community')}
+        <span>${t('文明发言，共建良好社区')}</span>
       </div>
       <div id="cmtForm"></div>
       <div id="cmtList"></div>
@@ -143,32 +158,53 @@ export async function renderDetail(container, ctx) {
 
   // 雷达图
   container.querySelector('#radarWrap').innerHTML = radarSvg(DIMS.map(x => Number(sd[x.k] || 0)));
+  dfxTweenNum(container.querySelector('#heroTotalNum'), Number(d.total) || 0, 780);
 
   // 点赞
   const voteBtn = container.querySelector('#voteBtn');
   const voteNum = container.querySelector('#voteCount');
 
-  /* 票数跟着结果即时更新：投票与取消都会返回最新总数 */
-  function paintVote(r) {
-    voteBtn.innerHTML = IC('action.vote', 'ico-sm') + '<span>' + (r.voted ? '已点赞' : t('点赞作品')) + '</span>';
-    voteBtn.classList.toggle('btn-ghost', r.voted);
-    if (voteNum) { voteNum.textContent = t('共 ') + Number(r.count || 0) + t(' 票'); }
+  /* 票数跟着结果即时更新：只改文字与类名，不重建按钮内 SVG（保留图标过渡动画） */
+  function paintVote(r, fx) {
+    const voted = !!r.voted;
+    voteBtn.classList.toggle('btn-ghost', voted);
+    voteBtn.classList.toggle('is-voted', voted);
+    const txt = voteBtn.querySelector('.v-txt');
+    if (txt) { txt.textContent = voted ? '已点赞' : t('点赞作品'); }
+    if (voteNum) { dfxTweenNum(voteNum, Number(r.count || 0), fx ? 360 : 0); }
+    if (fx && voted) {
+      dfxReplayClass(voteBtn, 'vote-hit', 620);
+      dfxBurst(voteBtn);
+    }
   }
 
   voteBtn.addEventListener('click', async () => {
     if (!canPost()) { toast('登录后才能点赞', 'err'); return; }
-    const isUndo = voteBtn.classList.contains('btn-ghost');   // 已点赞时是取消，取消不需要验证
+    if (voteBtn.classList.contains('vote-pending')) { return; }
+    const prevVoted = voteBtn.classList.contains('is-voted');
+    const prevCount = voteNum ? (Number(voteNum.dataset.num) || 0) : 0;
+    const isUndo = prevVoted;                                  // 已点赞时是取消，取消不需要验证
     const payload = { id: id };
     if (!isUndo) {
       const cap = await captchaFields(t('验证通过后自动提交点赞'));
       if (cap === null) { return; }                           // 用户取消：不投票
       Object.assign(payload, cap);
     }
+    /* 乐观反馈：验证通过后立即动效与计数过渡，接口失败自动回滚 */
+    voteBtn.classList.add('vote-pending');
+    voteBtn.disabled = true;
+    paintVote({ voted: !prevVoted, count: Math.max(0, prevCount + (prevVoted ? -1 : 1)) }, !prevVoted);
     try {
       const r = await api('works', 'vote', payload);
-      paintVote(r);
+      paintVote(r, r.voted);
       toast(r.voted ? '已点赞' : t('已取消'));
-    } catch (e) { toast(e.message, 'err'); }
+    } catch (e) {
+      paintVote({ voted: prevVoted, count: prevCount }, false);
+      toast(e.message, 'err');
+    } finally {
+      voteBtn.classList.remove('vote-pending');
+      voteBtn.disabled = false;
+    }
   });
 
   renderSeries(container, d);
@@ -222,7 +258,7 @@ function gradeOf(v) {
  * 雷达图（纯 SVG 自绘）
  * ============================================================ */
 function radarSvg(values) {
-  const size = 260, cx = size / 2, cy = size / 2, R = 96;
+  const W = 300, H = 276, cx = 150, cy = 140, R = 85;
   const n = 6;
   const angle = i => (-Math.PI / 2) + i * (2 * Math.PI / n);
   const pt = (i, r) => [cx + Math.cos(angle(i)) * r, cy + Math.sin(angle(i)) * r];
@@ -231,31 +267,36 @@ function radarSvg(values) {
   [0.25, 0.5, 0.75, 1].forEach(f => {
     const pts = [];
     for (let i = 0; i < n; i++) { const p = pt(i, R * f); pts.push(p[0].toFixed(1) + ',' + p[1].toFixed(1)); }
-    grid += `<polygon points="${pts.join(' ')}" fill="none" stroke="currentColor" stroke-opacity="${f === 1 ? 0.35 : 0.14}" stroke-width="1"/>`;
+    grid += `<polygon points="${pts.join(' ')}" fill="${f === 1 ? 'color-mix(in srgb, var(--accent) 5%, transparent)' : 'none'}" stroke="currentColor" stroke-opacity="${f === 1 ? 0.28 : 0.14}" stroke-width="1"/>`;
   });
   let spokes = '';
   for (let i = 0; i < n; i++) {
     const p = pt(i, R);
-    spokes += `<line x1="${cx}" y1="${cy}" x2="${p[0].toFixed(1)}" y2="${p[1].toFixed(1)}" stroke="currentColor" stroke-opacity="0.16"/>`;
+    spokes += `<line x1="${cx}" y1="${cy}" x2="${p[0].toFixed(1)}" y2="${p[1].toFixed(1)}" stroke="currentColor" stroke-opacity="0.14"/>`;
   }
 
   const dataPts = values.map((v, i) => {
-    const r = R * Math.max(0, Math.min(1, v / 200));
+    const r = R * Math.max(0.04, Math.min(1, v / 200));
     const p = pt(i, r);
     return p[0].toFixed(1) + ',' + p[1].toFixed(1);
   });
 
-  let dots = '';
+  let dots = '', labels = '';
   values.forEach((v, i) => {
-    const r = R * Math.max(0, Math.min(1, v / 200));
+    const r = R * Math.max(0.04, Math.min(1, v / 200));
     const p = pt(i, r);
-    dots += `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.2" fill="#f59e0b"/>`;
+    dots += `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="6" fill="var(--accent)" fill-opacity=".16" class="radar-dot" style="--ri:${i}"/><circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3" fill="var(--accent)" stroke="rgba(255,255,255,.9)" stroke-width="1.2" class="radar-dot" style="--ri:${i}"/>`;
+    const lp = pt(i, R + 23);
+    const anchor = i === 0 || i === 3 ? 'middle' : (i === 1 || i === 2 ? 'start' : 'end');
+    const dy = i === 0 ? '-3' : (i === 3 ? '11' : '4');
+    labels += `<text x="${lp[0].toFixed(1)}" y="${lp[1].toFixed(1)}" dy="${dy}" text-anchor="${anchor}" class="radar-lb">${esc(DIMS[i] ? DIMS[i].name : '')}</text>`;
   });
 
-  return `<svg viewBox="0 0 ${size} ${size}" style="width:min(260px,72vw);height:auto;color:var(--accent)">
+  return `<svg viewBox="0 0 ${W} ${H}" class="radar-svg" role="img" aria-label="${t('六维评分雷达图')}" style="color:var(--text-3)">
     <g>${grid}${spokes}</g>
-    <polygon points="${dataPts.join(' ')}" fill="color-mix(in srgb, var(--accent) 22%, transparent)" stroke="#f59e0b" stroke-width="2"/>
+    <polygon points="${dataPts.join(' ')}" fill="color-mix(in srgb, var(--accent) 20%, transparent)" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" class="radar-poly"/>
     ${dots}
+    ${labels}
   </svg>`;
 }
 
@@ -337,7 +378,29 @@ async function onCommentClick(ev) {
 
   if (btn.dataset.act === 'like') {
     if (!canPost()) { toast('登录后才能点赞', 'err'); return; }
-    try { const r = await api('comments', 'vote', { id: cid }); btn.textContent = t('赞 ') + r.count; } catch (e) { toast(e.message, 'err'); }
+    if (btn.dataset.busy === '1') { return; }
+    const numEl = btn.querySelector('.like-n');
+    const wasLiked = btn.classList.contains('liked');
+    const oldCount = numEl ? (Number(numEl.dataset.num !== undefined ? numEl.dataset.num : numEl.textContent) || 0) : 0;
+    btn.dataset.busy = '1';
+    btn.classList.add('liking');
+    /* 乐观切换图标状态与计数；后端返回后按 liked / count 校准 */
+    btn.classList.toggle('liked', !wasLiked);
+    if (numEl) { dfxTweenNum(numEl, Math.max(0, oldCount + (wasLiked ? -1 : 1)), 280); }
+    if (!wasLiked) { dfxReplayClass(btn, 'like-hit', 560); dfxBurst(btn); }
+    try {
+      const r = await api('comments', 'vote', { id: cid });
+      btn.classList.toggle('liked', !!r.liked);
+      if (numEl) { dfxTweenNum(numEl, Number(r.count || 0), 200); }
+      if (r.liked && wasLiked) { dfxReplayClass(btn, 'like-hit', 560); }
+    } catch (e) {
+      btn.classList.toggle('liked', wasLiked);
+      if (numEl) { dfxTweenNum(numEl, oldCount, 200); }
+      toast(e.message, 'err');
+    } finally {
+      btn.dataset.busy = '0';
+      btn.classList.remove('liking');
+    }
   } else if (btn.dataset.act === 'unflag') {
     try {
       await api('comments', 'flag', { id: cid, on: 0 });
@@ -346,22 +409,25 @@ async function onCommentClick(ev) {
     } catch (e) { toast(e.message, 'err'); }
   } else if (btn.dataset.act === 'del') {
     if (await dialog(t('删除评论'), t('确认删除这条评论吗？删除后会移入回收站，页面不再显示。'), t('删除'), { danger: true })) {
-      try { await api('comments', 'delete', { id: cid }); toast('已移入回收站'); ctx.refresh(true); } catch (e) { toast(e.message, 'err'); }
+      node.classList.add('cmt-leave');
+      await new Promise(r => setTimeout(r, 220));
+      try { await api('comments', 'delete', { id: cid }); toast('已移入回收站'); ctx.refresh(false); }
+      catch (e) { node.classList.remove('cmt-leave'); toast(e.message, 'err'); }
     }
   } else if (btn.dataset.act === 'block') {
     try {
       const r = await api('comments', 'block', { id: cid, on: btn.dataset.on === '1' ? 0 : 1 });
       toast(r.blocked ? '已屏蔽（折叠显示）' : t('已取消屏蔽'));
-      ctx.refresh(true);
+      ctx.refresh(false);
     } catch (e) { toast(e.message, 'err'); }
   } else if (btn.dataset.act === 'reply') {
     const text = await promptReply(btn.dataset.user || '');
     if (text) {
       const post = async () => {
         try {
-          await api('comments', 'create', { work_id: ctx.workId, target_type: ctx.ttype, content: text, parent_id: cid }, { timeout: 30000 });
+          const rr = await api('comments', 'create', { work_id: ctx.workId, target_type: ctx.ttype, content: text, parent_id: cid }, { timeout: 30000 });
           toast('已回复');
-          ctx.refresh(true);
+          ctx.refresh(false, { newId: rr && Number(rr.id), unfoldParent: cid });
         } catch (e) {
           if (e && e.code === 422) { commentReject(node, e.message || t('内容未通过审核'), text, post); }
           else { toast(e.message, 'err'); }
@@ -416,9 +482,10 @@ export async function renderComments(container, workId, targetType) {
       if (!v) { toast('请输入内容', 'err'); return; }
       btnLoading(btn, true);
       try {
-        await api('comments', 'create', { work_id: workId, target_type: ttype, content: v }, { timeout: 30000 });
+        const res = await api('comments', 'create', { work_id: workId, target_type: ttype, content: v }, { timeout: 30000 });
         ta.value = ''; form.querySelector('#cmtCount').textContent = '0';
-        await refresh(true);
+        dfxReplayClass(form, 'form-sent', 680);
+        await refresh(false, { newId: res && Number(res.id) });
         toast('已发表');
       } catch (e) {
         if (e && e.code === 422) {
@@ -439,15 +506,25 @@ export async function renderComments(container, workId, targetType) {
   const st = { roots: [], total: -1, shown: PAGE };
   const unfolded = {};   // 根评论 id → 是否展开（自动刷新后保持）
 
-  function paint() {
+  function paint(opts) {
+    opts = opts || {};
     const roots = st.roots;
     listBox.innerHTML = '';
     if (!roots.length) {
       listBox.innerHTML = '<div class="empty" style="padding:20px">' + IC('state.empty') + '<p>还没有评论，来抢沙发</p></div>';
       return;
     }
+    if (opts && opts.unfoldParent) { unfolded[opts.unfoldParent] = true; }
+    if (opts && opts.newId) {
+      const idx = roots.findIndex(x => Number(x.id) === Number(opts.newId));
+      if (idx >= 0 && idx >= st.shown) { st.shown = idx + 1; }
+    }
     roots.slice(0, st.shown).forEach(c => {
-      listBox.appendChild(commentNode(c, workId, refresh, ttype));
+      const thread = document.createElement('div');
+      thread.className = 'cmt-thread';
+      thread.dataset.tid = c.id;
+      thread.appendChild(commentNode(c, workId, refresh, ttype));
+      listBox.appendChild(thread);
       const reps = c.replies || [];
       if (!reps.length) { return; }
       const wrap = document.createElement('div');
@@ -461,12 +538,15 @@ export async function renderComments(container, workId, targetType) {
           const foldBtn = document.createElement('button');
           foldBtn.className = 'fold-toggle';
           foldBtn.innerHTML = IC('action.expand', 'ico-xs') + '<span>' + (open ? t('收起回复') : t('展开全部 ') + reps.length + t(' 条回复')) + '</span>';
-          foldBtn.addEventListener('click', () => { open = !open; unfolded[c.id] = open; draw(); });
+          foldBtn.addEventListener('click', () => {
+            open = !open; unfolded[c.id] = open; draw();
+            wrap.classList.remove('replies-toggle-in'); void wrap.offsetWidth; wrap.classList.add('replies-toggle-in');
+          });
           wrap.appendChild(foldBtn);
         }
       };
       draw();
-      listBox.appendChild(wrap);
+      thread.appendChild(wrap);
     });
     if (st.shown < roots.length) {
       const more = document.createElement('button');
@@ -476,16 +556,37 @@ export async function renderComments(container, workId, targetType) {
       more.addEventListener('click', () => { st.shown = roots.length; paint(); });
       listBox.appendChild(more);
     }
+    if (opts && (opts.newId || opts.unfoldParent)) {
+      const cidWanted = opts.newId ? Number(opts.newId) : 0;
+      let target = cidWanted ? listBox.querySelector('.comment[data-cid="' + cidWanted + '"]') : null;
+      if (!target && opts.unfoldParent) {
+        const parentNode = listBox.querySelector('.cmt-thread[data-tid="' + opts.unfoldParent + '"]');
+        if (parentNode) {
+          const subs = parentNode.querySelectorAll('.replies .comment');
+          target = subs.length ? subs[subs.length - 1] : parentNode.querySelector('.comment');
+        }
+      }
+      if (target) {
+        target.classList.add('cmt-enter', 'cmt-flash');
+        setTimeout(function () {
+          try { target.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+        }, 60);
+        setTimeout(function () { target.classList.remove('cmt-flash'); }, 2000);
+      }
+      const tot = container.querySelector('#cmtTotal');
+      if (tot && opts.newId && !opts.unfoldParent) { dfxTweenNum(tot, st.total, 340); tot.dataset.num = String(st.total); }
+    }
   }
 
-  async function refresh(showSkeleton) {
+  async function refresh(showSkeleton, opts) {
+    opts = opts || {};
     if (showSkeleton) { listBox.innerHTML = '<div class="skeleton" style="height:44px"></div>'; }
     try {
       const d = await api('comments', 'list', { work_id: workId, target_type: ttype }, showSkeleton ? {} : { silent: true });
       st.roots = d.comments || [];
       st.total = Number(d.total || 0);
       if (st.shown < PAGE) { st.shown = PAGE; }
-      paint();
+      paint(opts);
       const tot = container.querySelector('#cmtTotal');
       if (tot) { tot.textContent = st.total; }
     } catch (e) {
@@ -591,6 +692,62 @@ function commentReject(host, text, content, onPass) {
   });
 }
 
+/* ---------- 细节动效工具（零外部依赖、一次性动画、播完自清理） ---------- */
+function dfxTweenNum(el, to, dur) {
+  if (!el) { return; }
+  const target = Number(to) || 0;
+  if (el._dfxRaf) { cancelAnimationFrame(el._dfxRaf); el._dfxRaf = null; }
+  const from = el.dataset.num !== undefined ? (Number(el.dataset.num) || 0) : (parseInt(el.textContent, 10) || 0);
+  el.dataset.num = String(target);
+  if (from === target || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+    el.textContent = String(target); return;
+  }
+  const t0 = performance.now(); const d = dur || 320;
+  const step = function (now) {
+    const k = Math.min(1, (now - t0) / d);
+    const ease = 1 - Math.pow(1 - k, 3);
+    el.textContent = String(Math.round(from + (target - from) * ease));
+    if (k < 1) { el._dfxRaf = requestAnimationFrame(step); }
+    else { el._dfxRaf = null; el.textContent = String(target); }
+  };
+  el._dfxRaf = requestAnimationFrame(step);
+}
+
+/** 一次性粒子飞散（挂在 body 上 fixed 定位，避免被卡片 overflow 裁切；不画扩散光环） */
+function dfxBurst(anchor) {
+  try {
+    if (!anchor || !anchor.getBoundingClientRect) { return; }
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { return; }
+    const r = anchor.getBoundingClientRect();
+    const layer = document.createElement('div');
+    layer.className = 'dfx-burst';
+    layer.setAttribute('aria-hidden', 'true');
+    layer.style.left = (r.left + r.width * 0.5) + 'px';
+    layer.style.top = (r.top + Math.min(r.height * 0.5, 22)) + 'px';
+    const cols = ['var(--accent)', '#f59e0b', 'var(--accent)', '#38bdf8', 'var(--accent)', '#f472b6', '#f59e0b', 'var(--accent)'];
+    for (let i = 0; i < 8; i++) {
+      const ang = (Math.PI * 2 * i) / 8 - Math.PI / 2 + (i % 2 ? 0.18 : -0.12);
+      const dist = 26 + (i % 3) * 9;
+      const dot = document.createElement('i');
+      if (i % 3 === 1) { dot.className = 'sq'; }
+      dot.style.setProperty('--dx', (Math.cos(ang) * dist).toFixed(1) + 'px');
+      dot.style.setProperty('--dy', (Math.sin(ang) * dist - 8).toFixed(1) + 'px');
+      dot.style.setProperty('--clr', cols[i]);
+      layer.appendChild(dot);
+    }
+    document.body.appendChild(layer);
+    setTimeout(function () { if (layer.parentNode) { layer.remove(); } }, 640);
+  } catch (e) {}
+}
+
+function dfxReplayClass(el, cls, ms) {
+  if (!el) { return; }
+  el.classList.remove(cls);
+  void el.offsetWidth;
+  el.classList.add(cls);
+  setTimeout(function () { el.classList.remove(cls); }, ms || 700);
+}
+
 function commentNode(c, workId, reload, ttype) {
   const box = document.createElement('div');
   box.className = 'comment' + (c._sub ? ' sub' : '');
@@ -613,10 +770,10 @@ function commentNode(c, workId, reload, ttype) {
         + (canModerate() ? ' · <button class="link" data-act="unflag" style="border:0;background:0;font-size:12px;color:inherit;text-decoration:underline">' + IC('action.close', 'ico-xs') + '<span>取消标注</span></button>' : '')
         + '</span>' : ''}
       <span class="ops">
-        <button data-act="like">${IC('action.vote', 'ico-xs')}<span>赞 ${c.likes || 0}</span></button>
-        ${canPost() ? `<button data-act="reply" data-user="${esc(c.username)}">${IC('action.reply', 'ico-xs')}<span>回复</span></button>` : ''}
-        ${(c.mine || canModerate()) ? '<button data-act="del">' + IC('action.delete', 'ico-xs') + '<span>删除</span></button>' : ''}
-        ${canModerate() ? `<button data-act="block" data-on="${c.blocked ? 1 : 0}">${IC('action.report', 'ico-xs')}<span>${c.blocked ? '取消屏蔽' : t('屏蔽')}</span></button>` : ''}
+        <button type="button" data-act="like" class="cmt-like${c.liked ? ' liked' : ''}">${IC('action.like', 'ico-xs')}<span class="like-t">赞 <b class="like-n" data-num="${c.likes || 0}">${c.likes || 0}</b></span></button>
+        ${canPost() ? `<button type="button" data-act="reply" data-user="${esc(c.username)}">${IC('action.reply', 'ico-xs')}<span>回复</span></button>` : ''}
+        ${(c.mine || canModerate()) ? '<button type="button" data-act="del">' + IC('action.delete', 'ico-xs') + '<span>删除</span></button>' : ''}
+        ${canModerate() ? `<button type="button" data-act="block" data-on="${c.blocked ? 1 : 0}">${IC(c.blocked ? 'action.unblock' : 'action.block', 'ico-xs')}<span>${c.blocked ? '取消屏蔽' : t('屏蔽')}</span></button>` : ''}
       </span>
     </span>`;
 
@@ -627,6 +784,7 @@ function promptReply(toName) {
   return new Promise(resolve => {
     const scrim = document.getElementById('dialogScrim');
     const box = document.getElementById('dialog');
+    box.className = 'dialog glass';
     box.innerHTML = `<h3>回复${toName ? ' ' + esc(toName) : ''}</h3>
       <div class="field"><textarea class="input" id="rpText" maxlength="300" placeholder="${t('写下回复…')}"></textarea></div>
       <div class="dialog-actions"><button class="btn-ghost" data-r="0">${IC('action.close', 'ico-sm')}<span>取消</span></button><button class="btn" data-r="1">${IC('action.send', 'ico-sm')}<span>发送</span></button></div>`;

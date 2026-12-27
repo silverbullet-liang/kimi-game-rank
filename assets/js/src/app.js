@@ -189,6 +189,28 @@ function routeKeyOf(name, sub, params) {
 /* 替换 #view 的内容：内核对 replaceChildren 的支持不一 —— 旧内核缺失时调用会抛
    「replaceChildren is not a function」，整页切换随之失败（监控里已收到此类上报）。
    能用则用，不能用退回「逐个移除 + 追加」的等效写法。 */
+/** 切屏后首批卡片错峰浮入：仅加一次短动画类，播完即移除，不影响后续交互 */
+function staggerEnter(root) {
+  try {
+    if (!root || !root.querySelectorAll) { return; }
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { return; }
+    const nodes = root.querySelectorAll('.rank-list .rank-item, .card, .shot, .theme-card');
+    const n = Math.min(nodes.length, 10);
+    for (let i = 0; i < n; i++) {
+      const el = nodes[i];
+      el.style.setProperty('--stg', String(i));
+      el.classList.add('stg-in');
+    }
+    if (n > 0) {
+      setTimeout(function () {
+        for (let i = 0; i < n; i++) {
+          if (nodes[i]) { nodes[i].classList.remove('stg-in'); nodes[i].style.removeProperty('--stg'); }
+        }
+      }, 900);
+    }
+  } catch (e) {}
+}
+
 function setViewNode(el, node) {
   if (typeof el.replaceChildren === 'function') { el.replaceChildren(node); return; }
   while (el.firstChild) { el.removeChild(el.firstChild); }
@@ -225,6 +247,7 @@ async function route(navType) {
       ++routeSeq;                               // 使进行中的渲染作废
       setViewNode(view, hit.node);
       view.scrollTop = hit.scrollTop || 0;
+      staggerEnter(view);
       cacheTouch(key);
       scrollKey = key;                          // 恢复后滚动位置继续写回缓存
       if (typeof hit.node.__onResume === 'function') {
@@ -266,6 +289,7 @@ async function route(navType) {
     setViewNode(view, holder);
     view.scrollTop = 0;
   });
+  staggerEnter(view);
 
   // 4) 记住滚动位置，供返回时原样恢复
   scrollKey = key;

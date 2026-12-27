@@ -57,10 +57,10 @@ export async function renderRank(container, ctx) {
       <span>搜索「<b>${esc(q)}</b>」的结果</span>
       <button class="link" id="clearSearch" style="border:0;background:0">${IC('action.close', 'ico-xs')}<span>清除搜索</span></button>
     </div>` : ''}
-    <div class="seg" id="boardSeg"><span class="ic-slot seg-lead" data-ic="field.sort"><svg viewBox="0 0 24 24" class="ic"><path d="M3 6h13v2H3V6zm0 5h10v2H3v-2zm0 5h7v2H3v-2zM17 8l4 4h-3v6h-2v-6h-3l4-4z"/></svg></span>${BOARDS.map(b => `<button data-b="${b.k}" class="${b.k === board ? 'on' : ''}">${b.name}</button>`).join('')}</div>
-    <div class="cat-tabs" id="catTabs"><span class="ic-slot cat-lead" data-ic="field.filter"><svg viewBox="0 0 24 24" class="ic"><path d="M3 5h18l-7 8v6l-4 2v-8L3 5z"/></svg></span>
-      <button class="cat-tab ${cat === 'all' ? 'on' : ''}" data-c="all"><span class="n" id="cntAll">·</span><span>全部</span></button>
-      ${CATS.map(c => `<button class="cat-tab ${cat === c.k ? 'on' : ''}" data-c="${c.k}"><span class="n" data-cnt="${c.k}">·</span><span>${c.name}</span></button>`).join('')}
+    <div class="seg seg-sliding" id="boardSeg"><span class="seg-thumb" aria-hidden="true"></span>${BOARDS.map(b => `<button data-b="${b.k}" class="${b.k === board ? 'on' : ''}">${b.name}</button>`).join('')}</div>
+    <div class="cat-tabs" id="catTabs">
+      <button class="cat-tab ${cat === 'all' ? 'on' : ''}" data-c="all"><span>${t('全部')}</span><span class="n" id="cntAll">0</span></button>
+      ${CATS.map(c => `<button class="cat-tab ${cat === c.k ? 'on' : ''}" data-c="${c.k}"><span>${c.name}</span><span class="n" data-cnt="${c.k}">0</span></button>`).join('')}
     </div>
     <div class="rank-list" id="rankList"></div>
     <div class="rank-more" id="rankMoreBox">
@@ -161,10 +161,26 @@ export async function renderRank(container, ctx) {
     api('site', 'bootstrap', null, { silent: true }).then(d => paintCounts(d && d.categories)).catch(() => {});
   }
 
-  container.querySelector('#boardSeg').addEventListener('click', e => {
+  const boardSegEl = container.querySelector('#boardSeg');
+  const syncBoardSegThumb = () => {
+    if (!boardSegEl || !boardSegEl.isConnected) return;
+    const on = boardSegEl.querySelector('button.on');
+    const th = boardSegEl.querySelector('.seg-thumb');
+    if (!on || !th) return;
+    th.style.width = on.offsetWidth + 'px';
+    th.style.transform = 'translateX(' + on.offsetLeft + 'px)';
+  };
+  requestAnimationFrame(syncBoardSegThumb);
+  const onSegResize = () => {
+    if (!boardSegEl.isConnected) { window.removeEventListener('resize', onSegResize); return; }
+    syncBoardSegThumb();
+  };
+  window.addEventListener('resize', onSegResize, { passive: true });
+  boardSegEl.addEventListener('click', e => {
     const b = e.target.closest('[data-b]'); if (!b) return;
     board = b.dataset.b;
     container.querySelectorAll('#boardSeg button').forEach(x => x.classList.toggle('on', x === b));
+    syncBoardSegThumb();
     load(true);
   });
   const clearBtn = container.querySelector('#clearSearch');
@@ -237,19 +253,20 @@ function rankRow(w, rank) {
     <span class="medal ${medal}">${rank}</span>
     ${w.cover
       ? `<span class="thumb"><img src="${esc(w.cover)}" alt="" ${rank <= 4 ? 'loading="eager" fetchpriority="high"' : 'loading="lazy" fetchpriority="low"'} decoding="async" referrerpolicy="no-referrer" draggable="false"></span>`
-      : '<span class="thumb ph" aria-hidden="true"></span>'}
+      : `<span class="thumb ph" aria-hidden="true">${IC('nav.total', 'ico-sm')}</span>`}
     <span class="rank-main">
       <span class="rank-title">${esc(w.title)}</span>
       <span class="rank-meta">
         <span class="chip">${esc(w.category_name)}</span>
-        <span>${esc(w.author)}${userHonours(w.author)}</span>
-        <span>口碑 ${w.heat}</span>
+        <span class="meta-author">${esc(w.author)}${userHonours(w.author)}</span>
+        <span class="meta-heat">${IC('action.star', 'ico-xs')}<span>口碑 ${w.heat}</span></span>
       </span>
     </span>
     <span class="rank-score">
       <span class="rating r-${esc(w.rating)}">${esc(w.rating)}</span>
       <span class="total">${w.total}</span>
-    </span>`;
+    </span>
+    <span class="rank-go" aria-hidden="true">${IC('action.chevronRight', 'ico-xs')}</span>`;
   el.addEventListener('click', () => {
     pendingFocus = w.id;                           // 返回榜单时自动定位到这一条
     pendingFocusAt = Date.now();

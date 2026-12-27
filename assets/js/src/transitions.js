@@ -61,10 +61,23 @@ function reduceMotion() {
  * dir: 'fwd'（前进） | 'back'（返回）
  * update: 返回 Promise 或同步完成 DOM 更新的函数
  */
+/** 无 View Transitions 环境（或降级路径）下的 CSS 切屏过渡：滑入淡出完成后清理类名 */
+function cssRouteAnim(dir) {
+  var v = document.getElementById('view');
+  if (!v || reduceMotion()) { return; }
+  var cls = dir === 'back' ? 'view-anim-back' : 'view-anim-fwd';
+  v.classList.remove('view-anim-fwd', 'view-anim-back');
+  void v.offsetWidth;
+  v.classList.add(cls);
+  setTimeout(function () { v.classList.remove(cls); }, 460);
+}
+
 export async function runTransition(dir, update) {
   /* 文档隐藏时开转场必然被跳过，浏览器会以 InvalidStateError 拒绝 ready —— 直接走无动画切换 */
   if (!animOn || document.hidden || reduceMotion() || typeof document.startViewTransition !== 'function') {
+    var nativeOn = typeof document.startViewTransition === 'function' && animOn && !reduceMotion();
     await update();
+    if (!nativeOn && !document.hidden) { cssRouteAnim(dir); }
     return;
   }
   const root = document.documentElement;
@@ -90,7 +103,8 @@ export async function runTransition(dir, update) {
       await update();
     }
   } else {
-    await update();                                 // 原生 API 不可用：退化为无动画切换
+    await update();                                 // startViewTransition 抛错：走 CSS 过渡
+    cssRouteAnim(dir);
   }
   done();
 }

@@ -1135,9 +1135,9 @@ function bindThemeJson(box) {
         toast(t('云端保存失败，已在本机生效') + '：' + (e && e.message ? e.message : ''));
       }
     }
-    /* 自定义主题一律按液态玻璃呈现：皮肤不一致时写 cookie 并刷新一次 */
+    /* 自定义主题一律按玻璃拟态呈现：皮肤不一致时写 cookie 并刷新一次 */
     if (TJ.ensureSkin && TJ.ensureSkin()) {
-      toast(t('自定义主题统一使用「液态玻璃」风格，正在切换…'));
+      toast(t('自定义主题统一使用「玻璃拟态」风格，正在切换…'));
       setTimeout(function () { location.reload(); }, 500);
     }
   };

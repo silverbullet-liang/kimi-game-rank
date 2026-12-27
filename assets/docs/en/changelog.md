@@ -7,6 +7,50 @@ This site keeps evolving. Every version is recorded here — **what was added, w
 
 ---
 
+## 26.12.27.1 · 2026-12-27 (Crystal Breeze)
+
+### Appearance: Liquid Glass becomes Glassmorphism
+
+- The skin formerly called "Liquid Glass" is renamed to Glassmorphism in both name and description. Surfaces now rely on frosted translucency, soft light transmission and fine edge highlights; blue-purple gradients on buttons, the announcement bar, your own chat bubbles and the brand name are replaced with solid and tinted glass.
+- Cards, the top bar, bottom navigation, side drawer and dialogs share layered glass materials. Dialog backdrops are blurred more deeply, dark mode gains stronger top highlights and floating shadows, and contrast is improved for segmented buttons, category chips and secondary text.
+- The backdrop combines low-saturation warm and cool light blobs with a very faint fine grid, creating soft depth through frosted cards. MD3, Pixel, Sketch and Brutalist skins are unchanged.
+
+### Appearance: complete two-layer icons
+
+- Built-in icons across the site are redrawn as two-layer vector icons (crisp outline, soft backing tint and solid accents) for a more detailed and consistent look, while custom theme icons remain supported.
+- Added icons for like, block, unblock and chevron-right. Unranked covers without artwork get a placeholder icon, reputation shows a star, and ranking rows end with a navigation arrow.
+- The ranking segmented control now has four equal-width tabs with a sliding pill. Category filters become a single horizontally scrollable row of capsules with text first and a numeric badge after it, instead of wrapping untidily. On narrow screens author names stay on one line instead of wrapping vertically character by character.
+
+### Appearance: rebuilt work detail hero
+
+- Title, category, author and current rating now sit at the top of a single hero card in clear order.
+- The like button and vote-count capsule moved from the bottom of the page up into the first screen, within easy thumb reach.
+- The six-dimension radar chart now labels all six dimensions in Chinese and uses the theme accent color, paired with an animated total score, score-scale note and personal best capsule.
+- Six-dimension details are now glass tiles showing name, grade, score and a proportional progress bar. The back button and link button use matching glass pills.
+
+### Motion: smoother screen and tab transitions
+
+- Switching ranking boards now moves a sliding pill smoothly across tabs instead of jumping between buttons.
+- Browsers without native page transitions get a fade-and-rise screen transition when switching boards, chat, profile or opening a detail page.
+- On screen switches and back-cache restores, the first cards enter in a gentle stagger, working alongside the existing shared cover transition.
+
+### Motion: voting and comment feedback
+
+- Liking a work immediately switches between outline and solid double-layer hearts, rolls the vote number smoothly and releases small particles. A subtle bar indicates submission in progress and state rolls back on failure.
+- Comment likes now use a double-layer heart bounce with count sync, fixing an old bug where clicking replaced and hid the heart icon with plain text.
+- Posting comments and replies now updates silently without flashing loading skeletons: new items automatically expand their thread, scroll smoothly into view and highlight in. Reply dialogs use the new glass style, and deleting a comment plays a collapse fade before removal.
+
+### Motion: livelier chat sending
+
+- Sending a message makes the paper-plane icon fly out and return cleanly.
+- Your own world-chat messages appear optimistically with a gentle rise and a soft progress sheen, then settle smoothly once delivered. New bubbles pop in softly, and the first load brings messages in as a group.
+- AI private-chat sending and waiting bubbles gain soft entrance animations, and legacy spinning loading icons now breathe in opacity instead.
+
+### Configuration and maintenance
+
+- No new configuration keys are introduced. The site has used TiDB Cloud since 26.12.24.1, and replacing all files keeps your existing TiDB connection and certificate settings working.
+- The critical-file integrity manifest is refreshed, fixing false "file mismatch" reports in the admin integrity check after previous upgrades.
+
 ## 26.12.24.1 · 2026-12-24 (New Foundation)
 
 ### Configuration: database migrated to TiDB Cloud

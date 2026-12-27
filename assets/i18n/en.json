@@ -344,7 +344,7 @@
   "滚动到此处自动加载": "Scroll here to load more",
   "点击下方按钮完成验证": "Tap the button below to complete the check",
   "点击查看": "Tap to view",
-  "点赞作品": "Like works",
+  "点赞作品": "Like work",
   "现有用户已升级为副管理员": "The existing user is now a co-administrator",
   "用 Kimi App 扫码授权": "Scan with the Kimi App to authorise",
   "用心": "Effort",
@@ -1263,5 +1263,8 @@
   "全站源码以 AGPL-3.0 公开，欢迎查阅与自行部署。": "The whole codebase is public under AGPL-3.0; feel free to read it or deploy your own.",
   "仓库": "repository",
   "内测与交流群（元宝派）：": "Beta & community group (Yuanbao Pai): ",
-  "还没有元宝派？下载元宝，填入内测邀请码 20268 即可。": "No Yuanbao Pai yet? Install Yuanbao and use beta invite code 20268."
+  "还没有元宝派？下载元宝，填入内测邀请码 20268 即可。": "No Yuanbao Pai yet? Install Yuanbao and use beta invite code 20268.",
+  "玻璃拟态": "Glassmorphism",
+  "磨砂透光 · 柔光层叠": "Frosted clarity · Soft layered light",
+  "自定义主题统一使用「玻璃拟态」风格，正在切换…": "Custom themes use the Glassmorphism style — switching…"
 }
