@@ -422,3 +422,37 @@ html[data-skin="md3"] .banwarn { border-radius: var(--mdui-shape-corner-large, 1
 html[data-skin="md3"] .typing { color: rgb(var(--mdui-color-on-surface-variant, 73, 69, 78)); }
 /* 取景框四角：叠在实时画面上，白色固定 */
 html[data-skin="md3"] .scan-frame i { border-color: #fff; }
+
+
+/* ---------- MD3_GLASS_REBUILD_COMPONENTS：26.12.27 新交互组件在 MD3 下的显式适配 ---------- */
+html[data-skin="md3"] .vote-bar {
+  background: rgb(var(--mdui-color-surface-container));
+  border-color: transparent;
+}
+html[data-skin="md3"] .vote-count-pill {
+  background: rgb(var(--mdui-color-surface-container-highest));
+  border-color: transparent;
+}
+html[data-skin="md3"] .dh-rating-box {
+  background: rgb(var(--mdui-color-surface-container-high));
+  border-color: transparent;
+}
+html[data-skin="md3"] .ss-peak-pill {
+  background: rgb(var(--mdui-color-surface-container-high));
+  border-color: transparent;
+}
+html[data-skin="md3"] .detail-hero .dim,
+html[data-skin="md3"] .dim {
+  background: rgb(var(--mdui-color-surface-container-low));
+  border-color: transparent;
+}
+html[data-skin="md3"] .btn-wave i { background: currentColor; }
+html[data-skin="md3"] .cmt-enter, html[data-skin="md3"] .form-sent { border-radius: 16px; }
+html[data-skin="md3"] .msg.pending .bubble {
+  background: rgb(var(--mdui-color-surface-container-high));
+}
+html[data-skin="md3"] .dfx-burst i { background: var(--clr, rgb(var(--mdui-color-primary))); }
+html[data-skin="md3"] .dfx-burst i.sq { border-radius: 2px; background: var(--clr, rgb(var(--mdui-color-primary))); }
+
+html[data-skin="md3"] .mv-play { color: #fff; }
+html[data-skin="md3"] .mv-play svg { fill: currentColor; }

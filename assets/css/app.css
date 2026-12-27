@@ -45,6 +45,12 @@
   --ok: #1a7f37;
   --warn: #d97706;
   --danger: #dc2626;
+  --clr: var(--accent);
+  --di: 0;
+  --dx: 0px;
+  --dy: 0px;
+  --ri: 0;
+  --stg: 0ms;
 }
 
 /* iOS 彩色主题：控件分色 */
