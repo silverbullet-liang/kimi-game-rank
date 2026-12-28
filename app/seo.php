@@ -57,7 +57,7 @@ function seo_is_mirror(): bool
 /** 已知界面名（内部标识；新增页面必须同时加到 app.js 的 KNOWN 与这里） */
 function seo_route_names(): array
 {
-    return array('rank','detail','chat','mine','login','submit','doc','panel','monitor',
+    return array('home','rank','detail','chat','mine','login','submit','doc','panel','monitor',
                  'feedback','about','violation','discipline','history','incident','today','theme','claim','thanks');
 }
 
@@ -69,6 +69,7 @@ function seo_route_names(): array
 function seo_route_segments(): array
 {
     return array(
+        'home'       => 'home',
         'rank'       => 'rankings',
         'detail'     => 'works',
         'chat'       => 'world',   // 主机 WAF 拦截含 chat 的路径，对外改用 world
@@ -345,6 +346,10 @@ function seo_meta_for(array $route): array
         $title = '铭记历史 · 攻击事件档案 · ' . $site;
         $desc  = '本站被攻击的记录：每一次的时间线、影响范围、已查明的链路与仍未查清的部分，全部公开。';
         $type  = 'article';
+    } elseif ($name === 'home') {
+        $canon = seo_abs('home');
+        $title = '首页 · 个性化推流（研发中） · ' . $site;
+        $desc  = $site . ' 首页：个性化作品推流正在研发中，也可直接进入榜单浏览全部六维评分作品。';
     } elseif ($name === 'about') {
         $canon = seo_abs('about');
         $title = '关于 · ' . $site;

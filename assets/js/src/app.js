@@ -11,6 +11,7 @@ import { I, T, icon } from './icons.js';
 import { startEggs } from './eggs.js';
 import { cacheGet, cacheSet, cacheTouch, cachePrev, runTransition, enablePredictiveBack, setNavAnim } from './transitions.js';
 
+import { renderHome } from './pages/home.js';
 import { renderRank, PAGE_SIZE } from './pages/rank.js';
 import { renderToday } from './pages/today.js';
 import { renderThanks } from './pages/thanks.js';
@@ -45,9 +46,10 @@ view.addEventListener('scroll', function () {
  * 路由
  * ============================================================ */
 /** 主 Tab 页面（不需要返回按钮） */
-const MAIN_TABS = { rank: 1, chat: 1, mine: 1 };
+const MAIN_TABS = { home: 1, rank: 1, submit: 1, chat: 1, mine: 1 };
 
 const routes = {
+  home: renderHome,
   rank: renderRank,
   detail: renderDetail,
   chat: renderLobby,
@@ -109,7 +111,7 @@ const SENSITIVE_PAGES = ['panel'];
 
 function readRoute() {
   if (location.hash && location.hash.length > 1) { return location.hash; }   // 旧式 #/ 链接优先
-  const KNOWN = ['rank', 'detail', 'chat', 'mine', 'login', 'submit', 'doc', 'panel', 'monitor', 'feedback', 'about', 'violation', 'discipline', 'history', 'incident', 'today', 'theme', 'thanks', 'claim'];
+  const KNOWN = ['home', 'rank', 'detail', 'chat', 'mine', 'login', 'submit', 'doc', 'panel', 'monitor', 'feedback', 'about', 'violation', 'discipline', 'history', 'incident', 'today', 'theme', 'thanks', 'claim'];
 
   /* 主路径：/rank 、/detail/12 、/doc/入榜规则 */
   let path = location.pathname;
@@ -315,9 +317,83 @@ function updateBackBtn(name) {
 }
 
 function setActiveTab(name) {
-  const map = { rank: 'rank', detail: 'rank', chat: 'chat', mine: 'mine', panel: 'mine', monitor: 'mine', login: 'mine', feedback: 'mine', doc: 'mine' };
+  const map = { home: 'home', rank: 'rank', detail: 'rank', chat: 'chat', mine: 'mine', panel: 'mine', monitor: 'mine', login: 'mine', feedback: 'mine', doc: 'mine', submit: 'fab' };
   const tab = map[name] || 'rank';
-  document.querySelectorAll('.tabbar .tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
+  document.querySelectorAll('.tabbar .tab').forEach(el => {
+    const on = el.dataset.tab === tab;
+    el.classList.toggle('active', on);
+    if (el.dataset.tab === 'fab') {
+      const lb = on ? t('收起提交页') : t('添加作品');
+      el.setAttribute('aria-label', lb);
+      el.setAttribute('title', lb);
+      el.setAttribute('aria-expanded', on ? 'true' : 'false');
+    }
+  });
+}
+
+/* ---------- 居中「＋」作品添加按钮：点击放大并扩散成作品提交页；在提交页时加号变 ×，点击收起 ---------- */
+let fabAnimating = false;
+let fabOriginUrl = '';
+
+function fabRouteFallbackHash() {
+  return fabOriginUrl || (SITE_BASE ? SITE_BASE + '/' : '/');
+}
+
+function fabToggleSubmit() {
+  const fab = document.getElementById('tabFab');
+  if (currentPage === 'submit') {
+    /* 收起作品提交页：优先回到点击 ＋ 之前的页面 */
+    if (fabAnimating) return;
+    const dest = fabOriginUrl;
+    fabOriginUrl = '';
+    if (dest && location.pathname + location.search !== dest) {
+      history.pushState({ route: 'fab-close' }, '', dest);
+      route('replace');
+    } else {
+      navigate('#/rank');
+    }
+    return;
+  }
+
+  if (fabAnimating) return;
+  fabOriginUrl = location.pathname + location.search;
+
+  const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!fab || reduced) { navigate('#/submit'); return; }
+
+  fabAnimating = true;
+  try { fab.classList.remove('fab-burst'); void fab.offsetWidth; fab.classList.add('fab-burst'); } catch (e) {}
+
+  /* 从按钮圆心扩散的圆形玻璃幕布：铺满全屏的同时下方完成 submit 渲染，随后淡出 */
+  const r = fab.querySelector('.fab-circle') ? fab.querySelector('.fab-circle').getBoundingClientRect() : fab.getBoundingClientRect();
+  const cx = Math.round(r.left + r.width / 2);
+  const cy = Math.round(r.top + r.height / 2);
+  const dark = document.documentElement.dataset.theme === 'dark';
+  const veil = document.createElement('div');
+  veil.className = 'fab-morph-veil' + (dark ? ' dark' : '');
+  veil.setAttribute('aria-hidden', 'true');
+  veil.style.clipPath = 'circle(' + Math.max(28, Math.round(r.width / 2)) + 'px at ' + cx + 'px ' + cy + 'px)';
+  document.body.appendChild(veil);
+  void veil.offsetWidth;
+  veil.classList.add('go');
+  veil.style.clipPath = 'circle(150vmax at ' + cx + 'px ' + cy + 'px)';
+
+  let done = false;
+  const finish = () => {
+    if (done) return;
+    done = true;
+    fabAnimating = false;
+    if (veil.parentNode) veil.parentNode.removeChild(veil);
+  };
+  setTimeout(() => {
+    navigate('#/submit');
+  }, 180);
+  setTimeout(() => { veil.classList.add('fade'); }, 380);
+  setTimeout(finish, 640);
+  window.addEventListener('popstate', function onPop() {
+    window.removeEventListener('popstate', onPop);
+    finish();
+  });
 }
 
 /* ============================================================
@@ -428,7 +504,10 @@ function closeSearch() { searchPanel.hidden = true; }
  * ============================================================ */
 function bindEvents() {
   document.querySelectorAll('.tabbar .tab').forEach(t => {
-    on(t, 'click', () => navigate(t.dataset.route));
+    on(t, 'click', () => {
+      if (t.dataset.tab === 'fab') { fabToggleSubmit(); return; }
+      navigate(t.dataset.route);
+    });
   });
   on($('btnMenu'), 'click', openDrawer);
   on(drawerScrim, 'click', closeDrawer);

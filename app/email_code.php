@@ -28,6 +28,12 @@ function email_code_len(): int
     return 6;
 }
 
+/** 验证码用途归一：绑定邮箱 / 登录 / 注销账号，其它一律按绑定处理 */
+function email_code_purpose_norm(string $p): string
+{
+    return in_array($p, array('bind', 'login', 'deactivate'), true) ? $p : 'bind';
+}
+
 function email_code_hash(string $code, string $emailNorm): string
 {
     return hash('sha256', $code . '|' . $emailNorm . '|' . (string)cfg('secrets.cron_key', 'kimgr'));
@@ -44,6 +50,11 @@ function email_code_body(string $lang, string $purpose, string $code, int $ttlMi
 {
     $site = email_site_name();
     if ($lang === 'en') {
+        if ($purpose === 'deactivate') {
+            return array('Account closure code · ' . $site,
+                'Use this code to confirm closing your account on ' . $site . '.',
+                'The code expires in ' . $ttlMin . ' minutes and can be used once. After closure you can no longer sign in; your public works and comments stay on record. If this was not you, change your password and ignore this mail.');
+        }
         if ($purpose === 'login') {
             return array('Sign-in code · ' . $site,
                 'Use this code to sign in to ' . $site . '.',
@@ -54,6 +65,11 @@ function email_code_body(string $lang, string $purpose, string $code, int $ttlMi
             'The code expires in ' . $ttlMin . ' minutes and can be used once. If you did not request it, ignore this mail — your account stays unchanged.');
     }
     if ($lang === 'ja') {
+        if ($purpose === 'deactivate') {
+            return array('アカウント削除コード · ' . $site,
+                'このコードで ' . $site . ' のアカウント削除を確定します。',
+                '有効期限は ' . $ttlMin . ' 分、1 回のみ使用できます。削除後はログインできなくなりますが、公開作品とコメントは残ります。心当たりがない場合はパスワードを変更し、このメールを破棄してください。');
+        }
         if ($purpose === 'login') {
             return array('ログインコード · ' . $site,
                 'このコードで ' . $site . ' にログインします。',
@@ -62,6 +78,11 @@ function email_code_body(string $lang, string $purpose, string $code, int $ttlMi
         return array('メールアドレスの確認 · ' . $site,
             'このコードで、このアドレスを ' . $site . ' のアカウントに登録します。',
             '有効期限は ' . $ttlMin . ' 分、1 回のみ使用できます。心当たりがない場合はこのメールを破棄してください。アカウントは変更されません。');
+    }
+    if ($purpose === 'deactivate') {
+        return array('注销账号验证码 · ' . $site,
+            '用这组验证码确认注销你在' . $site . '的账号。',
+            '验证码 ' . $ttlMin . ' 分钟内有效，且只能使用一次。注销后账号将无法再登录，你公开发布的作品与评论会保留。如非本人操作，请忽略此邮件并尽快修改密码。');
     }
     if ($purpose === 'login') {
         return array('登录验证码 · ' . $site,
@@ -91,12 +112,12 @@ function email_code_send(string $email, string $purpose, int $uid = 0, string $l
     $email = trim($email);
     if (!mail_valid($email)) { fail(400, '邮箱格式看着不太对，请检查一下'); }
     if (!email_ready()) { fail(503, '邮箱功能暂未开放'); }
-    $purpose = ($purpose === 'login') ? 'login' : 'bind';
+    $purpose = email_code_purpose_norm($purpose);
     $norm = mail_norm($email);
 
     /* 绑定：邮箱已被别人占用就直接说清楚（这条不算账号枚举——对方必须已经绑过才成立） */
     if ($purpose === 'bind') {
-        $owner = db_one('SELECT id FROM users WHERE email_norm = ? LIMIT 1', array($norm));
+        $owner = db_one('SELECT id FROM users WHERE email_norm = ? AND is_deleted = 0 LIMIT 1', array($norm));
         if ($owner !== null && (int)(isset($owner['id']) ? $owner['id'] : 0) !== $uid) {
             if ($uid > 0) {
                 /* 已登录：明确告知，他需要知道该换哪个邮箱 */
@@ -107,7 +128,7 @@ function email_code_send(string $email, string $purpose, int $uid = 0, string $l
         }
     } else {
         /* 登录：邮箱没绑过任何账号就不发信，但对外一律回同一句话（不暴露账号是否存在） */
-        $owner = db_one('SELECT id FROM users WHERE email_norm = ? LIMIT 1', array($norm));
+        $owner = db_one('SELECT id FROM users WHERE email_norm = ? AND is_deleted = 0 LIMIT 1', array($norm));
         if ($owner === null) { return array('ok' => true, 'ttl' => email_code_ttl(), 'sent' => false); }
     }
 
@@ -157,7 +178,7 @@ function email_code_check(string $email, string $purpose, string $code): array
     if (!email_ready()) { return array('ok' => false, 'reason' => 'not_ready'); }
 
     $row = db_one('SELECT * FROM email_codes WHERE email_norm = ? AND purpose = ? ORDER BY id DESC LIMIT 1',
-        array($norm, $purpose === 'login' ? 'login' : 'bind'));
+        array($norm, email_code_purpose_norm($purpose)));
     if ($row === null) { return array('ok' => false, 'reason' => 'no_code'); }
     if (strtotime((string)$row['expires_at'] . ' UTC') < time()) {
         db_exec('DELETE FROM email_codes WHERE id = ?', array((int)$row['id']));
@@ -178,7 +199,7 @@ function email_code_check(string $email, string $purpose, string $code): array
 function email_code_consume(string $email, string $purpose)
 {
     db_exec('DELETE FROM email_codes WHERE email_norm = ? AND purpose = ?',
-        array(mail_norm($email), $purpose === 'login' ? 'login' : 'bind'));
+        array(mail_norm($email), email_code_purpose_norm($purpose)));
 }
 
 /**
@@ -192,7 +213,7 @@ function email_bind_apply(int $uid, string $email): array
     if (!mail_valid($email)) { fail(400, '邮箱格式看着不太对，请检查一下'); }
     $norm = mail_norm($email);
 
-    $owner = db_one('SELECT id, username FROM users WHERE email_norm = ? LIMIT 1', array($norm));
+    $owner = db_one('SELECT id, username FROM users WHERE email_norm = ? AND is_deleted = 0 LIMIT 1', array($norm));
     if ($owner !== null && (int)$owner['id'] !== $uid) { fail(409, '这个邮箱已经绑在别的账号上了'); }
 
     $old = db_one('SELECT email FROM users WHERE id = ? LIMIT 1', array($uid));
@@ -226,14 +247,15 @@ function user_row_by_identifier(string $identifier)
 {
     $id = trim($identifier);
     if ($id === '' || mb_strlen($id, 'UTF-8') > 190) { return null; }
+    $act = col_ok('users', 'is_deleted') ? ' AND is_deleted = 0' : '';
     if (strpos($id, '@') !== false) {
         if (!col_ok('users', 'email_norm')) { return null; }
-        return db_one('SELECT * FROM users WHERE email_norm = ? LIMIT 1', array(mail_norm($id)));
+        return db_one('SELECT * FROM users WHERE email_norm = ?' . $act . ' LIMIT 1', array(mail_norm($id)));
     }
-    $u = db_one('SELECT * FROM users WHERE username_norm = ? LIMIT 1', array(norm_username($id)));
+    $u = db_one('SELECT * FROM users WHERE username_norm = ?' . $act . ' LIMIT 1', array(norm_username($id)));
     if ($u !== null) { return $u; }
     if (preg_match('/^[A-Za-z0-9]{8}$/', $id) && col_ok('users', 'uid8')) {
-        return db_one('SELECT * FROM users WHERE uid8 = ? LIMIT 1', array($id));
+        return db_one('SELECT * FROM users WHERE uid8 = ?' . $act . ' LIMIT 1', array($id));
     }
     return null;
 }
@@ -258,7 +280,7 @@ function user_login_by_code(string $email, string $code): array
             'no_code' => '验证码不正确');
         fail(401, isset($map[$chk['reason']]) ? $map[$chk['reason']] : '验证码不正确');
     }
-    $u = email_ready() ? db_one('SELECT * FROM users WHERE email_norm = ? LIMIT 1', array($norm)) : null;
+    $u = email_ready() ? db_one('SELECT * FROM users WHERE email_norm = ? AND is_deleted = 0 LIMIT 1', array($norm)) : null;
     if ($u === null) {
         login_mark($ip, false, $norm);
         timing_delay();

@@ -13,10 +13,12 @@
 | Submit a Work | Signed-in users | List your own work by picking it from the community; scan or paste your Kimi login; 2 per account per day — see section 11 |
 | World Chat | Signed-in users | A public chat room for the whole site — see section 5 |
 | AI assistant | Signed-in users | Questions, web reading, weather and time — see section 6 |
-| Account and "Mine" | Signed-in users | Check-in, quota, settings, profile — see section 7 |
+| Account and "Mine" | Signed-in users | Check-in, quota, settings, avatar, rename, account closure and profile — see section 7 |
 | Site emoji | Signed-in users | Emoji used in chat and comments — see section 8 |
 | Feedback | Everyone | Reports, complaints and rights claims — see section 9 |
 | Control panel | Administrators | Listing, scoring, operations — see section 10 |
+
+> The bottom bar has five tabs: "Home" (personalized feed entry, currently showing an "In Development" preview), "Rankings" (six-dimension rankings), a centered "+" add-work button (it enlarges and expands from its position into the submission page; inside the submission page the plus rotates into a close icon and tapping it again closes the page), "Chat", and "Mine".
 
 > Without signing in you browse as a **guest**: all leaderboards and work pages are readable, but you **cannot** post, like or use the AI chat. A guest can upgrade to an account from "Mine" at any time.
 
@@ -120,6 +122,7 @@ How to use it:
      - **Weekday rules (3)**: Mother's Day (2nd Sunday of May), Father's Day (3rd Sunday of June), Thanksgiving (4th Thursday of November);
      - **Multi-day window (1)**: China's National Day, 9/30–10/8; a single-day festival inside that window (Martyrs' Day on 9/30, Double Ninth in some years) takes precedence on its own day.
      - When two skins match the same day, the one earlier in the catalogue wins (for example 8/19 in years when it is both Doctors' Day and Qixi).
+   - **Account management**: change your avatar (upload a JPG/PNG/WebP photo cropped to a square, randomize a geometric icon, or restore the default) or rename yourself. "Close Account" soft-deletes the account (a database flag rather than physical row removal): public works and comments are kept, username and linked email are released, and the password hash and all login credentials are invalidated. You type a confirmation word and pass **either** your login password **or** an email code sent to your linked address; after closure the old account cannot sign in again (the owner admin account cannot self-close on the page);
    - **Profile**: avatar and profile card; after binding an email, an avatar icon derived from the email hash appears left of the address (the raw address is never sent to the avatar service);
    - **Feedback entry**: goes straight to "Feedback".
 7. **Signed-in devices**: an account keeps at most **3 devices** signed in at once. When a fourth signs in, the one idle longest is signed out automatically and you are told which one.

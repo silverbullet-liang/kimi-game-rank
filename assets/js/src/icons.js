@@ -92,6 +92,7 @@ const I = {
  * 主题 JSON 的 icons 字段用这些键做位置名。
  */
 const SLOT_KEYS = {
+  'tab.home': 'home', 'nav.home': 'home', 'action.home': 'home', 'nav.feed': 'sparkles', 'action.add': 'plus',
   'nav.total': 'rank', 'nav.vote': 'vote', 'nav.gods': 'crown', 'nav.cold': 'snow',
   'nav.chat': 'comment', 'nav.submit': 'plus', 'nav.mine': 'users', 'nav.help': 'doc',
   'nav.feedback': 'mail', 'nav.admin': 'shield', 'nav.monitor': 'activity', 'nav.today': 'info',
@@ -144,6 +145,8 @@ function T(slot, base) {
  * 仅替换「默认内置图标」；主题 JSON 覆盖的自定义 path / img / css 仍走 icon() 原路径。
  * ------------------------------------------------------------ */
 const DETAIL = {
+  home: '<path class="soft" d="M4 11.2L12 4l8 7.2V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/><g class="s"><path d="M3.4 11.1L12 3.8l8.6 7.3"/><path d="M5.6 9.6V20h4.3v-5.5h4.2V20h4.3V9.6"/></g>',
+  sparkles: '<path class="soft" d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><g class="s"><path d="M12 3.5l1.7 4.6 4.6 1.7-4.6 1.7L12 16.1l-1.7-4.6-4.6-1.7 4.6-1.7z"/><path d="M18.5 15.3l.7 1.9 1.9.7-1.9.7-.7 1.9-.7-1.9-1.9-.7 1.9-.7zM5 3.4l.55 1.35L6.9 5.3l-1.35.55L5 7.2l-.55-1.35L3.1 5.3l1.35-.55z"/></g>',
   rank: '<path class="soft" d="M7 4h10v5a5 5 0 0 1-10 0V4z"/><g class="s"><path d="M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 6H4.5v1.5A2.5 2.5 0 0 0 7 10M17 6h2.5v1.5A2.5 2.5 0 0 1 17 10M12 14v4M8.5 20h7M10 18h4"/></g>',
   play: '<path class="soft" d="M8 5.5v13l10.5-6.5z"/><g class="s"><path d="M8.2 5.4c0-.6.7-1 1.2-.6l10 6.6c.5.3.5.9 0 1.2l-10 6.6c-.5.4-1.2 0-1.2-.6V5.4z"/></g>',
   send: '<path class="soft" d="M20.5 3.5L3.5 10.8l6.8 3 2.8 6.7 7.4-17z"/><g class="s"><path d="M20.5 3.5L3.2 10.6c-.5.2-.4.9.1 1l6.6 2.3 2.3 6.6c.2.5.8.6 1 .1L21 4.3c.2-.5-.1-.8-.5-.8z"/><path d="M9.9 13.9l4.3-4.3"/></g>',

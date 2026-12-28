@@ -355,11 +355,18 @@ try {
 <?php endif; ?>
   </main>
 
-  <!-- 底部三栏 -->
-  <nav class="tabbar glass" id="tabbar">
+  <!-- 底部五栏：首页 · 榜单 · 居中＋投稿 · 对话 · 我的 -->
+  <nav class="tabbar glass tabbar-five" id="tabbar">
+    <button class="tab" data-tab="home" data-route="#/home">
+      <span class="ic-slot" data-ic="tab.home"><svg viewBox="0 0 24 24" class="ic"><path d="M3.5 10.6L12 3.5l8.5 7.1V20a.8.8 0 0 1-.8.8h-5v-6h-5.4v6h-5A.8.8 0 0 1 3.5 20z"/></svg></span>
+      <span data-i18n="首页">首页</span>
+    </button>
     <button class="tab" data-tab="rank" data-route="#/rank">
       <span class="ic-slot" data-ic="tab.rank"><svg viewBox="0 0 24 24" class="ic"><path d="M6 3h12v3h2a3 3 0 0 1 0 6h-1.2A6 6 0 0 1 13 16.9V19h3v2H8v-2h3v-2.1A6 6 0 0 1 5.2 12H4a3 3 0 0 1 0-6h2V3zm0 5H4a1 1 0 0 0 0 2h2V8zm14 0h-2v2h2a1 1 0 0 0 0-2z"/></svg></span>
       <span data-i18n="榜单">榜单</span>
+    </button>
+    <button class="tab tab-fab" data-tab="fab" id="tabFab" data-route="#/submit" aria-label="添加作品" title="添加作品">
+      <span class="fab-circle"><svg class="fab-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>
     </button>
     <button class="tab" data-tab="chat" data-route="#/chat">
       <span class="ic-slot" data-ic="tab.chat"><svg viewBox="0 0 24 24" class="ic"><path d="M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9l-5 4V6a2 2 0 0 1 2-2z"/></svg></span>

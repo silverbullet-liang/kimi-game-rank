@@ -7,6 +7,43 @@ This site keeps evolving. Every version is recorded here — **what was added, w
 
 ---
 
+## 26.12.28.1 · 2026-12-28 (Fivefold Radiance)
+
+### Appearance: five-tab bottom bar and centered add-work button
+
+- The bottom bar now has five tabs: "Home", "Rankings", a centered "+" add-work button, "Chat", and "Mine", evenly spaced.
+- Tapping "+" enlarges the button and expands from its center into the work submission page. Inside the submission page the plus turns into a close icon, and tapping it again closes the page and returns to where you were.
+- The bar now uses a solid, opaque frosted surface with no dependence on backdrop blur, so scrolling text and icons never show through or mix with the tabs. Bottom scroll space was increased so the last card rests fully above the bar.
+
+### Appearance: personalized feed preview on Home
+
+- A new "Home" tab hosts the planned personalized feed (recommending works based on votes, bookmarks and browsing preferences).
+- While the feed is being built, Home shows a glassmorphism "In Development" preview with planned directions and quick buttons to Rankings and Chat. Visiting the home URL directly also works.
+
+### Appearance: account management and avatars on Mine
+
+- A new "Account Management" card appears on the Mine page, and tapping the profile picture also opens avatar settings.
+- Change your avatar by uploading a JPG, PNG or WebP image (automatically cropped to a square with a preview before confirming), by tapping "Randomize" to cycle through geometric icons, or by resetting to the default. The new avatar shows consistently in comments, chat and profile views.
+- Username editing is also grouped into the card (the pencil icon beside your name still works).
+
+### Security: self-service account closure (soft delete) and login protection
+
+- Self-service closure lets you verify either with your **login password** or with a **code sent to your linked email**, after typing a confirmation word.
+- Closure is a soft delete (flag only, no physical row removal): your public works, comments and messages stay on the site, while your username and linked email are released so others can later register or link them.
+- The password hash and every active login credential are invalidated immediately, and a sub-administrator's role is removed, so the closed account can no longer sign in.
+- Fixed an issue where mistyping the verification password or code during closure could be mistaken by the client for an expired session and log you out. Errors now show a message while keeping the dialog and your session open. The owner admin account cannot self-close on the page.
+
+### Documentation and localization
+
+- "Features", "User Agreement" and "Privacy Policy" in Chinese and English now describe the five-tab bar, avatar changes, self-service rename and self-service closure, replacing outdated statements that usernames could not change or closure was not self-service.
+- English and Japanese interface strings for all new features are included.
+
+### Configuration and maintenance
+
+- No new server configuration keys are introduced. The site continues using TiDB Cloud, and replacing all files keeps your existing connection and certificate settings.
+- After upgrading, the database automatically runs a small additive schema update (columns for the closure flag and avatar storage) without affecting existing data or requiring manual commands.
+- The critical-file integrity manifest is refreshed so the admin file check matches this release.
+
 ## 26.12.27.1 · 2026-12-27 (Crystal Breeze)
 
 ### Appearance: Liquid Glass becomes Glassmorphism

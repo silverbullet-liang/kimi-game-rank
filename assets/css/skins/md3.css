@@ -456,3 +456,22 @@ html[data-skin="md3"] .dfx-burst i.sq { border-radius: 2px; background: var(--cl
 
 html[data-skin="md3"] .mv-play { color: #fff; }
 html[data-skin="md3"] .mv-play svg { fill: currentColor; }
+
+
+/* ---------- 五 tab / 研发中首页 / 账号管理组件在 MD3 下的显式适配 ---------- */
+html[data-skin="md3"] .tab-fab .fab-circle { background: rgb(var(--mdui-color-primary)); color: rgb(var(--mdui-color-on-primary)); }
+html[data-skin="md3"] .tab-fab.active .fab-circle { background: rgb(var(--mdui-color-primary-container)); color: rgb(var(--mdui-color-on-primary-container)); }
+html[data-skin="md3"] .fab-morph-veil { background: rgb(var(--mdui-color-surface)); }
+html[data-skin="md3"] .feed-logo, html[data-skin="md3"] .feed-feat-ic { background: rgb(var(--mdui-color-primary-container)); color: rgb(var(--mdui-color-on-primary-container)); }
+html[data-skin="md3"] .feed-feat { background: rgb(var(--mdui-color-surface-container)); }
+html[data-skin="md3"] .dev-pill { background: rgb(var(--mdui-color-tertiary-container)); color: rgb(var(--mdui-color-on-tertiary-container)); }
+html[data-skin="md3"] .av-cam { background: rgb(var(--mdui-color-primary)); color: rgb(var(--mdui-color-on-primary)); }
+html[data-skin="md3"] .av-preview { background: rgb(var(--mdui-color-surface-container)); }
+html[data-skin="md3"] .av-file-panel { background: rgb(var(--mdui-color-surface-container)); }
+html[data-skin="md3"] .acct-row:hover { background: rgb(var(--mdui-color-surface-container)); }
+html[data-skin="md3"] .acct-ic { background: rgb(var(--mdui-color-primary-container)); color: rgb(var(--mdui-color-on-primary-container)); }
+html[data-skin="md3"] .deact-warn { background: rgb(var(--mdui-color-error-container)); color: rgb(var(--mdui-color-on-error-container)); }
+html[data-skin="md3"] .deact-seg { background: rgb(var(--mdui-color-surface-container-highest)); }
+html[data-skin="md3"] .deact-seg button.on { background: rgb(var(--mdui-color-surface)); color: rgb(var(--mdui-color-on-surface)); }
+
+html[data-skin="md3"] .dev-dot { background: rgb(var(--mdui-color-tertiary)); }

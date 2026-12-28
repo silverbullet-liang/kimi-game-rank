@@ -196,9 +196,9 @@ Under the Personal Information Protection Law and similar laws you have the righ
 
 - **Be informed and decide**: know and decide how your personal information is processed, and restrict or refuse particular processing.
 - **Access and copy**: see account information, AI usage and access records on the "Mine" page, and request a copy of your personal information.
-- **Correct and complete**: request correction of inaccurate information through "Feedback" (the username is a unique identifier and cannot be changed once created).
+- **Correct and complete**: change your username yourself under "Me → Account Management"; request correction of other inaccurate information through "Feedback".
 - **Delete**: delete your own comments and chat messages, and request deletion of personal information in the cases the law provides (for example the purpose has been fulfilled, you withdraw consent, or our processing is unlawful).
-- **Close the account**: apply to close it; afterwards we delete or anonymise the account and related data within a reasonable period.
+- **Close the account**: close it yourself under "Me → Account Management → Close Account" (verified by password or an email code, either one) or apply through "Feedback"; closure uses a soft-delete flag, keeps public works and comments, releases username and email and invalidates all login credentials, while other account identifiers and related data are handled under the retention and anonymisation rules of this section.
 - **Withdraw consent**: turn notifications off, turn visit history off, or sign out and continue as a guest. Withdrawal does not affect processing already carried out on the basis of consent.
 - **Portability**: where technically feasible and required by law, request transfer of your personal information to a controller you designate.
 - **Explanation**: ask us to explain our processing rules.

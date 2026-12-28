@@ -76,6 +76,19 @@ function current_identity()
         app_log('token_blacklist check failed: ' . $e->getMessage());
     }
 
+    /* 已注销（软删除）账号的既有令牌立即全部失效：注销后不再允许以该身份使用任何接口 */
+    if (($p['role'] === 'user' || $p['role'] === 'subadmin') && (int)(isset($p['uid']) ? $p['uid'] : 0) > 0) {
+        static $delCache = array();
+        $chkUid = (int)$p['uid'];
+        if (!array_key_exists($chkUid, $delCache)) {
+            try {
+                $rDel = db_one('SELECT is_deleted FROM users WHERE id = ? LIMIT 1', array($chkUid));
+                $delCache[$chkUid] = ($rDel === null || !empty($rDel['is_deleted'])) ? 1 : 0;
+            } catch (Throwable $e) { $delCache[$chkUid] = 0; }
+        }
+        if (!empty($delCache[$chkUid])) { return $cache = null; }
+    }
+
     $p['token'] = $tok;
     return $cache = $p;
 }
@@ -231,7 +244,36 @@ function current_user_row()
        用户既登不进来也拿不到封禁信息（连全屏说明都显示不出）。能做什么由 bootstrap
        的封禁守卫统一决定，不在这里拦。 */
     $u = db_one('SELECT * FROM users WHERE id = ? LIMIT 1', array($uid));
-    return $u === null ? null : $u;
+    return ($u === null || !empty($u['is_deleted'])) ? null : $u;
+}
+
+/**
+ * 账号软删除（假删除）：保留账号行与历史作品/评论署名，标记注销并释放唯一占用。
+ *  · username 展示名保留，历史署名不变；username_norm 改为唯一注销占位，原名可被重新注册
+ *  · 邮箱与邮箱归一值置 NULL（唯一索引允许多个 NULL），email_at 清空，密码哈希替换为随机摘要
+ *  · role 降为 user、副管理员关系与已登录设备记录清除；旧令牌由 current_identity() 的 is_deleted 检查拦截
+ */
+function user_soft_delete(int $uid, array $u): bool
+{
+    if ($uid <= 0 || !empty($u['is_deleted'])) { return false; }
+    $now = now_utc();
+    $delNorm = substr('__deleted_' . $uid . '_' . bin2hex(random_bytes(4)), 0, 64);
+    $deadHash = hash('sha256', bin2hex(random_bytes(32)) . '|deleted|' . $uid);
+    $oldAv = isset($u['avatar_img']) ? (string)$u['avatar_img'] : '';
+    $emNorm = isset($u['email_norm']) ? trim((string)$u['email_norm']) : '';
+
+    db_exec('UPDATE users SET is_deleted = 1, deleted_at = ?, role = ?, username_norm = ?, password_hash = ?, email = NULL, email_norm = NULL, email_at = NULL, avatar_img = ? WHERE id = ? AND is_deleted = 0',
+        array($now, 'user', $delNorm, $deadHash, '', $uid));
+
+    try { db_exec('DELETE FROM sub_admins WHERE user_id = ?', array($uid)); } catch (Throwable $e) { /* 表不存在时忽略 */ }
+    try { db_exec('DELETE FROM login_devices WHERE user_id = ?', array($uid)); } catch (Throwable $e) { /* 表不存在时忽略 */ }
+    if ($emNorm !== '') {
+        try { db_exec('DELETE FROM email_codes WHERE email_norm = ?', array($emNorm)); } catch (Throwable $e) { /* 忽略 */ }
+    }
+    if ($oldAv !== '' && function_exists('avatar_delete_file')) {
+        try { avatar_delete_file($oldAv); } catch (Throwable $e) { /* 文件清理失败不影响注销 */ }
+    }
+    return true;
 }
 
 /* ============================================================
@@ -468,6 +510,7 @@ function user_twofa_set(int $uid, bool $on, string $password): array
 /** 登录成功后的统一收尾：自动解封、记登录、发令牌 */
 function login_finish(array $u, bool $skipTwofa = false): array
 {
+    if (!empty($u['is_deleted'])) { fail(401, '用户名或密码不对，请再核对一下'); }
     if (function_exists('access_log_put')) {
         access_log_put('login', 'user:' . (int)$u['id'], 'role=' . (string)$u['role'], 'ok');
     }

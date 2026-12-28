@@ -184,14 +184,27 @@ function avatar_uri(array $row, int $size = 80): string
        会算出不同的头像 key 与色阶——头像必须全站一致。 */
     /* 明确认 uid：聊天列表的行主键是「消息 id」，拿它当用户 id 会查出别人 */
     $uid = (int)($row['uid'] ?? $row['user_id'] ?? $row['id'] ?? 0);
-    if ($uid > 0 && (!array_key_exists('settings', $row) || !isset($row['registered_at']) || !isset($row['uid8']))) {
+    if ($uid > 0 && (!array_key_exists('settings', $row) || !isset($row['registered_at']) || !isset($row['uid8']) || !array_key_exists('avatar_img', $row))) {
         if (!isset($full[$uid])) {
             try {
-                $f = db_one('SELECT id, username, registered_at, uid8, settings FROM users WHERE id = ?', array($uid));
-            } catch (Throwable $e) { $f = null; }
+                $f = db_one('SELECT id, username, registered_at, uid8, settings, avatar_img, is_deleted FROM users WHERE id = ?', array($uid));
+            } catch (Throwable $e) {
+                try { $f = db_one('SELECT id, username, registered_at, uid8, settings FROM users WHERE id = ?', array($uid)); } catch (Throwable $e2) { $f = null; }
+            }
             $full[$uid] = is_array($f) ? $f : $row;
         }
         $row = $full[$uid];
+    }
+
+    /* 已注销账号：统一展示中性几何头像，不再展示其自定义上传图 */
+    if (!empty($row['is_deleted'])) {
+        $dkey = avatar_hash(array('closed-account|' . (string)($row['username'] ?? '')));
+        return 'data:image/svg+xml;base64,' . base64_encode(avatar_svg($dkey, $size, 1));
+    }
+
+    /* 自定义上传头像：走公开图片端点输出，文件名为随机串，更换即换 URL */
+    if (!empty($row['avatar_img']) && function_exists('avatar_custom_url')) {
+        return avatar_custom_url($uid, (string)$row['avatar_img']);
     }
 
     $key = avatar_key_ensure($row);
@@ -217,4 +230,76 @@ function avatar_uri_by_name(string $name, int $size = 80): string
     $uri = 'data:image/svg+xml;base64,' . base64_encode(avatar_svg($key, $size, $lv));
     $cache[$ck] = $uri;
     return $uri;
+}
+
+/* ============================================================
+ * 自定义上传头像：存 storage/avatars/，经 api/avatar.php 公开读取
+ * ============================================================ */
+function avatar_storage_dir(): string
+{
+    $dir = APP_ROOT . '/storage/avatars';
+    if (!is_dir($dir)) { @mkdir($dir, 0755, true); }
+    $idx = $dir . '/index.html';
+    if (!is_file($idx)) { @file_put_contents($idx, ''); }
+    return $dir;
+}
+
+/** 严格文件名校验并返回绝对路径；不合法一律返回空串（防目录穿越） */
+function avatar_file_path(string $file): string
+{
+    if (!preg_match('/^u[1-9][0-9]*_[a-f0-9]{12}\.jpg$/', $file)) { return ''; }
+    return avatar_storage_dir() . '/' . $file;
+}
+
+function avatar_delete_file(string $file)
+{
+    $p = avatar_file_path($file);
+    if ($p !== '' && is_file($p)) { @unlink($p); }
+}
+
+function avatar_custom_url(int $uid, string $file): string
+{
+    return 'api/avatar.php?u=' . $uid . '&v=' . substr(hash('sha256', $file), 0, 10);
+}
+
+/**
+ * 保存用户上传的头像：接受 data URL base64，服务端二次解码、验证真实图片格式、
+ * 居中裁正方形缩至 256×256 并重编码为 JPEG（彻底剥离 EXIF 与任何嵌入内容）。
+ */
+function avatar_upload_save(int $uid, string $dataUrl, string $oldFile): array
+{
+    $pos = strpos($dataUrl, 'base64,');
+    if ($pos !== false) { $dataUrl = substr($dataUrl, $pos + 7); }
+    $dataUrl = preg_replace('/\s+/', '', $dataUrl);
+    if ($dataUrl === '' || strlen($dataUrl) > 3 * 1024 * 1024) { fail(400, '图片数据为空或过大，请选择不超过 2MB 的图片'); }
+    $raw = base64_decode($dataUrl, true);
+    if ($raw === false || strlen($raw) < 32 || strlen($raw) > 2 * 1024 * 1024) { fail(400, '图片数据无法识别，请换一张图片'); }
+    $info = @getimagesizefromstring($raw);
+    if (!is_array($info) || empty($info['mime']) || !in_array($info['mime'], array('image/jpeg', 'image/png', 'image/webp'), true)) {
+        fail(400, '仅支持 JPG、PNG 或 WebP 格式的图片');
+    }
+    $src = @imagecreatefromstring($raw);
+    if ($src === false) { fail(400, '图片读取失败，请换一张图片试试'); }
+    $w = imagesx($src);
+    $h = imagesy($src);
+    if ($w < 16 || $h < 16 || $w > 8000 || $h > 8000) {
+        imagedestroy($src);
+        fail(400, '图片尺寸需在 16~8000 像素之间');
+    }
+    $side = min($w, $h);
+    $dst = imagecreatetruecolor(256, 256);
+    $white = imagecolorallocate($dst, 255, 255, 255);
+    imagefill($dst, 0, 0, $white);
+    imagecopyresampled($dst, $src, 0, 0, (int)(($w - $side) / 2), (int)(($h - $side) / 2), 256, 256, $side, $side);
+
+    $name = 'u' . $uid . '_' . bin2hex(random_bytes(6)) . '.jpg';
+    $path = avatar_file_path($name);
+    $okWrite = $dst !== false && imagejpeg($dst, $path, 87);
+    imagedestroy($src);
+    if ($dst !== false) { imagedestroy($dst); }
+    if (!$okWrite || !is_file($path)) { fail(500, '头像保存失败，请稍后再试'); }
+
+    db_exec('UPDATE users SET avatar_img = ? WHERE id = ?', array($name, $uid));
+    if ($oldFile !== '') { avatar_delete_file($oldFile); }
+    return array('avatar' => avatar_custom_url($uid, $name));
 }

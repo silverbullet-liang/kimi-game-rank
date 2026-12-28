@@ -55,7 +55,7 @@ switch ($action) {
                 'bad_code'       => '请输入 6 位验证码',
                 'not_ready'      => '邮箱功能暂未开放',
             );
-            fail(401, isset($map[$chk['reason']]) ? $map[$chk['reason']] : '验证码不正确');
+            fail(400, isset($map[$chk['reason']]) ? $map[$chk['reason']] : '验证码不正确');
         }
         $res = email_bind_apply($uid, $email);
         email_code_consume($email, 'bind');
@@ -110,6 +110,102 @@ switch ($action) {
         $on = (int)param_str('on', '0') === 1;
         $r = user_twofa_set($uid, $on, param_str('password', ''));
         ok($r, $on ? '已开启登录双重验证' : '已关闭登录双重验证');
+        break;
+    }
+
+    /* 上传自定义头像：data URL base64，服务端裁方重编码 */
+    case 'avatar_upload': {
+        csrf_verify();
+        if (!rate_limit('avatar_up_' . $uid, 20, 3600)) { fail(429, '换头像太频繁了，请稍后再试'); }
+        $u = current_user_row();
+        if ($u === null || !empty($u['is_deleted'])) { fail(401, '登录状态已失效，请重新登录'); }
+        if (!column_exists('users', 'avatar_img')) { fail(503, '功能升级中，请稍后再试'); }
+        $res = avatar_upload_save($uid, param_str('data', ''), (string)$u['avatar_img']);
+        ok($res, '头像已更新');
+        break;
+    }
+
+    /* 随机换一款几何头像（写 settings.avatar_key；若当前是上传图则切回几何头像） */
+    case 'avatar_random': {
+        csrf_verify();
+        if (!rate_limit('avatar_rnd_' . $uid, 60, 3600)) { fail(429, '换得太快了，歇几秒再试'); }
+        $u = current_user_row();
+        if ($u === null || !empty($u['is_deleted'])) { fail(401, '登录状态已失效，请重新登录'); }
+        $st = user_settings($u);
+        $st['avatar_key'] = hash('sha256', 'pick|' . $uid . '|' . bin2hex(random_bytes(16)));
+        $oldAv = isset($u['avatar_img']) ? (string)$u['avatar_img'] : '';
+        db_exec('UPDATE users SET settings = ?, avatar_img = ? WHERE id = ?', array(json_encode($st, JSON_UNESCAPED_UNICODE), '', $uid));
+        if ($oldAv !== '') { avatar_delete_file($oldAv); }
+        $lv = avatar_levels_of($st + $u);
+        $uri = 'data:image/svg+xml;base64,' . base64_encode(avatar_svg($st['avatar_key'], 96, $lv));
+        ok(array('avatar' => $uri), '已换了一款新头像');
+        break;
+    }
+
+    /* 清除自定义上传头像，回到几何默认头像 */
+    case 'avatar_reset': {
+        csrf_verify();
+        $u = current_user_row();
+        if ($u === null || !empty($u['is_deleted'])) { fail(401, '登录状态已失效，请重新登录'); }
+        $oldAv = isset($u['avatar_img']) ? (string)$u['avatar_img'] : '';
+        db_exec('UPDATE users SET avatar_img = ? WHERE id = ?', array('', $uid));
+        if ($oldAv !== '') { avatar_delete_file($oldAv); }
+        $key = avatar_key_ensure($u);
+        $uri = 'data:image/svg+xml;base64,' . base64_encode(avatar_svg($key, 96, avatar_levels_of($u)));
+        ok(array('avatar' => $uri), '已恢复默认头像');
+        break;
+    }
+
+    /* 发送「注销账号」专用邮箱验证码：只发往当前账号已绑定邮箱，不接受外部指定地址 */
+    case 'deact_send': {
+        csrf_verify();
+        if (!rate_limit('deact_send_' . $uid, 5, 3600)) { fail(429, '发送过于频繁，请稍后再试'); }
+        $email = user_email_of($uid);
+        if ($email === '' || !mail_valid($email)) { fail(400, '当前账号未绑定邮箱，请使用密码验证注销'); }
+        $r = email_code_send($email, 'deactivate', $uid, param_str('lang', 'zh'));
+        ok(array('ttl' => isset($r['ttl']) ? (int)$r['ttl'] : email_code_ttl(), 'masked' => mail_mask($email)), '验证码已发送至绑定邮箱');
+        break;
+    }
+
+    /* 注销账号（软删除/假删除）：密码 或 邮箱验证码 二选一验证 */
+    case 'deactivate': {
+        csrf_verify();
+        if (!rate_limit('deact_try_' . $uid, 10, 3600)) { fail(429, '尝试次数过多，请一小时后再试'); }
+        if ((string)$id['role'] === 'admin') { fail(403, '站长主账号不支持在页面自助注销'); }
+        $u = current_user_row();
+        if ($u === null || !empty($u['is_deleted'])) { fail(401, '账号已注销或登录状态已失效'); }
+
+        $method = param_str('method', 'password');
+        if ($method === 'password') {
+            $pw = param_str('password', '');
+            if ($pw === '') { fail(400, '请输入当前登录密码'); }
+            if (!password_verify_chain($pw, (string)$u['registered_at'], (string)$u['salt'], (string)$u['password_hash'])) {
+                timing_delay();
+                fail(403, '密码不正确，请重新输入');
+            }
+        } elseif ($method === 'email') {
+            $email = user_email_of($uid);
+            if ($email === '') { fail(400, '当前账号未绑定邮箱，请改用密码验证'); }
+            $chk = email_code_check($email, 'deactivate', param_str('code', ''));
+            if (empty($chk['ok'])) {
+                $map = array(
+                    'expired'        => '验证码已过期，请重新获取',
+                    'too_many_tries' => '错误次数过多，请重新获取验证码',
+                    'wrong_code'     => '验证码不正确',
+                    'no_code'        => '验证码不正确或已失效',
+                    'bad_code'       => '请输入 6 位数字验证码',
+                    'not_ready'      => '邮箱功能暂未开放，请改用密码验证',
+                );
+                fail(401, isset($map[$chk['reason']]) ? $map[$chk['reason']] : '验证码不正确');
+            }
+            email_code_consume($email, 'deactivate');
+        } else {
+            fail(400, '请选择密码验证或邮箱验证码验证');
+        }
+
+        user_soft_delete($uid, $u);
+        app_log('account self-deactivated (soft delete) uid=' . $uid . ' via=' . $method);
+        ok(array('deleted' => true, 'method' => $method), '账号已注销');
         break;
     }
 

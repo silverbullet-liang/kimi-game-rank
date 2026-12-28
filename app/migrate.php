@@ -7,7 +7,7 @@
  */
 declare(strict_types=1);
 
-define('SCHEMA_VERSION', 67);
+define('SCHEMA_VERSION', 68);
 
 /**
  * 表的全部列名（按表名缓存）。
@@ -3212,6 +3212,28 @@ INCDOC36;
             app_log('schema migrated to v67（12·14 攻击等级与攻击者状态）');
         } catch (Throwable $e) {
             app_log('migrate v67 failed: ' . $e->getMessage());
+        }
+    }
+
+    /* ---------- v68：账号注销软删除标记与自定义头像 ---------- */
+    if ($cur < 68) {
+        try {
+            if (table_exists('users')) {
+                if (!column_exists('users', 'is_deleted')) {
+                    db_exec("ALTER TABLE `users` ADD COLUMN `is_deleted` TINYINT(1) NOT NULL DEFAULT 0 COMMENT '账号已注销（软删除标记）' AFTER `is_banned`");
+                }
+                if (!column_exists('users', 'deleted_at')) {
+                    db_exec("ALTER TABLE `users` ADD COLUMN `deleted_at` DATETIME NULL COMMENT '注销时间 UTC' AFTER `is_deleted`");
+                }
+                if (!column_exists('users', 'avatar_img')) {
+                    db_exec("ALTER TABLE `users` ADD COLUMN `avatar_img` VARCHAR(128) NOT NULL DEFAULT '' COMMENT '自定义头像文件名' AFTER `deleted_at`");
+                }
+                table_columns('users', true);
+            }
+            setting_set('schema_version', '68');
+            app_log('schema migrated to v68（账号软删除与自定义头像）');
+        } catch (Throwable $e) {
+            app_log('migrate v68 failed: ' . $e->getMessage());
         }
     }
 

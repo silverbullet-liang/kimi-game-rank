@@ -79,7 +79,7 @@ export async function renderMine(container) {
   container.innerHTML = `
     <div class="card">
       <div class="profile-head">
-        <span class="av" data-ic="user.avatar">${avatarImg(d.username, d.avatar)}</span>
+        <button type="button" class="av av-editable" id="avatarEditBtn" title="${t('更换头像')}" aria-label="${t('更换头像')}">${avatarImg(d.username, d.avatar)}<span class="av-cam">${IC('field.image', 'ico-xs')}</span></button>
         <div>
           <div class="name">${userName(d.username, d.role)}<button class="link name-edit" id="renameBtn" title="${t('改名')}" aria-label="${t('改名')}">${IC('action.edit', 'ico-xs')}</button></div>
           <div class="tiny">${isAdmin ? IC('user.verified', 'ico-xs') + (d.role === 'subadmin' ? '副管理员账号' : t('管理员账号')) : (t('注册于 ') + esc(d.registered_at || ''))}</div>
@@ -124,6 +124,29 @@ export async function renderMine(container) {
         +   '<span class="ic-slot" data-ic="nav.monitor"><svg viewBox="0 0 24 24" class="ic"><path d="' + S_ICON + '"/></svg></span><span>异常监测</span>'
         + '</button>'
         + '</div>' : ''}
+    </div>
+
+    <div class="card acct-card">
+      <div class="card-title">${IC('nav.mine')}<span>${t('账号管理')}</span></div>
+      <div class="acct-list">
+        <button type="button" class="acct-row" id="acctAvatar">
+          <span class="acct-ic">${IC('field.image', 'ico-sm')}</span>
+          <span class="acct-tx"><span class="k">${t('头像与形象')}</span><span class="d">${t('上传图片头像，或换一款几何头像')}</span></span>
+          <span class="acct-go">${IC('action.chevronRight', 'ico-sm')}</span>
+        </button>
+        <button type="button" class="acct-row" id="acctRename">
+          <span class="acct-ic">${IC('action.edit', 'ico-sm')}</span>
+          <span class="acct-tx"><span class="k">${t('修改昵称')}</span><span class="d">${t('当前：') + esc(d.username)}</span></span>
+          <span class="acct-go">${IC('action.chevronRight', 'ico-sm')}</span>
+        </button>
+      </div>
+      ${d.role !== 'admin' ? `<div class="acct-danger">
+        <button type="button" class="acct-row danger" id="acctDeactivate">
+          <span class="acct-ic danger">${IC('state.warn', 'ico-sm')}</span>
+          <span class="acct-tx"><span class="k">${t('注销账号')}</span><span class="d">${t('软删除保留公开内容，需密码或邮箱验证码确认')}</span></span>
+          <span class="acct-go">${IC('action.chevronRight', 'ico-sm')}</span>
+        </button>
+      </div>` : ''}
     </div>
 
     ${isAdmin ? `<div class="card">
@@ -247,30 +270,21 @@ export async function renderMine(container) {
     } catch (e) { /* 静默 */ }
   })();
 
-    /* 改名：正式功能，直接提交（后端另有每小时次数限制与内容校验） */
+    /* 账号管理：换头像 / 修改昵称 / 注销账号 */
+    const runRename = () => acctRunRename(d);
     const renBtn = container.querySelector('#renameBtn');
-    if (renBtn) {
-      renBtn.addEventListener('click', async () => {
-        const v = await prompt_(t('改名'),
-          t('2~64 个字符，不能含换行或装饰字符；改名后立刻生效。'),
-          t('保存'), d.username);
-        if (v === null) { return; }
-        const name = String(v).trim();
-        if (!name) { toast(t('用户名不能为空'), 'err'); return; }
-        if (name === d.username) { toast(t('名字没有变化')); return; }
-        let r = null;
-        try {
-          r = await api('auth', 'rename', { username: name });
-        } catch (e) {
-          toast(String((e && e.message) || t('改名失败')), 'err');
-          return;
-        }
-        if (!r) { return; }
-        state.username = r.username || name;
-        toast(t('已改名为「') + state.username + '」');
-        setTimeout(() => location.reload(), 500);
-      });
-    }
+    if (renBtn) renBtn.addEventListener('click', runRename);
+    const acctRen = container.querySelector('#acctRename');
+    if (acctRen) acctRen.addEventListener('click', runRename);
+
+    const openAvatar = () => acctOpenAvatarDialog(d);
+    const avBtn = container.querySelector('#avatarEditBtn');
+    if (avBtn) avBtn.addEventListener('click', openAvatar);
+    const acctAv = container.querySelector('#acctAvatar');
+    if (acctAv) acctAv.addEventListener('click', openAvatar);
+
+    const acctDeact = container.querySelector('#acctDeactivate');
+    if (acctDeact) acctDeact.addEventListener('click', () => acctOpenDeactivateDialog(d));
   if (isAdmin) {
     const panelBtn = container.querySelector('#panelBtn');
     if (panelBtn) { panelBtn.addEventListener('click', () => navigate('#/panel')); }
@@ -1283,4 +1297,416 @@ function avatarImg(name, url) {
 function simpleAvatar(seed) {
   let h = 0; for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) % 360;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" fill="#eceef2"/><rect x="10" y="10" width="20" height="20" fill="hsl(${h},68%,52%)"/><rect x="30" y="30" width="20" height="20" fill="hsl(${h},68%,52%)"/><rect x="50" y="10" width="20" height="20" fill="hsl(${(h+40)%360},72%,62%)"/><rect x="10" y="50" width="20" height="20" fill="hsl(${(h+40)%360},72%,62%)"/><rect x="50" y="50" width="20" height="20" fill="hsl(${h},68%,52%)"/></svg>`;
+}
+
+
+/* ============================================================
+ * 账号管理：改名 / 头像设置 / 注销账号（全部自绘玻璃弹窗）
+ * ============================================================ */
+async function acctRunRename(d) {
+  const v = await prompt_(t('改名'),
+    t('2~64 个字符，不能含换行或装饰字符；改名后立刻生效。'),
+    t('保存'), d.username);
+  if (v === null) { return; }
+  const name = String(v).trim();
+  if (!name) { toast(t('用户名不能为空'), 'err'); return; }
+  if (name === d.username) { toast(t('名字没有变化')); return; }
+  let r = null;
+  try {
+    r = await api('auth', 'rename', { username: name });
+  } catch (e) {
+    toast(String((e && e.message) || t('改名失败')), 'err');
+    return;
+  }
+  if (!r) { return; }
+  d.username = r.username || name;
+  state.username = d.username;
+  toast(t('已改名为「') + state.username + '」');
+  setTimeout(() => location.reload(), 500);
+}
+
+function acctSyncProfileAvatar(d, url) {
+  if (!url) return;
+  d.avatar = url;
+  const btn = document.getElementById('avatarEditBtn');
+  if (btn) {
+    const img = btn.querySelector('img');
+    if (img) { img.src = url; }
+  }
+  if (state) state.avatar = url;
+}
+
+/** 本地图片居中裁正方形并缩至 256×256，返回 JPEG dataURL */
+function acctCropSquare(file) {
+  return new Promise((resolve, reject) => {
+    if (!file || ['image/jpeg', 'image/png', 'image/webp'].indexOf(file.type) < 0) {
+      reject(new Error(t('仅支持 JPG、PNG 或 WebP 格式的图片'))); return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      reject(new Error(t('图片过大，请选择 5MB 以内的原图'))); return;
+    }
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error(t('读取图片失败，请换一张试试')));
+    reader.onload = () => {
+      const im = new Image();
+      im.onerror = () => reject(new Error(t('图片解析失败，请换一张试试')));
+      im.onload = () => {
+        try {
+          const c = document.createElement('canvas');
+          c.width = 256; c.height = 256;
+          const g = c.getContext('2d');
+          g.fillStyle = '#ffffff';
+          g.fillRect(0, 0, 256, 256);
+          const side = Math.min(im.naturalWidth || im.width, im.naturalHeight || im.height);
+          const sx = Math.round(((im.naturalWidth || im.width) - side) / 2);
+          const sy = Math.round(((im.naturalHeight || im.height) - side) / 2);
+          g.drawImage(im, sx, sy, side, side, 0, 0, 256, 256);
+          resolve(c.toDataURL('image/jpeg', 0.88));
+        } catch (e) { reject(e); }
+      };
+      im.src = String(reader.result || '');
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function acctOpenAvatarDialog(d) {
+  const scrim = document.getElementById('dialogScrim');
+  const box = document.getElementById('dialog');
+  if (!scrim || !box) return;
+  box.className = 'dialog glass acct-dialog av-dialog';
+  box.innerHTML = `
+    <h3>${t('头像设置')}</h3>
+    <div class="av-preview-wrap">
+      <div class="av-preview"><img id="avPrevImg" src="${esc(d.avatar || '')}" alt="${t('头像预览')}" draggable="false"></div>
+      <div class="tiny muted av-prev-tip" id="avPrevTip">${t('当前头像 · 可上传图片或换一款几何头像')}</div>
+    </div>
+    <div class="av-file-panel" id="avFilePanel" hidden>
+      <div class="tiny muted" style="margin-bottom:8px">${t('已裁成方形头像，确认后上传生效：')}</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" class="btn btn-sm" id="avConfirmUp">${IC('state.success', 'ico-xs')}<span>${t('确认上传')}</span></button>
+        <button type="button" class="btn-ghost btn-sm" id="avRepick">${t('重新选择')}</button>
+      </div>
+    </div>
+    <div class="av-op-grid">
+      <button type="button" class="btn" id="avPickBtn">${IC('field.image', 'ico-sm')}<span>${t('上传图片')}</span></button>
+      <button type="button" class="btn-ghost" id="avRandBtn">${IC('action.retry', 'ico-sm')}<span>${t('随机换一款')}</span></button>
+      <button type="button" class="btn-ghost" id="avResetBtn">${t('恢复默认')}</button>
+    </div>
+    <input type="file" id="avFileInput" accept="image/png,image/jpeg,image/webp" style="display:none" tabindex="-1">
+    <div class="dialog-actions"><button type="button" class="btn-ghost" id="avCloseBtn">${t('完成')}</button></div>
+  `;
+  scrim.hidden = false;
+
+  let curAvatar = String(d.avatar || '');
+  let pendingData = '';
+  let busy = false;
+  let closed = false;
+
+  const close = () => {
+    if (closed) return;
+    closed = true;
+    scrim.hidden = true;
+    box.innerHTML = '';
+    scrim.onclick = null;
+    document.removeEventListener('keydown', onKey);
+    acctSyncProfileAvatar(d, curAvatar);
+  };
+  const onKey = e => { if (e.key === 'Escape' && !busy) close(); };
+  document.addEventListener('keydown', onKey);
+  scrim.onclick = e => { if (e.target === scrim && !busy) close(); };
+  box.querySelector('#avCloseBtn').addEventListener('click', () => { if (!busy) close(); });
+
+  const setPreview = url => {
+    curAvatar = url;
+    const im = box.querySelector('#avPrevImg');
+    if (im) im.src = url;
+  };
+  const setTip = txt => { const el = box.querySelector('#avPrevTip'); if (el) el.textContent = txt; };
+
+  const fileInput = box.querySelector('#avFileInput');
+  const pickBtn = box.querySelector('#avPickBtn');
+  const randBtn = box.querySelector('#avRandBtn');
+  const resetBtn = box.querySelector('#avResetBtn');
+  const panel = box.querySelector('#avFilePanel');
+  const confirmBtn = box.querySelector('#avConfirmUp');
+
+  pickBtn.addEventListener('click', () => { if (!busy && fileInput) fileInput.click(); });
+  const repick = box.querySelector('#avRepick');
+  if (repick) repick.addEventListener('click', () => { if (!busy && fileInput) fileInput.click(); });
+
+  if (fileInput) {
+    fileInput.addEventListener('change', async () => {
+      const f = fileInput.files && fileInput.files[0];
+      if (!f) return;
+      try {
+        setTip(t('正在处理图片…'));
+        pendingData = await acctCropSquare(f);
+        setPreview(pendingData);
+        setTip(t('预览效果 · 满意后点「确认上传」'));
+        panel.hidden = false;
+      } catch (err) {
+        toast(String((err && err.message) || t('图片处理失败')), 'err');
+        setTip(t('当前头像 · 可上传图片或换一款几何头像'));
+      }
+      fileInput.value = '';
+    });
+  }
+
+  if (confirmBtn) confirmBtn.addEventListener('click', async () => {
+    if (busy || !pendingData) return;
+    busy = true;
+    btnLoading(confirmBtn, true);
+    try {
+      const r = await api('account', 'avatar_upload', { data: pendingData });
+      if (r && r.avatar) { setPreview(r.avatar); }
+      pendingData = '';
+      panel.hidden = true;
+      setTip(t('自定义头像已生效'));
+      toast(t('头像已更新'));
+    } catch (err) {
+      toast(String((err && err.message) || t('头像上传失败')), 'err');
+    } finally {
+      busy = false;
+      btnLoading(confirmBtn, false);
+    }
+  });
+
+  if (randBtn) randBtn.addEventListener('click', async () => {
+    if (busy) return;
+    busy = true;
+    btnLoading(randBtn, true);
+    try {
+      const r = await api('account', 'avatar_random');
+      if (r && r.avatar) { setPreview(r.avatar); }
+      pendingData = '';
+      panel.hidden = true;
+      setTip(t('几何头像 · 继续点「随机换一款」可挑选喜欢的图案'));
+    } catch (err) {
+      toast(String((err && err.message) || t('更换失败')), 'err');
+    } finally {
+      busy = false;
+      btnLoading(randBtn, false);
+    }
+  });
+
+  if (resetBtn) resetBtn.addEventListener('click', async () => {
+    if (busy) return;
+    busy = true;
+    btnLoading(resetBtn, true);
+    try {
+      const r = await api('account', 'avatar_reset');
+      if (r && r.avatar) { setPreview(r.avatar); }
+      pendingData = '';
+      panel.hidden = true;
+      setTip(t('已恢复默认头像'));
+      toast(t('已恢复默认头像'));
+    } catch (err) {
+      toast(String((err && err.message) || t('恢复失败')), 'err');
+    } finally {
+      busy = false;
+      btnLoading(resetBtn, false);
+    }
+  });
+}
+
+function acctConfirmWord() {
+  const lg = (typeof I18N !== 'undefined' && I18N.lang) || 'zh';
+  return lg === 'en' ? 'DELETE' : (lg === 'ja' ? '削除' : '注销');
+}
+function acctMatchConfirm(val) {
+  const w = acctConfirmWord();
+  const v = String(val || '').trim();
+  return w === 'DELETE' ? v.toUpperCase() === w : v === w;
+}
+
+function acctEyeHtml(id) {
+  return `<button type="button" class="pw-eye" id="${id}" aria-label="${t('显示或隐藏密码')}" tabindex="-1">${IC('field.password', 'ico-xs')}</button>`;
+}
+
+function acctOpenDeactivateDialog(d) {
+  const scrim = document.getElementById('dialogScrim');
+  const box = document.getElementById('dialog');
+  if (!scrim || !box) return;
+  box.className = 'dialog glass acct-dialog deact-dialog';
+  box.innerHTML = `<h3>${t('注销账号')}</h3><div id="deactBody"><div class="tiny muted" style="padding:12px 0">${t('加载中…')}</div></div>`;
+  scrim.hidden = false;
+
+  let step = 1;
+  let method = 'password';
+  let emailBound = false;
+  let emailMasked = '';
+  let closed = false;
+  let busy = false;
+  let cdLeft = 0;
+  let cdTimer = null;
+
+  const clearCd = () => { if (cdTimer) { clearInterval(cdTimer); cdTimer = null; } };
+  const close = () => {
+    if (closed) return;
+    closed = true;
+    clearCd();
+    scrim.hidden = true;
+    box.innerHTML = '';
+    scrim.onclick = null;
+    document.removeEventListener('keydown', onKey);
+  };
+  const onKey = e => { if (e.key === 'Escape' && !busy) close(); };
+  document.addEventListener('keydown', onKey);
+  scrim.onclick = e => { if (e.target === scrim && !busy) close(); };
+
+  const bodyEl = () => box.querySelector('#deactBody');
+
+  const renderStep1 = () => {
+    step = 1;
+    bodyEl().innerHTML = `
+      <div class="deact-warn">
+        <div class="deact-warn-t">${IC('state.warn', 'ico-sm')}<span>${t('注销前请务必了解以下后果')}</span></div>
+        <p>1. ${t('注销后账号会立即退出所有设备，之后无法再用此账号登录。')}</p>
+        <p>2. ${t('你的用户名与绑定邮箱会被释放，之后可以被他人注册或绑定。')}</p>
+        <p>3. ${t('你公开发布的作品、评论与对话记录会保留在站内（数据库为软删除标记，不物理抹除数据行）。')}</p>
+        <p>4. ${t('数据库中仅保留注销标记记录，如需恢复需联系站长人工评估。')}</p>
+      </div>
+      <div class="deact-confirm-box">
+        <label class="tiny muted" for="deactWord">${t('请输入确认词以继续：')}<b class="deact-word-badge">${esc(acctConfirmWord())}</b></label>
+        <input class="input" id="deactWord" maxlength="8" autocomplete="off" placeholder="${esc(acctConfirmWord())}">
+      </div>
+      <div class="dialog-actions">
+        <button type="button" class="btn-ghost" id="deactCancel1">${t('取消')}</button>
+        <button type="button" class="btn btn-danger" id="deactNext1" disabled>${t('下一步')}</button>
+      </div>
+    `;
+    const word = bodyEl().querySelector('#deactWord');
+    const next = bodyEl().querySelector('#deactNext1');
+    word.addEventListener('input', () => { next.disabled = !acctMatchConfirm(word.value); });
+    word.addEventListener('keydown', e => { if (e.key === 'Enter' && acctMatchConfirm(word.value)) { e.preventDefault(); renderStep2(); } });
+    bodyEl().querySelector('#deactCancel1').addEventListener('click', close);
+    next.addEventListener('click', () => { if (acctMatchConfirm(word.value)) renderStep2(); });
+    setTimeout(() => { if (!closed && word) word.focus(); }, 40);
+  };
+
+  const startCd = (sec) => {
+    clearCd();
+    cdLeft = sec;
+    const b = bodyEl().querySelector('#deactSend');
+    if (!b) return;
+    b.disabled = true;
+    b.textContent = cdLeft + t(' 秒后重发');
+    cdTimer = setInterval(() => {
+      cdLeft -= 1;
+      const btn = bodyEl() ? bodyEl().querySelector('#deactSend') : null;
+      if (!btn || closed) { clearCd(); return; }
+      if (cdLeft <= 0) { clearCd(); btn.disabled = false; btn.textContent = t('重新获取'); return; }
+      btn.textContent = cdLeft + t(' 秒后重发');
+    }, 1000);
+  };
+
+  const renderStep2 = () => {
+    step = 2;
+    const mailBtnDisabled = !emailBound || !emailMasked;
+    bodyEl().innerHTML = `
+      <p class="tiny muted" style="margin-bottom:10px">${t('密码或邮箱验证码任选其一完成身份验证：')}</p>
+      <div class="deact-seg" role="tablist">
+        <button type="button" class="${method === 'password' ? 'on' : ''}" data-m="password">${t('密码验证')}</button>
+        <button type="button" class="${method === 'email' ? 'on' : ''}" data-m="email" ${mailBtnDisabled ? 'disabled' : ''}>${t('邮箱验证码')}</button>
+      </div>
+      ${!emailBound ? `<div class="tiny muted" style="margin:-4px 0 10px">${t('当前未绑定邮箱，请使用密码验证（或先前往邮箱设置绑定）。')}</div>` : ''}
+      <div id="deactMethodBox"></div>
+      <div class="dialog-actions">
+        <button type="button" class="btn-ghost" id="deactBack2" ${busy ? 'disabled' : ''}>${t('上一步')}</button>
+        <button type="button" class="btn btn-danger" id="deactSubmit2">${t('确认注销账号')}</button>
+      </div>
+    `;
+    bodyEl().querySelectorAll('.deact-seg button[data-m]').forEach(b => {
+      b.addEventListener('click', () => {
+        if (busy || b.disabled) return;
+        method = b.dataset.m === 'email' ? 'email' : 'password';
+        renderStep2();
+      });
+    });
+    renderMethodBox();
+    bodyEl().querySelector('#deactBack2').addEventListener('click', () => { if (!busy) { clearCd(); renderStep1(); } });
+    const sb = bodyEl().querySelector('#deactSubmit2');
+    sb.addEventListener('click', submit);
+    sb.disabled = busy;
+  };
+
+  const renderMethodBox = () => {
+    const mb = bodyEl().querySelector('#deactMethodBox');
+    if (!mb) return;
+    if (method === 'password') {
+      mb.innerHTML = `
+        <div class="pw-field">
+          <input class="input" type="password" id="deactPw" maxlength="128" autocomplete="current-password" placeholder="${t('输入当前登录密码')}">
+          ${acctEyeHtml('deactPwEye')}
+        </div>
+      `;
+      const inp = mb.querySelector('#deactPw');
+      mb.querySelector('#deactPwEye').addEventListener('click', () => { inp.type = inp.type === 'password' ? 'text' : 'password'; });
+    } else {
+      mb.innerHTML = `
+        <div class="tiny muted" style="margin-bottom:8px">${t('验证码将发送至绑定邮箱：')}<b class="deact-mail">${esc(emailMasked)}</b></div>
+        <div class="deact-code-row">
+          <input class="input" id="deactCode" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="${t('输入 6 位验证码')}">
+          <button type="button" class="btn-ghost btn-sm deact-send" id="deactSend">${t('获取验证码')}</button>
+        </div>
+      `;
+      const sendBtn = mb.querySelector('#deactSend');
+      if (cdLeft > 0) { sendBtn.disabled = true; sendBtn.textContent = cdLeft + t(' 秒后重发'); }
+      sendBtn.addEventListener('click', async () => {
+        if (busy || sendBtn.disabled) return;
+        sendBtn.disabled = true;
+        try {
+          const r = await api('account', 'deact_send', { lang: (I18N && I18N.lang) || 'zh' });
+          if (r && r.masked) emailMasked = r.masked;
+          toast(t('验证码已发送至绑定邮箱'));
+          startCd(60);
+        } catch (err) {
+          toast(String((err && err.message) || t('发送失败')), 'err');
+          sendBtn.disabled = false;
+        }
+      });
+    }
+  };
+
+  const submit = async () => {
+    if (busy) return;
+    const payload = { method: method };
+    if (method === 'password') {
+      const pw = (bodyEl().querySelector('#deactPw') || {}).value || '';
+      if (!pw) { toast(t('请输入当前登录密码'), 'err'); return; }
+      payload.password = pw;
+    } else {
+      const code = ((bodyEl().querySelector('#deactCode') || {}).value || '').trim();
+      if (!/^\d{6}$/.test(code)) { toast(t('请输入 6 位数字验证码'), 'err'); return; }
+      payload.code = code;
+    }
+    const sb = bodyEl().querySelector('#deactSubmit2');
+    busy = true;
+    btnLoading(sb, true);
+    try {
+      await api('account', 'deactivate', payload);
+      clearCd();
+      close();
+      setToken('');
+      state.role = 'guest';
+      state.username = t('游客');
+      toast(t('账号已注销，历史公开作品与评论保留'));
+      try { await ensureGuestSession(); } catch (e) {}
+      navigate('#/rank');
+    } catch (err) {
+      busy = false;
+      btnLoading(sb, false);
+      toast(String((err && err.message) || t('注销失败，请核对验证信息')), 'err');
+    }
+  };
+
+  renderStep1();
+  /* 异步获取邮箱绑定状态，供二选一切换 */
+  api('account', 'email_state').then(st => {
+    if (closed) return;
+    emailBound = !!(st && st.email && st.at);
+    emailMasked = (st && st.masked) || '';
+    if (step === 2) renderStep2();
+  }).catch(() => {});
 }
