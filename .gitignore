@@ -53,6 +53,7 @@ _t/
 # 运行期产物
 storage/integrity.last
 storage/uploads/**
+storage/avatars/
 api/export.php
 
 # ---------- 站点工具接口（只随部署包分发，不进开源仓库） ----------

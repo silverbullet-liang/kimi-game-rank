@@ -33,6 +33,8 @@ function integrity_files(): array
         'assets/img/providers/cloudflare.png',
         'assets/img/providers/jsdelivr.png',
         'assets/img/providers/unpkg.png',
+        'assets/img/providers/tidb.png',
+        'assets/img/providers/moonshot.png',
         'assets/css/app.css',
         'app/bootstrap.php',
         'app/helpers.php',

@@ -7,6 +7,18 @@ This site keeps evolving. Every version is recorded here — **what was added, w
 
 ---
 
+## 26.12.29.1 · 2026-12-29 (Twin Stars)
+
+### Appearance: two more providers on the acknowledgement wall
+
+- The provider wall on the "About" page adds the official marks of **TiDB Cloud** and **Moonshot AI**, bringing the list to thirteen providers in no particular order.
+- Both marks follow the site's transparent horizontal logo format and the existing two-step interaction (tap to enlarge in color, tap again to visit the official site); they remain legible in both light and dark themes.
+
+### Configuration and maintenance notes
+
+- No new server settings and no database schema update are needed; the existing database connection and certificate configuration stay in effect.
+- Both logos are served locally with the site and covered by the key-file integrity check, so the control panel's file check matches this release after a full package replacement.
+
 ## 26.12.28.1 · 2026-12-28 (Fivefold Radiance)
 
 ### Appearance: five-tab bottom bar and centered add-work button

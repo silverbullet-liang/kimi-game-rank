@@ -5,7 +5,7 @@ $root = dirname(__DIR__);
 $pass=0; $fail=0;
 function ck(string $n, bool $ok) { global $pass,$fail; echo ($ok?'ok  ':'FAIL').'  '.$n."\n"; if($ok){$pass++;}else{$fail++;} }
 
-$names = array('ima','deepseek','dnshe','infinityfree','letsencrypt','gts','github','cloudflare','jsdelivr','unpkg','uapis');
+$names = array('ima','deepseek','dnshe','infinityfree','letsencrypt','gts','github','cloudflare','jsdelivr','unpkg','uapis','tidb','moonshot');
 $dir = $root . '/assets/img/providers';
 $all = true;
 foreach ($names as $n) {
@@ -24,7 +24,7 @@ $mine = (string)file_get_contents($root . '/assets/js/src/pages/mine.js');
 $css = (string)file_get_contents($root . '/assets/css/app.css');
 $integ = (string)file_get_contents($root . '/app/integrity.php');
 
-ck('十家清单齐全', strpos($app, "'unpkg', 'UNPKG'") !== false && strpos($app, "'ima', 'ima copilot'") !== false);
+ck('十三家清单齐全', strpos($app, "'unpkg', 'UNPKG'") !== false && strpos($app, "'ima', 'ima copilot'") !== false && strpos($app, "'tidb', 'TiDB Cloud'") !== false && strpos($app, "'moonshot', 'Moonshot AI'") !== false);
 ck('LOGO 取站点本地（不依赖第三方）', strpos($app, "'/assets/img/providers/'") !== false);
 ck('界面说明顺序不分先后', strpos($app, '排列顺序不分先后') !== false);
 ck('默认黑白 grayscale', strpos($css, 'grayscale(1)') !== false);
@@ -40,6 +40,8 @@ ck('事件委托一次绑定', strpos($app, "pGrid.addEventListener('click'") !=
 ck('LOGO 纳入完整性签名', strpos($integ, "'assets/img/providers/ima.png'") !== false);
 ck('UApiPro LOGO 已登记', strpos($app, "['uapis', 'UApiPro'") !== false);
 ck('UApiPro LOGO 文件存在', is_file($dir . '/uapis.png'));
+ck('TiDB Cloud 与 Moonshot AI LOGO 登记且文件存在', is_file($dir . '/tidb.png') && is_file($dir . '/moonshot.png'));
+ck('两枚新 LOGO 纳入完整性签名', strpos($integ, "'assets/img/providers/tidb.png'") !== false && strpos($integ, "'assets/img/providers/moonshot.png'") !== false);
 ck('关于页有安全与性能区块', strpos($app, '安全与性能') !== false);
 ck('MySSL 评级 A+ 已展示', strpos($app, 'g-aplus') !== false && strpos($app, '>A+<') !== false);
 ck('MySSL 二维码文件存在', is_file($root . '/assets/img/security/myssl-qr.png'));
