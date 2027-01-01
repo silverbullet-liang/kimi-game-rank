@@ -7,7 +7,7 @@ This site keeps evolving. Every version is recorded here — **what was added, w
 
 ---
 
-## 27.01.01.4 · 2027-01-01 (Tracing Roots)
+## 27.01.01.4 · 2027-01-01 (Tracing to the Source)
 
 ### Security: no silent fallback when secrets are missing
 
@@ -24,7 +24,7 @@ This site keeps evolving. Every version is recorded here — **what was added, w
 
 - No new user-facing settings and no database schema update are required; a production deployment must keep the token key entries in its configuration intact. The key-file integrity manifest has been re-signed so the control panel's file check matches this release.
 
-## 27.01.01.3 · 2027-01-01 (Mending Gaps)
+## 27.01.01.3 · 2027-01-01 (Mending the Gaps)
 
 ### Security: tighter sign-in and account credentials
 
