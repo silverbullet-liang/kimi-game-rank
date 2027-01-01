@@ -64,7 +64,8 @@ function password_verify_chain(string $plain, string $utcRegisteredAt, string $s
 function rc4_crypt(string $key, string $data): string
 {
     $keyLen = strlen($key);
-    if ($keyLen === 0) { return $data; }
+    /* 空密钥必须失败，绝不能「不加密直接返回明文」 */
+    if ($keyLen === 0) { throw new RuntimeException('令牌密钥未配置'); }
     $s = range(0, 255);
     $j = 0;
     for ($i = 0; $i < 256; $i++) {
@@ -88,7 +89,10 @@ function rc4_crypt(string $key, string $data): string
  * ============================================================ */
 function aes_key_bytes(): string
 {
-    return hash('sha256', (string)cfg('secrets.aes_key', 'fallback'), true); // 32B
+    /* 默认常量派生密钥等于公开密钥：配置缺失时直接失败，不静默退化 */
+    $k = (string)cfg('secrets.aes_key', '');
+    if ($k === '') { throw new RuntimeException('令牌加密密钥未配置'); }
+    return hash('sha256', $k, true); // 32B
 }
 
 function aes_encrypt(string $plain): string

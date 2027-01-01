@@ -7,6 +7,23 @@ This site keeps evolving. Every version is recorded here — **what was added, w
 
 ---
 
+## 27.01.01.4 · 2027-01-01 (Tracing Roots)
+
+### Security: no silent fallback when secrets are missing
+
+- If the keys used to encrypt and obfuscate sign-in tokens are not configured, the site now refuses to issue or decode tokens instead of falling back to a fixed built-in value, so a missing configuration can no longer let anyone forge credentials from a public constant.
+- An empty key is never treated as "pass through unencrypted"; the token chain stays protected at all times.
+
+### Security: consistent replay protection, logging and upload limits
+
+- Duplicate-submission detection no longer depends on how a URL's query string is written: the same action with unrelated extra parameters is still recognised as the same submission, so a captured request cannot be replayed by tweaking the URL.
+- Runtime logs now strip line breaks and control characters, preventing outside input or error text from forging log lines and keeping incident records trustworthy.
+- Custom avatar uploads now share the same pixel ceiling as main image uploads, so both upload paths enforce the same decompression protection.
+
+### Configuration and maintenance notes
+
+- No new user-facing settings and no database schema update are required; a production deployment must keep the token key entries in its configuration intact. The key-file integrity manifest has been re-signed so the control panel's file check matches this release.
+
 ## 27.01.01.3 · 2027-01-01 (Mending Gaps)
 
 ### Security: tighter sign-in and account credentials

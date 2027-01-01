@@ -499,8 +499,13 @@ function csrf_verify()
     if (function_exists('rg_origin_ok') && !rg_origin_ok()) {
         fail(403, '请求来源不被信任，请在本站页面内操作');
     }
-    if (function_exists('rg_replay_ok') && !rg_replay_ok((string)($_SERVER['REQUEST_URI'] ?? ''))) {
-        fail(409, '这次操作已经提交过，请勿重复点击');
+    /* 幂等作用域必须归一化：原始 URI 带不同查询串会生成不同作用域，
+       同一个 X-Req-Id 就能绕过去重重放写操作。 */
+    if (function_exists('rg_replay_ok')) {
+        $uri = (string)($_SERVER['REQUEST_URI'] ?? '');
+        $p = (string)parse_url($uri, PHP_URL_PATH);
+        $scope = basename($p) . '|' . param_str('action');
+        if (!rg_replay_ok($scope)) { fail(409, '这次操作已经提交过，请勿重复点击'); }
     }
 
     $sent = isset($_SERVER['HTTP_X_CSRF_TOKEN']) ? $_SERVER['HTTP_X_CSRF_TOKEN'] : param_str('csrf_token');
@@ -528,7 +533,9 @@ function app_log(string $msg)
     if ($dir === '') { return; }
 
     $file = $dir . '/app.log';
-    $line = '[' . now_utc() . '] ' . $msg . "\n";
+    /* 日志是行式文本：用户输入或异常消息里的 CRLF 会伪造日志行，污染取证 */
+    $clean = (string)preg_replace('/[\x00-\x1F\x7F]/', ' ', $msg);
+    $line = '[' . now_utc() . '] ' . $clean . "\n";
     if (@file_put_contents($file, $line, FILE_APPEND | LOCK_EX) === false) { return; }
 
     /* 4MB 轮转：共享主机空间有限，日志不能无限增长 */

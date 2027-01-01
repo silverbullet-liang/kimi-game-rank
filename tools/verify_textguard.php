@@ -21,6 +21,7 @@ function col_ok(string $t, string $c): bool { return true; }
 function dup_content_norm(string $c): string { return hash('sha256', strtolower(preg_replace('/\s+/u', '', $c))); }
 function now_utc(): int { return time(); }
 $GLOBALS['CACHE'] = array();
+function cache_dir(): string { return sys_get_temp_dir(); }
 function cache_get(string $key, int $ttl) { return isset($GLOBALS['CACHE'][$key]) ? $GLOBALS['CACHE'][$key] : null; }
 function cache_set(string $key, array $val, int $ttl) { $GLOBALS['CACHE'][$key] = $val; return true; }
 

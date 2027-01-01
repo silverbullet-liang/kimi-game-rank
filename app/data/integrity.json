@@ -1,6 +1,6 @@
 {
-    "version": "27.01.01.3",
-    "at": "2027-01-01 05:44:43",
+    "version": "27.01.01.4",
+    "at": "2027-01-01 06:02:44",
     "algo": "sha256+md5",
     "files": {
         "index.php": {
@@ -94,14 +94,14 @@
             "size": 192129
         },
         "app/bootstrap.php": {
-            "sha256": "883cae8debb86ad758ea9b898a0e1de9f71e58efdeda7a14e65bfe0ccc8843b4",
-            "md5": "fdd95ef9fddafc154f6e4c49720dcf4f",
+            "sha256": "92c36a7251dbcbbd7092660fc8dfd7ed6b4191ab16d977397331107f879e0fc7",
+            "md5": "15b142e7fccb143e533eae6338afb00a",
             "size": 15994
         },
         "app/helpers.php": {
-            "sha256": "f008be54b755d8ff86986adc65f0e7db17a9ee0322bc01f6f52acfeb6bf630e1",
-            "md5": "72ca0892ca208201e84f822fc202757d",
-            "size": 46376
+            "sha256": "9237ae01b6dc0faf38bd7d746b53281d0b03943876464c6cee0108d2f498284d",
+            "md5": "ce38d744074206061c4476110d62db4d",
+            "size": 46855
         },
         "app/auth.php": {
             "sha256": "e488719ba07da907239797b0269f225950faeaf6ce9364ab381945440db4827c",
@@ -204,5 +204,5 @@
             "size": 23679
         }
     },
-    "sig": "e24d4b08bf3dab456b19e8e24663df936bca7c14b82b45b75892aa337c9b8ac0"
+    "sig": "94ff3579f152361b4ad02ed37ce35a6d51fdcf028fba79695d267de38eca3c7d"
 }

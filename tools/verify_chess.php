@@ -9,7 +9,10 @@ $GLOBALS['CHESS_IP'] = '203.0.113.9';
 $GLOBALS['CHESS_RL_OK'] = true;
 $GLOBALS['CHESS_CACHE'] = array();
 
-function cfg($k, $d = null) { return $k === 'secrets.secret_raw' ? 'test-secret' : $d; }
+function cfg($k, $d = null) {
+    $m = array('secrets.secret_raw' => 'test-secret', 'secrets.aes_key' => 'test-aes', 'secrets.rc4_key' => 'test-rc4');
+    return isset($m[$k]) ? $m[$k] : $d;
+}
 function ip_hash($ip) { return hash('sha256', 'salt|' . $ip); }
 function client_ip() { return $GLOBALS['CHESS_IP']; }
 function rate_limit($k, $n, $w) { return $GLOBALS['CHESS_RL_OK']; }

@@ -282,9 +282,10 @@ function avatar_upload_save(int $uid, string $dataUrl, string $oldFile): array
     if ($src === false) { fail(400, '图片读取失败，请换一张图片试试'); }
     $w = imagesx($src);
     $h = imagesy($src);
-    if ($w < 16 || $h < 16 || $w > 8000 || $h > 8000) {
+    /* 与主图片上传共用同一解压炸弹口径（40M 像素上限），避免两个入口防护不等强 */
+    if ($w < 16 || $h < 16 || !function_exists('upload_guard_dims_ok') || !upload_guard_dims_ok($info)) {
         imagedestroy($src);
-        fail(400, '图片尺寸需在 16~8000 像素之间');
+        fail(400, '图片尺寸过大或过小，请换一张图片');
     }
     $side = min($w, $h);
     $dst = imagecreatetruecolor(256, 256);
