@@ -308,20 +308,41 @@ function fetch_work_html(string $url): string
     /* 抓取预算：一次批量入库会逐条抓作品页，对外请求必须设上限 —— 免费主机上
        「像在抓取 / 过载」是最常见的暂停理由。超出当小时预算就不再抓，标题回退信息流数据。 */
     if (!net_budget_allow('work_html', (int)cfg('feed.fetch_max_per_hour', 150), 3600)) { return ''; }
-    $ch = curl_init($url);
-    curl_setopt_array($ch, array(
-        CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_TIMEOUT        => 6,
-        CURLOPT_CONNECTTIMEOUT => 3,
-        CURLOPT_FOLLOWLOCATION => true,
-        CURLOPT_MAXREDIRS      => 3,
-        CURLOPT_USERAGENT      => 'Mozilla/5.0 (compatible; KimiRankBot/1.0)',
-    ));
-    $html = curl_exec($ch);
-    curl_close($ch);
-    if (!is_string($html)) { return ''; }
-    if (strlen($html) > 1048576) { $html = substr($html, 0, 1048576); }
-    return $html;
+    $abs = function_exists('smart_link_abs') ? 'smart_link_abs' : null;
+    $safe = function_exists('smart_link_url_safe') ? 'smart_link_url_safe' : null;
+    $cur = $url;
+    for ($hop = 0; $hop < 3; $hop++) {
+        /* 每跳都验公网地址：禁止入口合法、重定向进内网 / 云元数据（SSRF） */
+        if ($safe !== null && !$safe($cur)) { return ''; }
+        $ch = curl_init($cur);
+        $opts = array(
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_HEADER         => true,
+            CURLOPT_TIMEOUT        => 6,
+            CURLOPT_CONNECTTIMEOUT => 3,
+            CURLOPT_FOLLOWLOCATION => false,
+            CURLOPT_USERAGENT      => 'Mozilla/5.0 (compatible; KimiRankBot/1.0)',
+        );
+        if (defined('CURLPROTO_HTTP') && defined('CURLPROTO_HTTPS')) {
+            $opts[CURLOPT_PROTOCOLS] = CURLPROTO_HTTP | CURLPROTO_HTTPS;
+        }
+        curl_setopt_array($ch, $opts);
+        $raw = curl_exec($ch);
+        $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        $hs = (int)curl_getinfo($ch, CURLINFO_HEADER_SIZE);
+        curl_close($ch);
+        if (!is_string($raw)) { return ''; }
+        $head = substr($raw, 0, $hs);
+        $body = substr($raw, $hs);
+        if ($code >= 300 && $code < 400 && preg_match('/^location:\s*(\S+)/im', $head, $m)) {
+            $next = trim($m[1]);
+            $cur = $abs !== null ? $abs($next, $cur) : $next;
+            if (!preg_match('#^https?://#i', $cur)) { return ''; }
+            continue;
+        }
+        return strlen($body) > 1048576 ? substr($body, 0, 1048576) : $body;
+    }
+    return '';
 }
 
 /** 从 HTML 中取 <title> */

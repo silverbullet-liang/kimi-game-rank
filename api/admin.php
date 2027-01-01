@@ -393,6 +393,7 @@ switch ($action) {
 
     /* 管理员改关系：设父级（分支）/ 断开 / 改名 / 锁定 */
     case 'series_save': {
+        require_panel();
         csrf_verify();
         $wid = param_int('work_id', 0);
         $op  = param_str('op', '');
@@ -449,6 +450,7 @@ switch ($action) {
 
     /* 历史数据批量归并（分批，可反复点） */
     case 'series_backfill': {
+        require_panel();
         csrf_verify();
         ok(series_backfill(param_int('limit', 20)));
     }
@@ -482,6 +484,7 @@ switch ($action) {
 
     /* 管理员直接确认归属：指定作者后作品立即上线（用于认领超时或作者联系不上时） */
     case 'author_assign': {
+        require_panel();
         csrf_verify();
         $wid = param_int('work_id', 0);
         $tu  = trim(param_str('target_user_id', ''));
@@ -713,7 +716,8 @@ switch ($action) {
     /* ---------- 数据库：状态体检（只读） ----------
        让管理员在动手之前，先看清数据库到底缺什么。 */
     case 'db_status': {
-        require_admin();          // 涉及库结构，仅总管理员
+        require_admin();
+        require_panel();          // 涉及库结构，仅总管理员
         ok(db_report());
         break;
     }
@@ -723,6 +727,7 @@ switch ($action) {
        前后各取一次报告，好让界面显示这次究竟补了什么。 */
     case 'db_update': {
         require_admin();          // 涉及库结构，仅总管理员
+        require_panel();
         csrf_verify();
 
         $before = db_report();
@@ -762,6 +767,7 @@ switch ($action) {
     }
 
     case 'score_recalc_start': {
+        require_panel();
         ok(score_recalc_start());
         break;
     }
@@ -830,6 +836,7 @@ switch ($action) {
 
     case 'backup_list': {
         require_admin();
+        require_panel();
         ok(array(
             'items'    => backup_list(),
             'writable' => backup_writable(),
@@ -1347,6 +1354,7 @@ switch ($action) {
     }
 
     case 'sub_add': {
+        require_panel();
         csrf_verify();
         $r = subadmin_create(param_str('username'), param_str('secret'));
         $msg = (isset($r['mode']) && $r['mode'] === 'promoted')
@@ -1358,6 +1366,7 @@ switch ($action) {
 
     /* 取消副管理员身份（降级为普通用户，保留全部数据） */
     case 'sub_demote': {
+        require_panel();
         csrf_verify();
         $sid = param_int('id', 0);
         if (!subadmin_demote($sid)) { fail(404, '副管理员不存在'); }
@@ -1366,6 +1375,7 @@ switch ($action) {
     }
 
     case 'sub_del': {
+        require_panel();
         csrf_verify();
         $sid = param_int('id', 0);
         if (!subadmin_delete($sid)) { fail(404, '副管理员不存在'); }

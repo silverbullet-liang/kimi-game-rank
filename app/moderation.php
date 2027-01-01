@@ -596,8 +596,12 @@ function moderation_pass_issue(int $uid, string $text, string $flag = '')
 /** 取重审凭证；无或已过期返回 null */
 function moderation_pass_take(int $uid, string $text)
 {
-    $v = cache_get(moderation_pass_key($uid, $text), 900);
-    return is_array($v) ? $v : null;
+    $key = moderation_pass_key($uid, $text);
+    $v = cache_get($key, 900);
+    if (!is_array($v)) { return null; }
+    /* 名为 take 就必须真消费：此前只 get 不删，凭证在 15 分钟内可无限次绕过审核 */
+    @unlink(cache_dir() . '/' . preg_replace('/[^a-z0-9_]/i', '', $key) . '.json');
+    return $v;
 }
 
 /**

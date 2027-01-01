@@ -170,7 +170,7 @@ function email_code_send(string $email, string $purpose, int $uid = 0, string $l
  * 校验验证码（不删除，由调用方在校验成功后决定是否消费）。
  * @return array ok|reason
  */
-function email_code_check(string $email, string $purpose, string $code): array
+function email_code_check(string $email, string $purpose, string $code, int $uid = 0): array
 {
     $norm = mail_norm(trim($email));
     $code = preg_replace('/\D/', '', $code);
@@ -180,6 +180,10 @@ function email_code_check(string $email, string $purpose, string $code): array
     $row = db_one('SELECT * FROM email_codes WHERE email_norm = ? AND purpose = ? ORDER BY id DESC LIMIT 1',
         array($norm, email_code_purpose_norm($purpose)));
     if ($row === null) { return array('ok' => false, 'reason' => 'no_code'); }
+    /* 验证码与申请主体绑定：A 申请的绑定码不能被 B 用来绑到 B 的账号 */
+    if ($uid > 0 && (int)(isset($row['user_id']) ? $row['user_id'] : 0) !== $uid) {
+        return array('ok' => false, 'reason' => 'not_owner');
+    }
     if (strtotime((string)$row['expires_at'] . ' UTC') < time()) {
         db_exec('DELETE FROM email_codes WHERE id = ?', array((int)$row['id']));
         return array('ok' => false, 'reason' => 'expired');
@@ -195,11 +199,16 @@ function email_code_check(string $email, string $purpose, string $code): array
     return array('ok' => true, 'reason' => 'ok', 'row' => $row);
 }
 
-/** 消费一枚码（校验通过后调用） */
-function email_code_consume(string $email, string $purpose)
+/** 消费一枚码；传 $code 时按码哈希条件删除，返回影响行数，用于挡住并发重放 */
+function email_code_consume(string $email, string $purpose, string $code = ''): int
 {
-    db_exec('DELETE FROM email_codes WHERE email_norm = ? AND purpose = ?',
-        array(mail_norm($email), email_code_purpose_norm($purpose)));
+    $sql = 'DELETE FROM email_codes WHERE email_norm = ? AND purpose = ?';
+    $args = array(mail_norm($email), email_code_purpose_norm($purpose));
+    if ($code !== '') {
+        $sql .= ' AND code_hash = ?';
+        $args[] = email_code_hash(preg_replace('/\D/', '', $code), $args[0]);
+    }
+    return db_exec($sql, $args);
 }
 
 /**
@@ -281,12 +290,17 @@ function user_login_by_code(string $email, string $code): array
         fail(401, isset($map[$chk['reason']]) ? $map[$chk['reason']] : '验证码不正确');
     }
     $u = email_ready() ? db_one('SELECT * FROM users WHERE email_norm = ? AND is_deleted = 0 LIMIT 1', array($norm)) : null;
-    if ($u === null) {
+    if ($u === null || (int)(isset($chk['row']['user_id']) ? $chk['row']['user_id'] : 0) !== (int)$u['id']) {
         login_mark($ip, false, $norm);
         timing_delay();
         fail(401, '验证码不正确');
     }
-    email_code_consume($email, 'login');
+    /* 条件删除的影响行数必须为 1：并发拿同一枚码时只有一个请求能换到令牌 */
+    if (email_code_consume($email, 'login', $code) !== 1) {
+        login_mark($ip, false, $norm);
+        timing_delay();
+        fail(401, '验证码不正确');
+    }
     login_mark($ip, true, $norm);
     app_log('login by email code uid=' . (int)$u['id'] . ' ' . mail_mask($email));
     return login_finish($u);

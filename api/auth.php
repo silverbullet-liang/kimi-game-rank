@@ -95,6 +95,7 @@ switch ($action) {
             fail(403, '该账号或设备已被封停，无法登录');
         }
         ok(array('token' => $r['token'], 'role' => $r['role'], 'uid' => $r['uid'], 'username' => $r['username']));
+        break;
 
     /* 邮箱验证码登录 · 第一步：发码 */
     case 'login_send':
@@ -113,6 +114,10 @@ switch ($action) {
         csrf_verify();
         captcha_guard();
         $r = user_login_by_code(param_str('email'), param_str('code'));
+        if (function_exists('discipline_login_blocked') && discipline_login_blocked((int)($r['uid'] ?? 0))) {
+            timing_delay();
+            fail(403, '该账号或设备已被封停，无法登录');
+        }
         ok(array('token' => $r['token'], 'role' => $r['role'], 'uid' => $r['uid'], 'username' => $r['username']));
         break;
 

@@ -45,7 +45,8 @@ switch ($action) {
     case 'email_bind': {
         csrf_verify();
         $email = param_str('email');
-        $chk = email_code_check($email, 'bind', param_str('code'));
+        $code = param_str('code');
+        $chk = email_code_check($email, 'bind', $code, $uid);
         if (empty($chk['ok'])) {
             $map = array(
                 'expired'        => '验证码已过期，请重新获取',
@@ -54,11 +55,12 @@ switch ($action) {
                 'no_code'        => '验证码不正确',
                 'bad_code'       => '请输入 6 位验证码',
                 'not_ready'      => '邮箱功能暂未开放',
+                'not_owner'      => '验证码不正确',
             );
             fail(400, isset($map[$chk['reason']]) ? $map[$chk['reason']] : '验证码不正确');
         }
         $res = email_bind_apply($uid, $email);
-        email_code_consume($email, 'bind');
+        email_code_consume($email, 'bind', $code);
         ok($res, '邮箱已绑定');
         break;
     }
@@ -186,7 +188,8 @@ switch ($action) {
         } elseif ($method === 'email') {
             $email = user_email_of($uid);
             if ($email === '') { fail(400, '当前账号未绑定邮箱，请改用密码验证'); }
-            $chk = email_code_check($email, 'deactivate', param_str('code', ''));
+            $code = param_str('code', '');
+            $chk = email_code_check($email, 'deactivate', $code, $uid);
             if (empty($chk['ok'])) {
                 $map = array(
                     'expired'        => '验证码已过期，请重新获取',
@@ -195,10 +198,13 @@ switch ($action) {
                     'no_code'        => '验证码不正确或已失效',
                     'bad_code'       => '请输入 6 位数字验证码',
                     'not_ready'      => '邮箱功能暂未开放，请改用密码验证',
+                    'not_owner'      => '验证码不正确',
                 );
                 fail(401, isset($map[$chk['reason']]) ? $map[$chk['reason']] : '验证码不正确');
             }
-            email_code_consume($email, 'deactivate');
+            if (email_code_consume($email, 'deactivate', $code) !== 1) {
+                fail(401, '验证码不正确');
+            }
         } else {
             fail(400, '请选择密码验证或邮箱验证码验证');
         }

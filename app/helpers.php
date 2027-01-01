@@ -369,6 +369,7 @@ function ip_in_cidr(string $ip, string $cidr): bool
     $bin = @inet_pton($ip);
     if ($net === false || $bin === false || strlen($net) !== strlen($bin)) { return false; }
     $bits = (int)$parts[1];
+    if ($bits < 0 || $bits > strlen($bin) * 8) { return false; }
     $bytes = intdiv($bits, 8);
     if ($bytes > 0 && substr($bin, 0, $bytes) !== substr($net, 0, $bytes)) { return false; }
     $rest = $bits % 8;
@@ -1092,8 +1093,18 @@ function rate_limit(string $bucket, int $max, int $windowSec, int $inc = 1): boo
     $dir = APP_ROOT . '/storage/cache';
     if (!is_dir($dir)) { @mkdir($dir, 0775, true); }
     $file = $dir . '/rl_' . preg_replace('/[^a-z0-9_]/i', '', $bucket) . '_' . floor(time() / $windowSec) . '.txt';
-    $count = file_exists($file) ? (int)file_get_contents($file) : 0;
-    if ($count + $inc > $max) { return false; }
-    @file_put_contents($file, (string)($count + $inc), LOCK_EX);
+    /* 读-改-写必须在同一把排他锁内，否则并发请求会读到同一计数一起放行 */
+    $fp = @fopen($file, 'c+');
+    if ($fp === false) { return true; }
+    @flock($fp, LOCK_EX);
+    rewind($fp);
+    $count = (int)stream_get_contents($fp);
+    if ($count + $inc > $max) {
+        @flock($fp, LOCK_UN); @fclose($fp);
+        return false;
+    }
+    @ftruncate($fp, 0); rewind($fp);
+    @fwrite($fp, (string)($count + $inc)); @fflush($fp);
+    @flock($fp, LOCK_UN); @fclose($fp);
     return true;
 }

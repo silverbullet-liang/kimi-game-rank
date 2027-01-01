@@ -7,6 +7,24 @@ This site keeps evolving. Every version is recorded here — **what was added, w
 
 ---
 
+## 27.01.01.3 · 2027-01-01 (Mending Gaps)
+
+### Security: tighter sign-in and account credentials
+
+- Sign-in by email code now applies the same suspension checks as password sign-in and two-factor verification, so a suspended account or device cannot obtain a session through a bound email address.
+- An email-binding code can only be used by the account that requested it; another account cannot redeem the same code.
+- Email codes for sign-in, binding and account closure are strictly single-use: when the same code is submitted concurrently, only one attempt takes effect. AI recheck approval is now single-use as well, so it cannot be replayed to bypass content review.
+
+### Security: hardened administration and request protection
+
+- The control panel's second-step key verification now covers all administrative writes, including work relationship changes, author attribution, full-site recalculation, database maintenance, backup listing, and sub-administrator creation and removal.
+- Rate limits for sign-in, registration, code delivery, renaming and submissions now count accurately under concurrency instead of letting simultaneous requests through together.
+- Work-page fetching and redirects verify at every hop that the destination is a public address, preventing a legitimate entry point from being steered into an internal or cloud metadata address.
+
+### Configuration and maintenance notes
+
+- No new user-facing settings and no database schema update are required; the key-file integrity manifest has been re-signed so the control panel's file check matches this release.
+
 ## 27.01.01.2 · 2027-01-01 (Furl Sails)
 
 ### Security: packaged switch-off for edge diversion
