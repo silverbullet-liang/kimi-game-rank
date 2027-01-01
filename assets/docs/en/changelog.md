@@ -7,6 +7,16 @@ This site keeps evolving. Every version is recorded here — **what was added, w
 
 ---
 
+## 27.01.01.2 · 2027-01-01 (Furl Sails)
+
+### Security: packaged switch-off for edge diversion
+
+- A command-line switch-off entry is now shipped in the site root so the site owner can disable edge diversion after service restoration without relying on developer-only tool files. Non-command-line access is refused, while the permanent random-subdomain to static notice redirect stays in place.
+
+### Configuration and maintenance notes
+
+- No new user-facing settings and no database schema update are required; the key-file integrity manifest has been re-signed so the control panel's file check matches this release.
+
 ## 27.01.01.1 · 2027-01-01 (Hidden Crossing)
 
 ### Security: quota-free breaker diversion
