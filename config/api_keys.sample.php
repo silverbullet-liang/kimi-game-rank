@@ -62,4 +62,16 @@ return array(
         'engine'   => 2,
     ),
 
+    /* Cloudflare 边缘 0-hits 熔断（Global API Key + 雁阵规则集） */
+    'cf_edge' => array(
+        'global_key'  => '',
+        'email'       => '',
+        'zone_id'     => '',
+        'ruleset_id'  => '',
+        'rule_302_id' => '',
+        'rule_301_id' => '',
+        'main_host'   => 'kimi-game-rank.de5.net',
+        'static_url'  => 'https://kimi-game.gicp.fun/',
+    ),
+
 );

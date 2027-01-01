@@ -314,6 +314,10 @@ function brk_trip(int $rate)
     /* 5. 根目录只留说明页 */
     @file_put_contents($root . '/index.html', $html, LOCK_EX);
 
+    /* 6. 边缘 0-hits 引流：302 到当期 32 位随机子域，该子域 301 到雁阵预托管静态页。
+          失败静默降级，源站冻结照常生效，绝不影响可恢复性。 */
+    brk_edge_push($rand, true);
+
     brk_write(BRK_STATE, array('state' => 'frozen', 'at' => time(), 'rate' => $rate, 'dir' => $rand));
 
     @file_put_contents($fz . '/RECOVER.txt',
@@ -414,4 +418,110 @@ function brk_trap_log(string $tag)
             @file_put_contents($pool, "\n" . $hash . '  # trap ' . date('Y-m-d') . ' ' . $tag . "\n", FILE_APPEND | LOCK_EX);
         }
     }
+}
+
+/**
+ * 边缘 0-hits 熔断推送（Cloudflare Single Redirect 规则集）
+ * ------------------------------------------------------------
+ * 两条规则均在雁阵已有规则集中维护，不自建 Worker、不自托管静态页：
+ *   · 规则 302：主域 → https://<32位随机>.kimi-game-rank.de5.net/（熔断时启用）
+ *   · 规则 301：<32位随机>.kimi-game-rank.de5.net → 雁阵预托管静态页（常驻）
+ * 请求止步于 CF 边缘，0 次回源、0 次主机 hits。
+ */
+function brk_edge_cfg($k, $d = '')
+{
+    return isset($GLOBALS['APP_CONFIG']['cf_edge'][$k]) ? $GLOBALS['APP_CONFIG']['cf_edge'][$k] : $d;
+}
+
+function brk_edge_curl($method, $url, $body, $key, $mail)
+{
+    if (!function_exists('curl_init')) { return null; }
+    try {
+        $ch = curl_init($url);
+        $opts = array(
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_TIMEOUT => 4,
+            CURLOPT_CONNECTTIMEOUT => 2,
+            CURLOPT_CUSTOMREQUEST => $method,
+            CURLOPT_HTTPHEADER => array(
+                'X-Auth-Key: ' . $key,
+                'X-Auth-Email: ' . $mail,
+                'Content-Type: application/json',
+            ),
+        );
+        if ($body !== null) { $opts[CURLOPT_POSTFIELDS] = json_encode($body, JSON_UNESCAPED_SLASHES); }
+        curl_setopt_array($ch, $opts);
+        $raw = curl_exec($ch);
+        $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
+        if ($code < 200 || $code >= 300 || !is_string($raw)) { return null; }
+        $d = json_decode($raw, true);
+        return is_array($d) ? $d : null;
+    } catch (Throwable $e) {
+        return null;
+    }
+}
+
+function brk_edge_push($rand, $on)
+{
+    $rand = (string)$rand;
+    if (!preg_match('/^[0-9]{32}$/', $rand)) { return false; }
+    $key   = (string)brk_edge_cfg('global_key', '');
+    $mail  = (string)brk_edge_cfg('email', '');
+    $zone  = (string)brk_edge_cfg('zone_id', '');
+    $set   = (string)brk_edge_cfg('ruleset_id', '');
+    $r302  = (string)brk_edge_cfg('rule_302_id', '');
+    $r301  = (string)brk_edge_cfg('rule_301_id', '');
+    if ($key === '' || $mail === '' || $zone === '' || $set === '' || $r302 === '' || $r301 === '') { return false; }
+
+    $host   = (string)brk_edge_cfg('main_host', 'kimi-game-rank.de5.net');
+    $static = (string)brk_edge_cfg('static_url', 'https://kimi-game.gicp.fun/');
+    $api = 'https://api.cloudflare.com/client/v4/zones/' . rawurlencode($zone) . '/rulesets/' . rawurlencode($set);
+    $cur = brk_edge_curl('GET', $api, null, $key, $mail);
+    if (!$cur || empty($cur['success']) || empty($cur['result']['rules']) || !is_array($cur['result']['rules'])) {
+        return false;
+    }
+
+    $rules = $cur['result']['rules'];
+    $hit302 = false; $hit301 = false;
+    foreach ($rules as &$r) {
+        $id = isset($r['id']) ? (string)$r['id'] : '';
+        if ($id === $r302) {
+            $hit302 = true;
+            $r['enabled'] = $on ? true : false;
+            $r['expression'] = $on
+                ? '(http.host eq "' . $host . '" and not starts_with(http.request.uri.path, "/cli/") and not starts_with(http.request.uri.path, "/eb32/"))'
+                : '(not starts_with(http.request.uri.path, "/breach") and not starts_with(http.request.uri.path, "/cli/") and not starts_with(http.request.uri.path, "/eb32/"))';
+            $fv = isset($r['action_parameters']['from_value']) && is_array($r['action_parameters']['from_value'])
+                ? $r['action_parameters']['from_value'] : array();
+            $fv['status_code'] = 302;
+            $fv['target_url'] = array('value' => $on ? ('https://' . $rand . '.' . $host . '/') : $static);
+            $r['action_parameters'] = array('from_value' => $fv);
+        } elseif ($id === $r301) {
+            $hit301 = true;
+            $r['enabled'] = true;
+            $sub = $on ? ($rand . '.' . $host) : (str_repeat('0', 32) . '.' . $host);
+            $r['expression'] = '(http.host eq "' . $sub . '")';
+            $fv = isset($r['action_parameters']['from_value']) && is_array($r['action_parameters']['from_value'])
+                ? $r['action_parameters']['from_value'] : array();
+            $fv['status_code'] = 301;
+            $fv['target_url'] = array('value' => $static);
+            $r['action_parameters'] = array('from_value' => $fv);
+        }
+    }
+    unset($r);
+    if (!$hit302 || !$hit301) { return false; }
+    $put = brk_edge_curl('PUT', $api, array('rules' => $rules), $key, $mail);
+    $ok = $put && !empty($put['success']);
+    brk_write('edge_breaker.json', array(
+        'on' => $ok && $on ? 1 : 0, 'rand' => $ok && $on ? $rand : '',
+        'at' => time(), 'ok' => $ok ? 1 : 0, 'static' => $static,
+    ));
+    return $ok;
+}
+
+/** 站长手动恢复后关闭边缘 302（随机子域 301 规则保留但复位为空匹配） */
+function brk_edge_release()
+{
+    return brk_edge_push(str_repeat('0', 32), false);
 }

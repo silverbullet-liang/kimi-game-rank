@@ -7,6 +7,19 @@ This site keeps evolving. Every version is recorded here — **what was added, w
 
 ---
 
+## 27.01.01.1 · 2027-01-01 (Hidden Crossing)
+
+### Security: quota-free breaker diversion
+
+- When the site enters protection, requests are diverted at the edge to a freshly generated temporary address, which then permanently points to an independently hosted static notice page. The whole chain never returns to the origin host, so it consumes none of the host's daily click quota.
+- The temporary address changes on every activation, and the notice page is hosted separately, preventing quota exhaustion during protection and reducing repeated hits. Visitors see the complete explanation page instead of a blank screen or an error.
+- Once service is restored, the diversion can be switched off in one step while the permanent notice redirect stays in place. If the edge channel is unavailable, the existing origin-side protection still acts as a fallback without affecting recoverability.
+
+### Configuration and maintenance notes
+
+- No new user-facing settings and no database schema update are required; the existing database connection, certificate configuration and backup policy remain in effect.
+- A new runtime configuration entry for edge diversion has been added and covered by the key-file integrity check, so the control panel's file check matches this release.
+
 ## 26.12.29.1 · 2026-12-29 (Twin Stars)
 
 ### Appearance: two more providers on the acknowledgement wall
